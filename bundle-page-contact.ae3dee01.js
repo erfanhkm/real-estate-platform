@@ -1,26 +1,102 @@
+    /* ---------- lead form + CRM ---------- */
+    function buildLeadSelects(){
+      keep($("lIntent"), function(sel){ ["buyer","seller","investor","renter"].forEach(function(k){ opt(sel, k, T()["intent_"+k]); }); });
+      keep($("lCity"), function(sel){ buildCitySelect(sel, true); });
+      keep($("lBudget"), function(sel){ ["b0","b1","b2","b3","b4","b5"].forEach(function(k){ opt(sel, k, T()[k]); }); });
+    }
+    function leadTsToken(){
+      var tok = "";
+      var r = document.querySelector('#leadForm input[name="cf-turnstile-response"]');
+      if (r) tok = r.value || "";
+      if (!tok && window.turnstile && turnstile.getResponse) { try { tok = turnstile.getResponse() || ""; } catch(e){} }
+      return tok;
+    }
+    function tsResetIn(formSel){
+      if (!(window.turnstile && turnstile.reset)) return;
+      var el = document.querySelector(formSel + " .cf-turnstile");
+      try { if (el) turnstile.reset(el); } catch(e){}
+    }
+    $("leadForm").addEventListener("submit", function(e){
+      e.preventDefault(); var t = T();
+      var name = $("lName").value.trim(), email = $("lEmail").value.trim(), phone = $("lPhone").value.trim(),
+          intent = $("lIntent").value, city = $("lCity").value, budget = $("lBudget").value,
+          msg = $("lMsg").value.trim(), plang = $("lLang").value;
+      var langNames = {en:"English", fa:"فارسی", hi:"हिन्दी", zh:"中文（简体）", es:"Español"};
+      var toast = $("leadToast");
+      function showToast(text){ toast.textContent = text; toast.className = "toast show"; toast.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+      function mailtoFallback(){
+        var body = fill(t.mail_body, {name: name, email: email, phone: phone || "—", intent: t["intent_"+intent],
+          city: city ? (t.cities[city] || city) : "—", budget: t[budget], lang: langNames[plang], msg: msg || "—"});
+        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(fill(t.mail_subject, {name: name})) + "&body=" + encodeURIComponent(body.length > 1600 ? body.slice(0, 1600) + "…" : body);
+        showToast(t.l_fallback);
+      }
+      var btn = $("lSubmitBtn"), btnLabel = btn.textContent;
+      btn.disabled = true; btn.textContent = t.l_sending;
+      var payload = {
+        name: name, email: email, phone: phone || "\u2014",
+        intent: t["intent_"+intent], city: city ? (t.cities[city] || city) : "\u2014", budget: t[budget],
+        message: msg || "\u2014", preferred_reply_language: langNames[plang], page_language: lang,
+        _subject: "New lead \u2014 EH REALTY website",
+        _template: "table", _captcha: "false",
+        _honey: $("lHoney").value
+      };
+      /* FIX-C1 #1 (Campaign 1 + portal sweep 2026-11-15): the advisor API
+         is the PRIMARY delivery path and its result decides what the
+         visitor is told. The sweep proved the old flow DID capture the
+         lead server-side while the visitor was shown a failure: the API
+         call was fire-and-forget and the visible outcome was gated on
+         the secondary FormSubmit leg. Now: API ok -> confirmation; API
+         captcha error -> a distinct retry message (the form contents are
+         kept and the widget resets so the visitor can re-verify); any
+         other API failure -> one FormSubmit attempt, then the honest
+         mailto fallback. A per-fill submitId makes retries safe: the
+         worker dedupes a repeated submitId instead of storing a
+         second lead for the same submission. */
+      if (!window.__leadSubmitId) window.__leadSubmitId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      var submitId = window.__leadSubmitId, finished = false;
+      function finish(ok){
+        if (finished) return; finished = true;
+        if (ok) window.__leadSubmitId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        tsResetIn("#leadForm");
+        btn.disabled = false; btn.textContent = btnLabel;
+      }
+      function timedFetch(url, opts){
+        var ctl = (window.AbortController ? new AbortController() : null), timer = null;
+        var o = {}; for (var k in opts) o[k] = opts[k];
+        if (ctl) { o.signal = ctl.signal; timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 15000); }
+        return fetch(url, o).then(function(r){ if (timer) clearTimeout(timer); return r; }, function(err){ if (timer) clearTimeout(timer); throw err; });
+      }
+      function tryFormSubmit(){
+        timedFetch("https://formsubmit.co/ajax/" + EMAIL, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "Accept": "application/json"},
+          body: JSON.stringify(payload)
+        }).then(function(res){
+          if (!res.ok) throw new Error("FormSubmit send failed");
+          return res.json();
+        }).then(function(data){
+          if (data && String(data.success) === "false") throw new Error("FormSubmit reported failure");
+          showToast(t.l_success); finish(true);
+        }).catch(function(){
+          mailtoFallback(); finish(false);
+        });
+      }
+      timedFetch("https://api.ehrealtybc.com/api/lead", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name, intent: intent, city: city, budget: budget, email: email, phone: phone, message: msg, source: "site-form", lang: plang || lang, turnstileToken: leadTsToken(), hp: $("lHoney").value, submitId: submitId})
+      }).then(function(res){
+        return res.json().catch(function(){ return {}; });
+      }).then(function(data){
+        if (data && data.ok) { showToast(t.l_success); finish(true); return; }
+        if (data && data.error === "captcha") { showToast(t.l_captcha || t.l_fallback); finish(false); return; }
+        tryFormSubmit();
+      }).catch(function(){
+        tryFormSubmit();
+      });
+    });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
-    /* ---------- affordability (GDS / TDS) ---------- */
-    function affordCalc(){
-      var t = T();
-      var income = numVal("afIncome", 120000), debts = numVal("afDebts", 450), taxYr = numVal("afTax", 4200),
-          heat = numVal("afHeat", 120), strata = numVal("afStrata", 0), rate = numVal("afRate", 4.79),
-          amort = Math.max(1, numVal("afAmort", 25)), downPct = numVal("afDown", 20);
-      var gds = EH_RULES.gdsMax * income / 12, tdsRoom = EH_RULES.tdsMax * income / 12 - debts;
-      var isGds = gds <= tdsRoom;
-      var housingCap = Math.max(0, Math.min(gds, tdsRoom));
-      var payBudget = Math.max(0, housingCap - taxYr / 12 - heat - strata / 2);
-      var qualRate = Math.max(rate + 2, EH_RULES.stressBenchmarkPct); /* stress test: contract rate + 2% or the 5.25% minimum qualifying rate, whichever is higher */
-      var r = Math.pow(1 + qualRate / 200, 2 / 12) - 1, n = amort * 12;
-      var maxMort = r > 0 ? payBudget * (1 - Math.pow(1 + r, -n)) / r : payBudget * n;
-      var maxPrice = downPct >= 100 ? 0 : (downPct <= 0 ? maxMort : maxMort / (1 - downPct / 100));
-      $("afMaxPrice").textContent = fmt(maxPrice);
-      $("afMaxMort").textContent = fmt(maxMort);
-      $("afBudget").textContent = fmt(payBudget);
-      $("afGds").textContent = fmt(gds);
-      $("afTds").textContent = fmt(Math.max(0, tdsRoom));
-      $("afLimit").textContent = isGds ? t.af_limit_gds : t.af_limit_tds;
-    }
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -602,7 +678,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       return fill(t.sr_found, {n: hits.length}) + "<br>" + lines.join("<br>");
     }
     /* --- site search: sections + the live Knowledge Center cards on this page --- */
-    var PAGE_OF = window.PAGE_OF || {"listings":"listings.html","calculator":"mortgage-calculator.html","buyvsrent":"buy-vs-rent.html","afford":"affordability.html","invest":"investor-analysis.html","match":"ai-assistant.html#match","assistant":"ai-assistant.html#assistant","seller-tools":"seller-tools.html","market-pulse":"market-pulse.html","guide":"first-time-buyers.html","fhsa":"first-time-buyers.html#fhsa","knowledge":"knowledge-centre.html","newsletter":"index.html#newsletter","contact":"contact.html"};
+    var PAGE_OF = window.PAGE_OF || {"listings":"listings","calculator":"mortgage-calculator","buyvsrent":"buy-vs-rent","afford":"affordability","invest":"investor-analysis","match":"ai-assistant#match","assistant":"ai-assistant#assistant","seller-tools":"seller-tools","market-pulse":"market-pulse","guide":"first-time-buyers","fhsa":"first-time-buyers#fhsa","knowledge":"knowledge-centre","newsletter":"/#newsletter","contact":"contact"};
     var SECTIONS_IDX = [
       {id:"listings", key:"search_title", kw:"search listings homes browse mls"},
       {id:"calculator", key:"calc_title", kw:"mortgage calculator payment loan interest"},
@@ -918,7 +994,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (typeof aiPanel !== "undefined" && aiPanel && aiPanel.classList.contains("open")) setAi(false);
       var sec = document.getElementById("newsletter");
       if (sec) sec.scrollIntoView({behavior: "smooth", block: "start"});
-      else window.location.href = "index.html#newsletter";
+      else window.location.href = "/#newsletter";
       setTimeout(function(){ var f = $("nlFirst"); if (f && window.matchMedia && window.matchMedia("(pointer:fine)").matches) f.focus({preventScroll: true}); }, 650);
     }
     /* FIX-C1 #13 (Campaign 1): the chat's unsolicited newsletter-promotion nudge was removed — the assistant answers the visitor's question and adds nothing else. */
@@ -1016,12 +1092,13 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
+      buildLeadSelects();
+      $("lLang").value = lang;
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      affordCalc(); renderAssistantLang();
+      renderAssistantLang();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
-    ["afIncome","afDebts","afTax","afHeat","afStrata","afRate","afAmort","afDown"].forEach(function(id){ $(id).addEventListener("input", affordCalc); $(id).addEventListener("change", affordCalc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1320,12 +1397,12 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
         function money(n){ return "$" + Number(n).toLocaleString(numLoc()); }
         var token = ""; // Pack DP12 (F-048): on the web the session token lives ONLY in this memory variable — the worker owns the durable copy in an httpOnly cookie. A legacy localStorage token is read once here, used for the one-time session-exchange at boot, then removed and never written again. APP_ORIGIN (Capacitor / localhost) keeps the legacy persistence: a WebView's cross-site cookies cannot be relied on there.
         var APP_ORIGIN = (location.protocol === "capacitor:" || location.hostname === "localhost");
-        try { token = localStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; localStorage.removeItem("re_user_token"); } } catch(e){}
+        try { token = sessionStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; sessionStorage.removeItem("re_user_token"); } } catch(e){}
         var csrfMem = ""; // Pack DP12-P2 (03-H1 client): the csrf value the worker returns in session response bodies (login / register / google-exchange / session-exchange / /api/user/me), held in memory next to the token and captured by csrfTake(). The ehcsrf cookie lives on the API host, so document.cookie on this origin can never read it — csrfVal() tries memory first and keeps the cookie read only as a fallback (it starts working if the API ever becomes first-party).
         function csrfVal(){ if (csrfMem) return csrfMem; var m = /(?:^|; )ehcsrf=([0-9a-f]{32})/.exec(document.cookie || ""); return m ? m[1] : ""; }
         function csrfTake(d){ if (d && typeof d.csrf === "string" && /^[0-9a-f]{32}$/.test(d.csrf)) csrfMem = d.csrf; }
-        function persistToken(){ if (APP_ORIGIN && token) { try { localStorage.setItem("re_user_token", token); } catch(e){} } }
-        function dropToken(){ token = ""; csrfMem = ""; try { localStorage.removeItem("re_user_token"); } catch(e){} }
+        function persistToken(){ if (APP_ORIGIN && token) { try { sessionStorage.setItem("re_user_token", token); } catch(e){} } }
+        function dropToken(){ token = ""; csrfMem = ""; try { sessionStorage.removeItem("re_user_token"); } catch(e){} }
         function signedIn(){ return !!me || !!token; } // Pack DP12-FIX-P0 (H1): signed-in state = a resolved /me session OR a memory token — a cookie-only web session has NO memory token, so user features gate on this, never on token alone
         var meReadyPromise = null; // Pack DP12-FIX-P0 (H1): the in-flight (or last) loadMe() promise — feature gates await it instead of prompting while /me is still resolving
         // Google sign-in return: pick up the session token (or error) from the URL hash
@@ -1499,7 +1576,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
           document.getElementById("fxOut").addEventListener("click", function(){
             try { api("/api/user/logout", "POST", {}).catch(function(){}); } catch(e){} // Pack DP12: kill the server session and clear its cookies (fire-and-forget; the local clear below is immediate either way)
             csrfMem = ""; token = ""; me = null; savedSet = {}; mySearches = []; myProfile = {}; myRecent = []; myDrops = {};
-            try { localStorage.removeItem("re_user_token"); } catch(e){}
+            try { sessionStorage.removeItem("re_user_token"); } catch(e){}
             paintAcctBtn(); paintSaves(); closeFx();
           });
           box.querySelectorAll("[data-unsave]").forEach(function(b){ b.addEventListener("click", function(){ toggleSave(b.getAttribute("data-unsave")).then(function(){ loadMe().then(function(){ showAccount(); }); }); }); });
@@ -1721,7 +1798,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
             .then(function(){
               // Pack DP12-P2 (03-H2): prove the cookie session with a cookie-only /me BEFORE dropping the stored token. Raw fetch on purpose — api() would attach the memory Bearer header and the call could succeed on Bearer alone, proving nothing about the cookie. If the proof fails (third-party cookies blocked), the stored token stays and the next boot retries.
               return fetch(API + "/api/user/me", { method: "GET", headers: { "Content-Type": "application/json" }, credentials: "include" })
-                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { localStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
+                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { sessionStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
             }, function(){});
         } catch(e){} }
         tsRenderAll(); // Pack DP12 (F-047): renders the chat widget the chat block injected into #aiPanel (and any other .fx-ts present at boot)

@@ -1,38 +1,74 @@
-    /* ---------- mortgage calculator ---------- */
-    function buildCalcSelects(){
-      keep($("cDown"), function(sel){ [5,10,15,20,25,35].forEach(function(p){ opt(sel, String(p), p + "%"); }); }, "20");
-      keep($("cAmort"), function(sel){ [5,10,15,20,25,30].forEach(function(y){ opt(sel, String(y), String(y)); }); }, "25");
-      keep($("cFreq"), function(sel){ [["monthly","freq_monthly"],["biweekly","freq_biweekly"],["weekly","freq_weekly"]].forEach(function(p){ opt(sel, p[0], T()[p[1]]); }); });
+    function monthlyCost(l){
+      // Self-contained on purpose: paymentFor() lives in the calculator module,
+      // which is not present on every page this card/dialog code ships to.
+      var principal = l.price * 0.8;
+      var rate = parseFloat(window.__portalRate); if (!(rate > 0 && rate < 25)) rate = 4.79;
+      var r = Math.pow(1 + rate / 200, 2 / 12) - 1, n = 25 * 12;
+      var mort = principal * r / (1 - Math.pow(1 + r, -n));
+      var strata = l.strata || 0;
+      var tax = (l.tax || 0) / 12;
+      var heat = { condo: 75, townhouse: 120, house: 240 }[l.type] || 100;
+      return { mort: mort, strata: strata, tax: tax, heat: heat, total: mort + strata + tax + heat };
     }
-    function paymentFor(principal, annualPct, years, perYear){
-      var r = Math.pow(1 + annualPct/200, 2/perYear) - 1, n = years * perYear;
-      if (r <= 0) return principal / n;
-      return principal * r / (1 - Math.pow(1 + r, -n));
+    function descTeaser(s){ // FIX-C1 #9 (Campaign 1): card teasers end at a word boundary with an ellipsis \u2014 the raw CSS line-clamp cut them mid-word; the detail modal always shows the full text
+      s = String(s || "");
+      if (s.length <= 110) return s;
+      var cut = s.slice(0, 110), sp = cut.lastIndexOf(" ");
+      if (sp > 60) cut = cut.slice(0, sp);
+      return cut + "\u2026";
     }
-    function calc(){
-      var price = parseFloat($("cPrice").value) || 0, downPct = parseFloat($("cDown").value) || 20,
-          rate = parseFloat($("cRate").value) || 0, years = parseInt($("cAmort").value, 10) || 25,
-          freq = $("cFreq").value, perYear = freq === "weekly" ? 52 : freq === "biweekly" ? 26 : 12, t = T();
-      var down = price * downPct / 100, base = price - down, ltv = 100 - downPct, premRate = 0;
-      if (price >= EH_RULES.insureCeiling) premRate = 0; /* insured mortgages are not available at $1.5M or more */
-      else if (ltv > 80 && ltv <= 85) premRate = EH_RULES.cmhcPremiumLtv85; else if (ltv > 85 && ltv <= 90) premRate = EH_RULES.cmhcPremiumLtv90; else if (ltv > 90) premRate = EH_RULES.cmhcPremiumLtv95;
-      if (premRate > 0 && years > 25) premRate += EH_RULES.cmhcAmortSurcharge; /* CMHC adds 0.20 pts when amortization exceeds 25 years */
-      var premium = base * premRate, principal = base + premium;
-      var pay = paymentFor(principal, rate, years, perYear), total = pay * years * perYear;
-      $("payLabel").textContent = t["pay_" + freq];
-      $("oPay").textContent = fmt(pay); $("oMort").textContent = fmt(principal);
-      $("cmhcRow").style.display = premium > 0 ? "" : "none"; $("oCmhc").textContent = fmt(premium);
-      $("oInt").textContent = fmt(total - principal); $("oTotal").textContent = fmt(total);
-      var qual = paymentFor(principal, Math.max(rate + 2, EH_RULES.stressBenchmarkPct), years, 12); /* qualifying rate: contract + 2% or the 5.25% federal benchmark, whichever is higher */
-      $("stressNote").textContent = fill(t.stress, {x: fmt(qual)});
-      var cw = $("calcWarn");
-      if (cw) {
-        var minDown = price <= EH_RULES.downTier1 ? price * 0.05 : price < EH_RULES.insureCeiling ? 25000 + (price - EH_RULES.downTier1) * 0.10 : price * 0.20;
-        if (price > 0 && price >= EH_RULES.insureCeiling && downPct < 20) { cw.textContent = t.calc_warn_insure; cw.style.display = ""; }
-        else if (price > 0 && down < minDown - 0.01) { cw.textContent = fill(t.calc_warn_min, {x: fmt(minDown)}); cw.style.display = ""; }
-        else cw.style.display = "none";
+    function cardHTML(l, why){
+      var t = T();
+      var specs = "<span><b>"+esc(l.beds)+"</b> "+t.beds+"</span><span><b>"+esc(l.baths)+"</b> "+t.baths+"</span>" +
+        (l.sqft ? "<span><b>"+Number(l.sqft).toLocaleString(numLoc())+"</b> "+t.sqft+"</span>" : "") +
+        (l.strata ? "<span><b>"+fmt(l.strata)+"</b> "+t.strata_mo+"</span>" : "");
+      var preHTML = "";
+      if (l.pt === "presale"){
+        var pbits = [];
+        if (l.project) pbits.push(esc(l.project));
+        if (l.developer) pbits.push(esc(l.developer));
+        if (l.completion) pbits.push(esc(t.completion) + " " + esc(l.completion));
+        if (l.depositPct) pbits.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
+        preHTML = '<div style="margin-top:6px;font-size:13.5px;color:#96762f">' + pbits.join(" · ") + "</div>" +
+          ((l.assignment && l.originalPrice && l.price < l.originalPrice) ? '<div style="font-size:13.5px;color:#0e7a4f;font-weight:600">💎 ' + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig) + "</div>" : (l.assignment ? '<div class="mut" style="font-size:13px">' + esc(t.assignment_ok) + "</div>" : ""));
       }
+      var whyHTML = why ? '<div class="why">'+why.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+"</div>" : "";
+      var cmpBtn = "";
+      if (typeof cmpSel !== "undefined" && typeof renderCompare === "function"){
+        var cOn = cmpSel.indexOf(l.mls) !== -1;
+        var cMax = !cOn && cmpSel.length >= 4;
+        cmpBtn = '<button type="button" class="btn '+(cOn ? "btn-line" : "btn-spruce")+' cmp-card-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(cOn ? "true" : "false")+'" style="padding:8px 15px;font-size:14.5px"'+(cMax ? " disabled" : "")+">"+esc(cOn ? t.cmp_remove : t.cmp_add)+"</button>";
+      }
+      return '<article class="card"><div class="ph"><img src="'+esc(l.photo)+'" alt="'+esc(t["type_"+l.type] || l.type)+" — "+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
+        '<span class="badge'+(statusKey(l)==="active"?"":" "+statusKey(l))+'">'+(l.pt==="presale" ? "🏗️ "+esc(t.presale) : esc(t[statusKey(l)]))+'</span><button type="button" class="save-btn" data-save="'+esc(l.mls)+'" aria-pressed="false" aria-label="Save this home">♡</button></div>' +
+        '<div class="body"><div class="price">'+fmt(l.price)+'</div><div class="mo" style="color:#96762f;font-size:14px;margin-top:1px">≈ '+fmt(Math.round(monthlyCost(l).total))+' '+esc(t.est_mo)+'</div><div class="addr">'+esc(l.street)+'</div><div class="city">'+esc(t.cities[l.city] || l.city)+", BC · "+esc(l.postal)+"</div>" +
+        '<div class="specs">'+specs+'</div>'+preHTML+'<p class="desc">'+esc(descTeaser(l.desc[lang]||l.desc.en))+"</p>"+whyHTML +
+        '<div class="foot"><span class="mls">MLS® '+esc(l.mls)+" · "+esc(domOf(l))+" "+t.dom+'</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" style="padding:8px 15px;font-size:14.5px" data-open-listing="'+esc(l.mls)+'">'+esc(t.view)+"</button>"+cmpBtn+"</span></div></div></article>";
     }
+    /* ---------- match assistant ---------- */
+    function buildMatchSelects(){
+      keep($("mBudget"), function(sel){ opt(sel, "", T().any_price); PRICES.concat([2000000]).forEach(function(p){ opt(sel, String(p), fmt(p)); }); });
+      keep($("mBeds"), function(sel){ buildBedsSelect(sel); });
+      keep($("mCity"), function(sel){ buildCitySelect(sel, true); });
+      keep($("mType"), function(sel){ buildTypeSelect(sel); });
+    }
+    $("matchForm").addEventListener("submit", function(e){
+      e.preventDefault(); var t = T();
+      var budget = $("mBudget").value ? parseInt($("mBudget").value, 10) : Infinity,
+          beds = parseInt($("mBeds").value || "0", 10), city = $("mCity").value, type = $("mType").value;
+      var hits = LISTINGS.filter(function(l){
+        return l.price <= budget && l.beds >= beds && (!city || l.city === city) && (!type || l.type === type);
+      });
+      $("matchLine").style.display = ""; $("matchCount").textContent = fill(t.m_matches, {n: hits.length});
+      $("matchGrid").innerHTML = hits.length ? hits.map(function(l){
+        var why = [];
+        if (isFinite(budget)) why.push(fill(t.why_under, {x: fmt(budget - l.price)}));
+        why.push(fill(t.why_beds, {n: l.beds})); why.push(fill(t.why_city, {city: t.cities[l.city] || l.city}));
+        if (l.strata && l.strata <= 350) why.push(fill(t.why_strata, {x: fmt(l.strata)}));
+        try { return cardHTML(l, why); } catch(e){ return ""; }
+      }).join("") : '<div class="empty">'+esc(t.m_none)+"</div>";
+      $("matchGrid").scrollIntoView({behavior:"smooth", block:"nearest"});
+    });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
     /* ---------- AI tools dropdown ---------- */
@@ -616,7 +652,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       return fill(t.sr_found, {n: hits.length}) + "<br>" + lines.join("<br>");
     }
     /* --- site search: sections + the live Knowledge Center cards on this page --- */
-    var PAGE_OF = window.PAGE_OF || {"listings":"listings.html","calculator":"mortgage-calculator.html","buyvsrent":"buy-vs-rent.html","afford":"affordability.html","invest":"investor-analysis.html","match":"ai-assistant.html#match","assistant":"ai-assistant.html#assistant","seller-tools":"seller-tools.html","market-pulse":"market-pulse.html","guide":"first-time-buyers.html","fhsa":"first-time-buyers.html#fhsa","knowledge":"knowledge-centre.html","newsletter":"index.html#newsletter","contact":"contact.html"};
+    var PAGE_OF = window.PAGE_OF || {"listings":"listings","calculator":"mortgage-calculator","buyvsrent":"buy-vs-rent","afford":"affordability","invest":"investor-analysis","match":"ai-assistant#match","assistant":"ai-assistant#assistant","seller-tools":"seller-tools","market-pulse":"market-pulse","guide":"first-time-buyers","fhsa":"first-time-buyers#fhsa","knowledge":"knowledge-centre","newsletter":"/#newsletter","contact":"contact"};
     var SECTIONS_IDX = [
       {id:"listings", key:"search_title", kw:"search listings homes browse mls"},
       {id:"calculator", key:"calc_title", kw:"mortgage calculator payment loan interest"},
@@ -932,7 +968,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (typeof aiPanel !== "undefined" && aiPanel && aiPanel.classList.contains("open")) setAi(false);
       var sec = document.getElementById("newsletter");
       if (sec) sec.scrollIntoView({behavior: "smooth", block: "start"});
-      else window.location.href = "index.html#newsletter";
+      else window.location.href = "/#newsletter";
       setTimeout(function(){ var f = $("nlFirst"); if (f && window.matchMedia && window.matchMedia("(pointer:fine)").matches) f.focus({preventScroll: true}); }, 650);
     }
     /* FIX-C1 #13 (Campaign 1): the chat's unsolicited newsletter-promotion nudge was removed — the assistant answers the visitor's question and adds nothing else. */
@@ -1030,13 +1066,13 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
-      buildCalcSelects();
+      buildMatchSelects();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      calc(); renderAssistantLang();
+      renderAssistantLang();
+      $("matchGrid").innerHTML = ""; $("matchLine").style.display = "none";
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
-    ["cPrice","cDown","cRate","cAmort","cFreq"].forEach(function(id){ $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1335,12 +1371,12 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
         function money(n){ return "$" + Number(n).toLocaleString(numLoc()); }
         var token = ""; // Pack DP12 (F-048): on the web the session token lives ONLY in this memory variable — the worker owns the durable copy in an httpOnly cookie. A legacy localStorage token is read once here, used for the one-time session-exchange at boot, then removed and never written again. APP_ORIGIN (Capacitor / localhost) keeps the legacy persistence: a WebView's cross-site cookies cannot be relied on there.
         var APP_ORIGIN = (location.protocol === "capacitor:" || location.hostname === "localhost");
-        try { token = localStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; localStorage.removeItem("re_user_token"); } } catch(e){}
+        try { token = sessionStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; sessionStorage.removeItem("re_user_token"); } } catch(e){}
         var csrfMem = ""; // Pack DP12-P2 (03-H1 client): the csrf value the worker returns in session response bodies (login / register / google-exchange / session-exchange / /api/user/me), held in memory next to the token and captured by csrfTake(). The ehcsrf cookie lives on the API host, so document.cookie on this origin can never read it — csrfVal() tries memory first and keeps the cookie read only as a fallback (it starts working if the API ever becomes first-party).
         function csrfVal(){ if (csrfMem) return csrfMem; var m = /(?:^|; )ehcsrf=([0-9a-f]{32})/.exec(document.cookie || ""); return m ? m[1] : ""; }
         function csrfTake(d){ if (d && typeof d.csrf === "string" && /^[0-9a-f]{32}$/.test(d.csrf)) csrfMem = d.csrf; }
-        function persistToken(){ if (APP_ORIGIN && token) { try { localStorage.setItem("re_user_token", token); } catch(e){} } }
-        function dropToken(){ token = ""; csrfMem = ""; try { localStorage.removeItem("re_user_token"); } catch(e){} }
+        function persistToken(){ if (APP_ORIGIN && token) { try { sessionStorage.setItem("re_user_token", token); } catch(e){} } }
+        function dropToken(){ token = ""; csrfMem = ""; try { sessionStorage.removeItem("re_user_token"); } catch(e){} }
         function signedIn(){ return !!me || !!token; } // Pack DP12-FIX-P0 (H1): signed-in state = a resolved /me session OR a memory token — a cookie-only web session has NO memory token, so user features gate on this, never on token alone
         var meReadyPromise = null; // Pack DP12-FIX-P0 (H1): the in-flight (or last) loadMe() promise — feature gates await it instead of prompting while /me is still resolving
         // Google sign-in return: pick up the session token (or error) from the URL hash
@@ -1514,7 +1550,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
           document.getElementById("fxOut").addEventListener("click", function(){
             try { api("/api/user/logout", "POST", {}).catch(function(){}); } catch(e){} // Pack DP12: kill the server session and clear its cookies (fire-and-forget; the local clear below is immediate either way)
             csrfMem = ""; token = ""; me = null; savedSet = {}; mySearches = []; myProfile = {}; myRecent = []; myDrops = {};
-            try { localStorage.removeItem("re_user_token"); } catch(e){}
+            try { sessionStorage.removeItem("re_user_token"); } catch(e){}
             paintAcctBtn(); paintSaves(); closeFx();
           });
           box.querySelectorAll("[data-unsave]").forEach(function(b){ b.addEventListener("click", function(){ toggleSave(b.getAttribute("data-unsave")).then(function(){ loadMe().then(function(){ showAccount(); }); }); }); });
@@ -1736,7 +1772,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
             .then(function(){
               // Pack DP12-P2 (03-H2): prove the cookie session with a cookie-only /me BEFORE dropping the stored token. Raw fetch on purpose — api() would attach the memory Bearer header and the call could succeed on Bearer alone, proving nothing about the cookie. If the proof fails (third-party cookies blocked), the stored token stays and the next boot retries.
               return fetch(API + "/api/user/me", { method: "GET", headers: { "Content-Type": "application/json" }, credentials: "include" })
-                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { localStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
+                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { sessionStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
             }, function(){});
         } catch(e){} }
         tsRenderAll(); // Pack DP12 (F-047): renders the chat widget the chat block injected into #aiPanel (and any other .fx-ts present at boot)

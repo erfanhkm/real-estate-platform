@@ -1,391 +1,164 @@
-    /* ---------- city market reports (System A, 2026-11-12) ----------
-       Renders the board statistics on the city market pages
-       (market-<city>.html) and the hub (markets.html) from
-       GET /api/market/stats — the same dataset as Market Pulse.
-       HONESTY: the figures are BOARD-level; every render names the
-       board, the source and the "as of" month. A field the payload
-       does not carry is not rendered (GVR types carry no
-       days-on-market, so no DOM column appears). A failed or absent
-       fetch leaves the baked no-figures state and shows the
-       load-fail note — never invented or stale numbers. The full
-       report (by-type table, month-by-month trend, rate snapshot)
-       unlocks after the capture form posts to
-       /api/market/report-request, which records a CRM lead
-       (source 'leadmagnet', magnet 'leadmagnet:neighbourhood:<city>')
-       through the worker's standard lead path.
-       renderKnowledge() is defined here because the shared language
-       handler (below) calls it on every language change — it
-       re-renders this module in the newly selected language. */
-    var CM_API = "https://api.ehrealtybc.com";
-    var CM_BOARD = { gvr: "Greater Vancouver REALTORS® (GVR)", fvreb: "Fraser Valley Real Estate Board (FVREB)", none: "Chilliwack and District Real Estate Board (CADREB)" };
-    var CM_STR = {
- "en": {
-  "regionNote": "Board-region figures — {board}",
-  "asOf": "Statistics as of {month}",
-  "sourceLine": "Source: {source}",
-  "tBenchmark": "Benchmark price",
-  "tSales": "Home sales",
-  "tActive": "Active listings",
-  "tRatio": "Sales-to-active ratio",
-  "tNew": "New listings",
-  "tYoy": "vs a year earlier",
-  "tMom": "vs previous month",
-  "typesTitle": "By home type",
-  "colType": "Home type",
-  "colPrice": "Benchmark price",
-  "colYoy": "Year over year",
-  "colDom": "Days on market",
-  "colSales": "Sales",
-  "typeDetached": "Detached",
-  "typeTownhouse": "Townhouse",
-  "typeApartment": "Apartment",
-  "trendMom": "Benchmark vs previous month",
-  "trendYoy": "Benchmark vs same month last year",
-  "conditionsLabel": "Board description",
-  "loadFail": "The latest statistics could not be loaded just now. Please check your connection and reload — no figures are shown rather than stale or invented ones.",
-  "errForm": "Please add your name and an email address or phone number.",
-  "errSend": "That didn’t go through — please check your connection and try again.",
-  "ratesTitle": "Mortgage-rate snapshot",
-  "rPolicy": "Bank of Canada policy rate",
-  "rPrime": "Prime rate",
-  "rFixed": "Best 5-year fixed",
-  "rVar": "Best 5-year variable",
-  "trendTableTitle": "Month by month",
-  "colMonth": "Month"
- },
- "fa": {
-  "regionNote": "اعداد منطقه‌ی بورد — {board}",
-  "asOf": "آمار تا {month}",
-  "sourceLine": "منبع: {source}",
-  "tBenchmark": "قیمت معیار",
-  "tSales": "فروش خانه‌ها",
-  "tActive": "آگهی‌های فعال",
-  "tRatio": "نسبت فروش به آگهی فعال",
-  "tNew": "آگهی‌های جدید",
-  "tYoy": "نسبت به سال قبل",
-  "tMom": "نسبت به ماه قبل",
-  "typesTitle": "بر اساس نوع خانه",
-  "colType": "نوع خانه",
-  "colPrice": "قیمت معیار",
-  "colYoy": "سال‌به‌سال",
-  "colDom": "روزهای عرضه",
-  "colSales": "فروش",
-  "typeDetached": "خانه‌ی مستقل",
-  "typeTownhouse": "تاون‌هاوس",
-  "typeApartment": "آپارتمان",
-  "trendMom": "قیمت معیار نسبت به ماه قبل",
-  "trendYoy": "قیمت معیار نسبت به ماه مشابه سال قبل",
-  "conditionsLabel": "توصیف بورد",
-  "loadFail": "آمار تازه همین حالا بارگذاری نشد. لطفاً اتصالتان را بررسی کنید و صفحه را دوباره بارگذاری کنید — به‌جای عدد کهنه یا ساختگی، هیچ عددی نشان داده نمی‌شود.",
-  "errForm": "لطفاً نام و یک نشانی ایمیل یا شماره‌ی تلفن وارد کنید.",
-  "errSend": "ارسال نشد — لطفاً اتصالتان را بررسی کنید و دوباره تلاش کنید.",
-  "ratesTitle": "نرخ‌های وام مسکن در یک نگاه",
-  "rPolicy": "نرخ سیاستی بانک کانادا",
-  "rPrime": "نرخ پرایم",
-  "rFixed": "بهترین نرخ ثابت ۵ساله",
-  "rVar": "بهترین نرخ متغیر ۵ساله",
-  "trendTableTitle": "ماه‌به‌ماه",
-  "colMonth": "ماه"
- },
- "hi": {
-  "regionNote": "बोर्ड-क्षेत्र के आँकड़े — {board}",
-  "asOf": "{month} तक के आँकड़े",
-  "sourceLine": "स्रोत: {source}",
-  "tBenchmark": "बेंचमार्क कीमत",
-  "tSales": "घरों की बिक्री",
-  "tActive": "सक्रिय लिस्टिंग",
-  "tRatio": "बिक्री-से-सक्रिय अनुपात",
-  "tNew": "नई लिस्टिंग",
-  "tYoy": "एक साल पहले की तुलना में",
-  "tMom": "पिछले महीने की तुलना में",
-  "typesTitle": "घर के प्रकार के अनुसार",
-  "colType": "घर का प्रकार",
-  "colPrice": "बेंचमार्क कीमत",
-  "colYoy": "वर्ष-दर-वर्ष",
-  "colDom": "बाज़ार में दिन",
-  "colSales": "बिक्री",
-  "typeDetached": "अलग घर",
-  "typeTownhouse": "टाउनहाउस",
-  "typeApartment": "अपार्टमेंट",
-  "trendMom": "पिछले महीने की तुलना में बेंचमार्क",
-  "trendYoy": "पिछले साल के उसी महीने की तुलना में बेंचमार्क",
-  "conditionsLabel": "बोर्ड का विवरण",
-  "loadFail": "ताज़ा आँकड़े अभी लोड नहीं हो सके। कृपया अपना कनेक्शन जांचकर फिर से लोड करें — पुराने या गढ़े हुए आँकड़ों के बजाय कोई आँकड़ा नहीं दिखाया गया है।",
-  "errForm": "कृपया अपना नाम और ईमेल पता या फ़ोन नंबर दर्ज करें।",
-  "errSend": "यह नहीं हो पाया — कृपया अपना कनेक्शन जांचकर फिर से प्रयास करें।",
-  "ratesTitle": "बंधक दरों की झलक",
-  "rPolicy": "बैंक ऑफ़ कनाडा नीति दर",
-  "rPrime": "प्राइम दर",
-  "rFixed": "सर्वोत्तम 5-वर्षीय स्थिर दर",
-  "rVar": "सर्वोत्तम 5-वर्षीय परिवर्तनीय दर",
-  "trendTableTitle": "महीने-दर-महीने",
-  "colMonth": "महीना"
- },
- "zh": {
-  "regionNote": "地产局区域数据——{board}",
-  "asOf": "截至{month}的统计",
-  "sourceLine": "来源：{source}",
-  "tBenchmark": "基准价格",
-  "tSales": "房屋销量",
-  "tActive": "在售房源",
-  "tRatio": "销售与在售比率",
-  "tNew": "新上市房源",
-  "tYoy": "与去年同期相比",
-  "tMom": "与上月相比",
-  "typesTitle": "按房型划分",
-  "colType": "房型",
-  "colPrice": "基准价格",
-  "colYoy": "同比",
-  "colDom": "上市天数",
-  "colSales": "销量",
-  "typeDetached": "独立屋",
-  "typeTownhouse": "联排别墅",
-  "typeApartment": "公寓",
-  "trendMom": "基准价格与上月对比",
-  "trendYoy": "基准价格与去年同月对比",
-  "conditionsLabel": "地产局描述",
-  "loadFail": "最新统计暂时无法加载。请检查您的网络连接并重新加载——本页不会显示过期或编造的数字。",
-  "errForm": "请填写您的姓名以及电子邮件地址或电话号码。",
-  "errSend": "提交未成功——请检查您的网络连接后重试。",
-  "ratesTitle": "房贷利率快照",
-  "rPolicy": "加拿大银行政策利率",
-  "rPrime": "优惠利率（Prime）",
-  "rFixed": "最佳5年固定利率",
-  "rVar": "最佳5年浮动利率",
-  "trendTableTitle": "逐月数据",
-  "colMonth": "月份"
- },
- "es": {
-  "regionNote": "Cifras de la región de la junta — {board}",
-  "asOf": "Estadísticas a {month}",
-  "sourceLine": "Fuente: {source}",
-  "tBenchmark": "Precio de referencia",
-  "tSales": "Ventas de viviendas",
-  "tActive": "Anuncios activos",
-  "tRatio": "Ratio ventas/activos",
-  "tNew": "Anuncios nuevos",
-  "tYoy": "frente a un año antes",
-  "tMom": "frente al mes anterior",
-  "typesTitle": "Por tipo de vivienda",
-  "colType": "Tipo de vivienda",
-  "colPrice": "Precio de referencia",
-  "colYoy": "Año tras año",
-  "colDom": "Días en el mercado",
-  "colSales": "Ventas",
-  "typeDetached": "Casa independiente",
-  "typeTownhouse": "Casa adosada",
-  "typeApartment": "Apartamento",
-  "trendMom": "Precio de referencia frente al mes anterior",
-  "trendYoy": "Precio de referencia frente al mismo mes del año pasado",
-  "conditionsLabel": "Descripción de la junta",
-  "loadFail": "Las estadísticas más recientes no se pudieron cargar en este momento. Revisa tu conexión y vuelve a cargar la página: no se muestra ninguna cifra antes que cifras viejas o inventadas.",
-  "errForm": "Por favor agrega tu nombre y un correo electrónico o número de teléfono.",
-  "errSend": "No se pudo enviar — revisa tu conexión e inténtalo de nuevo.",
-  "ratesTitle": "Foto de tasas hipotecarias",
-  "rPolicy": "Tasa de política del Banco de Canadá",
-  "rPrime": "Tasa preferencial (prime)",
-  "rFixed": "Mejor fija a 5 años",
-  "rVar": "Mejor variable a 5 años",
-  "trendTableTitle": "Mes a mes",
-  "colMonth": "Mes"
- }
-};
-    var cmMonths = null, cmFetching = false, cmUnlocked = false;
-    function cmRootEl(){ return document.getElementById("cmRoot"); }
-    function cmLang(){
-      try { if (typeof lang !== "undefined" && CM_STR[lang]) return lang; } catch (e) {}
-      var r = cmRootEl() || document.getElementById("cmHub");
-      var dl = r ? r.getAttribute("data-lang") : null;
-      return (dl && CM_STR[dl]) ? dl : "en";
+    /* ---------- listing cards ---------- */
+    function monthlyCost(l){
+      // Self-contained on purpose: paymentFor() lives in the calculator module,
+      // which is not present on every page this card/dialog code ships to.
+      var principal = l.price * 0.8;
+      var rate = parseFloat(window.__portalRate); if (!(rate > 0 && rate < 25)) rate = 4.79;
+      var r = Math.pow(1 + rate / 200, 2 / 12) - 1, n = 25 * 12;
+      var mort = principal * r / (1 - Math.pow(1 + r, -n));
+      var strata = l.strata || 0;
+      var tax = (l.tax || 0) / 12;
+      var heat = { condo: 75, townhouse: 120, house: 240 }[l.type] || 100;
+      return { mort: mort, strata: strata, tax: tax, heat: heat, total: mort + strata + tax + heat };
     }
-    function cmT(){ return CM_STR[cmLang()]; }
-    function cmLocale(){ var l = cmLang(); return l === "zh" ? "zh-CN" : l; }
-    function cmFill(s, city, board){ return String(s == null ? "" : s).split("{city}").join(city || "").split("{board}").join(board || ""); }
-    function cmNum(n){ return Number(n).toLocaleString(cmLocale()); }
-    function cmMoney(n){ return "$" + cmNum(Math.round(Number(n))); }
-    function cmPct(n){ var v = Number(n); if (!isFinite(v)) return ""; return (v > 0 ? "+" : "") + v.toLocaleString(cmLocale(), { maximumFractionDigits: 1 }) + "%"; }
-    function cmMonthLabel(ym){ try { return new Intl.DateTimeFormat(cmLocale(), { month: "long", year: "numeric" }).format(new Date(ym + "-02T12:00:00")); } catch (e) { return ym; } }
-    function cmEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-    function cmFetch(done){
-      if (cmMonths) { done(cmMonths); return; }
-      if (cmFetching) { setTimeout(function(){ cmFetch(done); }, 120); return; }
-      cmFetching = true;
-      var ctl = null, timer = null;
-      try { ctl = new AbortController(); timer = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 10000); } catch (e) {}
-      fetch(CM_API + "/api/market/stats", ctl ? { signal: ctl.signal } : undefined).then(function(r){ return r.json(); }).then(function(d){
-        if (timer) clearTimeout(timer);
-        cmFetching = false;
-        cmMonths = (d && d.ok && Array.isArray(d.months) && d.months.length) ? d.months : null;
-        done(cmMonths);
-      }).catch(function(){
-        if (timer) clearTimeout(timer);
-        cmFetching = false;
-        done(null);
-      });
+    function descTeaser(s){ // FIX-C1 #9 (Campaign 1): card teasers end at a word boundary with an ellipsis \u2014 the raw CSS line-clamp cut them mid-word; the detail modal always shows the full text
+      s = String(s || "");
+      if (s.length <= 110) return s;
+      var cut = s.slice(0, 110), sp = cut.lastIndexOf(" ");
+      if (sp > 60) cut = cut.slice(0, sp);
+      return cut + "\u2026";
     }
-    function cmTile(label, value, sub){
-      return '<div class="cm-tile"><div class="cm-tlabel">' + cmEsc(label) + '</div><div class="cm-tvalue">' + cmEsc(value) + '</div>' + (sub ? '<div class="cm-tsub">' + cmEsc(sub) + '</div>' : '') + '</div>';
-    }
-    function cmRenderCity(){
-      var root = cmRootEl(); if (!root) return;
-      var board = root.getAttribute("data-board") || "none";
-      if (!CM_BOARD[board]) return;
-      if (board === "none") {
-        // No board block exists for this city: the baked
-        // insufficient-data state stands; only the board-independent
-        // rate snapshot is rendered into the report region.
-        cmFetch(function(months){
-          if (months) cmRenderRates(months[months.length - 1], root.getAttribute("data-city") || "");
-        });
-        return;
+    function cardHTML(l, why){
+      var t = T();
+      var specs = "<span><b>"+esc(l.beds)+"</b> "+t.beds+"</span><span><b>"+esc(l.baths)+"</b> "+t.baths+"</span>" +
+        (l.sqft ? "<span><b>"+Number(l.sqft).toLocaleString(numLoc())+"</b> "+t.sqft+"</span>" : "") +
+        (l.strata ? "<span><b>"+fmt(l.strata)+"</b> "+t.strata_mo+"</span>" : "");
+      var preHTML = "";
+      if (l.pt === "presale"){
+        var pbits = [];
+        if (l.project) pbits.push(esc(l.project));
+        if (l.developer) pbits.push(esc(l.developer));
+        if (l.completion) pbits.push(esc(t.completion) + " " + esc(l.completion));
+        if (l.depositPct) pbits.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
+        preHTML = '<div style="margin-top:6px;font-size:13.5px;color:#96762f">' + pbits.join(" · ") + "</div>" +
+          ((l.assignment && l.originalPrice && l.price < l.originalPrice) ? '<div style="font-size:13.5px;color:#0e7a4f;font-weight:600">💎 ' + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig) + "</div>" : (l.assignment ? '<div class="mut" style="font-size:13px">' + esc(t.assignment_ok) + "</div>" : ""));
       }
-      var t = cmT(), city = root.getAttribute("data-city") || "";
-      cmFetch(function(months){
-        var fail = document.getElementById("cmLoadFail");
-        var latest = months ? months[months.length - 1] : null;
-        var blk = latest ? latest[board] : null;
-        if (!blk) { if (fail) fail.hidden = false; return; }
-        if (fail) fail.hidden = true;
-        var tiles = "";
-        if (blk.benchmark != null) {
-          var subs = [];
-          if (blk.benchmarkYoyPct != null) subs.push(cmPct(blk.benchmarkYoyPct) + " " + t.tYoy);
-          if (blk.benchmarkMomPct != null) subs.push(cmPct(blk.benchmarkMomPct) + " " + t.tMom);
-          tiles += cmTile(t.tBenchmark, cmMoney(blk.benchmark), subs.join(" · "));
-        }
-        if (blk.sales != null) tiles += cmTile(t.tSales, cmNum(blk.sales), blk.salesYoyPct != null ? cmPct(blk.salesYoyPct) + " " + t.tYoy : "");
-        if (blk.activeListings != null) tiles += cmTile(t.tActive, cmNum(blk.activeListings), "");
-        if (blk.salesToActivePct != null) tiles += cmTile(t.tRatio, cmPct(blk.salesToActivePct).replace("+", ""), "");
-        if (blk.newListings != null) tiles += cmTile(t.tNew, cmNum(blk.newListings), "");
-        var tilesEl = document.getElementById("cmTiles");
-        if (tilesEl) tilesEl.innerHTML = tiles;
-        var noteEl = document.getElementById("cmRegionNote");
-        if (noteEl) noteEl.textContent = cmFill(t.regionNote, city, CM_BOARD[board]);
-        var srcEl = document.getElementById("cmSource");
-        if (srcEl) srcEl.textContent = (blk.source ? cmFill(t.sourceLine, city, CM_BOARD[board]).replace("{source}", blk.source) + " · " : "") + cmFill(t.asOf, city, CM_BOARD[board]).replace("{month}", cmMonthLabel(latest.month));
-        var condEl = document.getElementById("cmConditions");
-        if (condEl) { condEl.textContent = blk.conditions ? t.conditionsLabel + ": " + blk.conditions : ""; }
-        cmRenderReport(months, board, city);
-      });
-    }
-    function cmRenderReport(months, board, city){
-      var t = cmT();
-      var latest = months[months.length - 1];
-      var blk = latest[board] || {};
-      /* by-type table — a row renders only when the payload carries
-         that type; the DOM column exists only when a type has it */
-      var typesEl = document.getElementById("cmTypes");
-      if (typesEl) {
-        var types = blk.types || {};
-        var order = [["detached", t.typeDetached], ["townhouse", t.typeTownhouse], ["apartment", t.typeApartment]];
-        var hasDom = order.some(function(o){ return types[o[0]] && types[o[0]].dom != null; });
-        var h = '<table class="cm-table"><thead><tr><th>' + cmEsc(t.colType) + '</th><th>' + cmEsc(t.colPrice) + '</th><th>' + cmEsc(t.colYoy) + '</th>' + (hasDom ? '<th>' + cmEsc(t.colDom) + '</th>' : '') + '<th>' + cmEsc(t.colSales) + '</th></tr></thead><tbody>';
-        var rows = 0;
-        order.forEach(function(o){
-          var ty = types[o[0]]; if (!ty || ty.price == null) return;
-          rows++;
-          h += '<tr><td>' + cmEsc(o[1]) + '</td><td>' + cmEsc(cmMoney(ty.price)) + '</td><td>' + cmEsc(ty.yoyPct != null ? cmPct(ty.yoyPct) : "—") + '</td>' + (hasDom ? '<td>' + cmEsc(ty.dom != null ? cmNum(ty.dom) : "—") + '</td>' : '') + '<td>' + cmEsc(ty.sales != null ? cmNum(ty.sales) : "—") + '</td></tr>';
-        });
-        h += '</tbody></table>';
-        typesEl.innerHTML = rows ? h : "";
-        var tt = document.getElementById("cmTypesTitle");
-        if (tt) tt.hidden = !rows;
+      var whyHTML = why ? '<div class="why">'+why.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+"</div>" : "";
+      var cmpBtn = "";
+      if (typeof cmpSel !== "undefined" && typeof renderCompare === "function"){
+        var cOn = cmpSel.indexOf(l.mls) !== -1;
+        var cMax = !cOn && cmpSel.length >= 4;
+        cmpBtn = '<button type="button" class="btn '+(cOn ? "btn-line" : "btn-spruce")+' cmp-card-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(cOn ? "true" : "false")+'" style="padding:8px 15px;font-size:14.5px"'+(cMax ? " disabled" : "")+">"+esc(cOn ? t.cmp_remove : t.cmp_add)+"</button>";
       }
-      /* month-by-month trend — only the months the payload carries */
-      var trendEl = document.getElementById("cmTrend");
-      if (trendEl) {
-        var th = '<table class="cm-table"><thead><tr><th>' + cmEsc(t.colMonth) + '</th><th>' + cmEsc(t.colPrice) + '</th><th>' + cmEsc(t.colSales) + '</th><th>' + cmEsc(t.tActive) + '</th></tr></thead><tbody>';
-        months.forEach(function(mo){
-          var b = mo[board] || {};
-          th += '<tr><td>' + cmEsc(cmMonthLabel(mo.month)) + '</td><td>' + cmEsc(b.benchmark != null ? cmMoney(b.benchmark) : "—") + '</td><td>' + cmEsc(b.sales != null ? cmNum(b.sales) : "—") + '</td><td>' + cmEsc(b.activeListings != null ? cmNum(b.activeListings) : "—") + '</td></tr>';
-        });
-        th += '</tbody></table>';
-        trendEl.innerHTML = th;
+      return '<article class="card"><div class="ph"><img src="'+esc(l.photo)+'" alt="'+esc(t["type_"+l.type] || l.type)+" — "+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
+        '<span class="badge'+(statusKey(l)==="active"?"":" "+statusKey(l))+'">'+(l.pt==="presale" ? "🏗️ "+esc(t.presale) : esc(t[statusKey(l)]))+'</span><button type="button" class="save-btn" data-save="'+esc(l.mls)+'" aria-pressed="false" aria-label="Save this home">♡</button></div>' +
+        '<div class="body"><div class="price">'+fmt(l.price)+'</div><div class="mo" style="color:#96762f;font-size:14px;margin-top:1px">≈ '+fmt(Math.round(monthlyCost(l).total))+' '+esc(t.est_mo)+'</div><div class="addr">'+esc(l.street)+'</div><div class="city">'+esc(t.cities[l.city] || l.city)+", BC · "+esc(l.postal)+"</div>" +
+        '<div class="specs">'+specs+'</div>'+preHTML+'<p class="desc">'+esc(descTeaser(l.desc[lang]||l.desc.en))+"</p>"+whyHTML +
+        '<div class="foot"><span class="mls">MLS® '+esc(l.mls)+" · "+esc(domOf(l))+" "+t.dom+'</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" style="padding:8px 15px;font-size:14.5px" data-open-listing="'+esc(l.mls)+'">'+esc(t.view)+"</button>"+cmpBtn+"</span></div></div></article>";
+    }
+    function filteredListings(){
+      var q = $("q").value.trim().toLowerCase(), city = $("fCity").value, type = $("fType").value,
+          price = $("fPrice").value, beds = parseInt($("fBeds").value||"0",10), sort = $("fSort").value;
+      var out = LISTINGS.filter(function(l){
+        if (city && l.city !== city) return false;
+        if (type && l.type !== type) return false;
+        if (price && l.price > parseInt(price,10)) return false;
+        if (l.beds < beds) return false;
+        if (q){ var hay = (l.street+" "+l.city+" "+l.mls+" "+(l.postal||"")+" "+(l.project||"")+" "+(l.developer||"")+" "+["en","fa","hi","zh","es"].map(function(L){ var cc = I18N[L] && I18N[L].cities; return cc ? (cc[l.city] || "") : ""; }).join(" ")).toLowerCase(); if (hay.indexOf(q) === -1) return false; }
+        if (document.getElementById("fPresale") && document.getElementById("fPresale").checked && l.pt !== "presale") return false;
+        return true;
+      });
+      if (sort === "price-asc") out.sort(function(a,b){return a.price-b.price;});
+      if (sort === "price-desc") out.sort(function(a,b){return b.price-a.price;});
+      if (sort === "newest") out.sort(function(a,b){return b.listed.localeCompare(a.listed);});
+      if (sort === "dom") out.sort(function(a,b){return domOf(b)-domOf(a);});
+      return out;
+    }
+    /* SB-5 F-071: filter state <-> URL query params, so a filtered view is
+       shareable and bookmarkable. The URL initialises the controls once at
+       boot; afterwards every render mirrors the controls into the URL via
+       history.replaceState (no history spam, no reload). Values that do
+       not match a real option are ignored; defaults stay out of the URL. */
+    function filtersFromUrl(){
+      var p = new URLSearchParams(window.location.search);
+      function setSel(id, val){
+        var el = $(id); if (!el || val === null) return;
+        for (var i = 0; i < el.options.length; i++) { if (el.options[i].value === val) { el.value = val; return; } }
       }
-      cmRenderRates(latest, city);
+      var q = p.get("q"); if (q !== null) $("q").value = String(q).slice(0, 200);
+      setSel("fCity", p.get("city")); setSel("fType", p.get("type")); setSel("fPrice", p.get("price"));
+      setSel("fBeds", p.get("beds")); setSel("fSort", p.get("sort"));
+      var pre = p.get("presale"); if (pre !== null) $("fPresale").checked = (pre === "1" || pre === "true");
     }
-    /* rate snapshot — from the latest month's rates block; the
-       rates are board-independent, so this also serves the
-       insufficient-data city page */
-    function cmRenderRates(latest, city){
-      var t = cmT();
-      var ratesEl = document.getElementById("cmRates");
-      if (!ratesEl || !latest) return;
-      var rt = latest.rates || {};
-      var rrows = [[t.rPolicy, rt.policyRate], [t.rPrime, rt.prime], [t.rFixed, rt.bestFixed5], [t.rVar, rt.bestVariable5]].filter(function(r){ return r[1] != null; });
-      if (rrows.length) {
-        var rh = '<table class="cm-table"><tbody>';
-        rrows.forEach(function(r){ rh += '<tr><td>' + cmEsc(r[0]) + '</td><td>' + cmEsc(Number(r[1]).toLocaleString(cmLocale(), { maximumFractionDigits: 2 }) + "%") + '</td></tr>'; });
-        rh += '</tbody></table>';
-        if (rt.source) rh += '<p class="cm-src">' + cmEsc(cmFill(t.sourceLine, city, "").replace("{source}", rt.source)) + '</p>';
-        ratesEl.innerHTML = rh;
-      } else ratesEl.innerHTML = "";
-      var rt2 = document.getElementById("cmRatesTitle");
-      if (rt2) rt2.hidden = !rrows.length;
+    function syncFiltersToUrl(){
+      try {
+        var p = new URLSearchParams(), v;
+        v = $("q").value.trim(); if (v) p.set("q", v);
+        v = $("fCity").value; if (v) p.set("city", v);
+        v = $("fType").value; if (v) p.set("type", v);
+        v = $("fPrice").value; if (v) p.set("price", v);
+        v = $("fBeds").value; if (v && v !== "0") p.set("beds", v);
+        v = $("fSort").value; if (v && v !== "featured") p.set("sort", v);
+        if ($("fPresale") && $("fPresale").checked) p.set("presale", "1");
+        var qs = p.toString(), url = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+        if (url !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(null, "", url);
+      } catch(e){}
     }
-    function cmRenderHub(){
-      var hub = document.getElementById("cmHub"); if (!hub) return;
-      cmFetch(function(months){
-        if (!months) return;
-        var latest = months[months.length - 1];
-        hub.querySelectorAll(".cm-card").forEach(function(card){
-          var b = card.getAttribute("data-board");
-          var blk = b && b !== "none" ? latest[b] : null;
-          var benchEl = card.querySelector(".cm-card-bench");
-          var asofEl = card.querySelector(".cm-card-asof");
-          if (blk && blk.benchmark != null && benchEl) benchEl.textContent = cmMoney(blk.benchmark);
-          if (blk && asofEl) asofEl.textContent = cmFill(cmT().asOf, "", "").replace("{month}", cmMonthLabel(latest.month));
-        });
-      });
-    }
-    function cmRender(){ cmRenderCity(); cmRenderHub(); }
-    function renderKnowledge(){ cmRender(); }
-    /* capture form — mirrors the valuation form's Turnstile token
-       read; success unlocks the already-rendered report region */
-    (function(){
-      var form = document.getElementById("cmForm");
-      if (!form) return;
-      form.addEventListener("submit", function(ev){
-        ev.preventDefault();
-        var t = cmT();
-        var root = cmRootEl();
-        var name = (document.getElementById("cmName") || {}).value || "";
-        var email = (document.getElementById("cmEmail") || {}).value || "";
-        var phone = (document.getElementById("cmPhone") || {}).value || "";
-        var hp = (document.getElementById("cmHoney") || {}).value || "";
-        var errEl = document.getElementById("cmFormErr");
-        function fail(msg){ if (errEl) { errEl.textContent = msg; errEl.hidden = false; } }
-        if (!name.trim() || (!email.trim() && !phone.trim())) { fail(t.errForm); return; }
-        if (errEl) errEl.hidden = true;
-        var tok = "";
-        var tin = form.querySelector('input[name="cf-turnstile-response"]');
-        if (tin && tin.value) tok = tin.value;
-        if (!tok && window.turnstile && turnstile.getResponse) { var el = form.querySelector(".cf-turnstile"); if (el) { try { tok = turnstile.getResponse(el) || ""; } catch (e) {} } }
-        var btn = document.getElementById("cmBtn");
-        if (btn) btn.disabled = true;
-        fetch(CM_API + "/api/market/report-request", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: name, email: email, phone: phone, city: root ? root.getAttribute("data-slug") : "", lang: cmLang(), turnstileToken: tok, hp: hp })
-        }).then(function(r){ return r.json(); }).then(function(d){
-          if (btn) btn.disabled = false;
-          if (d && d.ok) {
-            cmUnlocked = true;
-            var rep = document.getElementById("cmReport");
-            var gate = document.getElementById("cmGate");
-            if (gate) gate.hidden = true;
-            if (rep) { rep.hidden = false; try { rep.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }
-          } else fail(t.errSend);
-        }).catch(function(){
-          if (btn) btn.disabled = false;
-          fail(t.errSend);
-        });
-      });
-      var printBtn = document.getElementById("cmPrint");
-      if (printBtn) printBtn.addEventListener("click", function(){ window.print(); });
-    })();
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", cmRender);
-    else cmRender();
 
+    function renderListings(){
+      var list = filteredListings(), t = T();
+      /* SB-5 F-069: the announced count is the number of cards actually
+         rendered. A listing whose card fails to build is logged and left
+         out of BOTH the grid and the count, never silently swallowed. */
+      var cards = [];
+      list.forEach(function(l){
+        var h = null, threw = false;
+        try { h = cardHTML(l, null); } catch(e){ threw = true; if (window.console && console.warn) console.warn("SB-5: cardHTML failed for listing " + (l && l.mls), e); }
+        if (h) cards.push(h);
+        else if (!threw && window.console && console.warn) console.warn("SB-5: cardHTML returned no HTML for listing " + (l && l.mls));
+      });
+      $("resultCount").textContent = fill(t.results, {n: cards.length});
+      $("grid").innerHTML = cards.length ? cards.join("") : '<div class="empty">'+esc(t.no_results)+"</div>";
+      syncFiltersToUrl();
+    }
+
+    /* ---------- detail dialog ---------- */
+    var dlg = $("dlg"), current = null;
+    window.openListing = function(mls){
+      var l = LISTINGS.filter(function(x){ return x.mls === mls; })[0]; if (!l) return; current = l; var t = T();
+      try { window.__listingMls = l.mls; } catch(e){} // Pack CallTagOutcome ADD-1: the call-intent hook (accounts block) reads the open dialog's listing
+      $("dImg").src = l.photo; $("dImg").alt = l.street + ", " + l.city;
+      var b = $("dBadge"); b.textContent = t[statusKey(l)]; b.className = "badge" + (statusKey(l) === "active" ? "" : " " + statusKey(l));
+      $("dPrice").textContent = fmt(l.price); $("dAddr").textContent = l.street; $("dCity").textContent = (t.cities[l.city] || l.city) + ", BC · " + l.postal;
+      function kv(label, val){ return "<div><span>"+esc(label)+"</span><b>"+esc(val)+"</b></div>"; }
+      $("dKv").innerHTML =
+        kv(t.m_type, t["type_"+l.type] || l.type) + kv(t.d_beds, l.beds) + kv(t.m_baths, l.baths) +
+        kv(t.m_interior, l.sqft ? Number(l.sqft).toLocaleString(numLoc())+" "+t.sqft : t.na) +
+        kv(t.m_lot, l.lot ? Number(l.lot).toLocaleString(numLoc())+" "+t.sqft : t.na_ap) +
+        kv(t.m_year, l.year || t.na) + kv(t.m_parking, (t["parking_"+l.parking] || "—") + (l.stalls ? fill(t.stalls, {n: l.stalls}) : "")) +
+        kv(t.m_strata, l.strata ? fmt(l.strata) : t.na_ap) + kv(t.m_dom, domOf(l)) + kv(t.m_listed, l.listed) + kv(t.m_mls, l.mls);
+      var mc = monthlyCost(l);
+      $("dMonthly").innerHTML = '<div style="margin-top:14px;background:#fbf6e9;border:1px solid #e7d9b4;border-radius:12px;padding:12px 14px;color:#2a251c">' +
+        '<div style="font-weight:700;margin-bottom:6px;color:#0b0b0b">💰 ' + esc(t.mc_title) + ': ≈ ' + fmt(Math.round(mc.total)) + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px">' +
+        '<span>' + esc(t.mc_mort) + '</span><b>' + fmt(Math.round(mc.mort)) + '</b>' +
+        (mc.strata ? '<span>' + esc(t.m_strata) + '</span><b>' + fmt(mc.strata) + '</b>' : "") +
+        '<span>' + esc(t.mc_tax) + '</span><b>' + fmt(Math.round(mc.tax)) + '</b>' +
+        '<span>' + esc(t.mc_heat) + '</span><b>' + fmt(mc.heat) + '</b></div>' +
+        '<div style="font-size:12px;color:#6e685b;margin-top:6px">' + esc(t.mc_note) + '</div></div>';
+      $("dFeat").innerHTML = l.features.map(function(f){ return "<span>"+esc(t.features[f]||f)+"</span>"; }).join("");
+      if (l.pt === "presale"){
+        var pchips = [];
+        if (l.project) pchips.push("🏗️ " + esc(l.project));
+        if (l.completion) pchips.push(esc(t.completion) + " " + esc(l.completion));
+        if (l.depositPct) pchips.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
+        if (l.assignment && l.originalPrice && l.price < l.originalPrice) pchips.push("💎 " + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig));
+        else if (l.assignment) pchips.push(esc(t.assignment_ok));
+        if (pchips.length) $("dFeat").innerHTML += pchips.map(function(x){ return "<span>" + x + "</span>"; }).join("");
+      }
+      $("dDesc").textContent = l.desc[lang] || l.desc.en;
+      $("dAsk").href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(fill(t.ask_subject, {mls: l.mls, addr: l.street + ", " + l.city}));
+      $("dTour").style.display = "none"; // Pack PortalAddLeadViewingFix (2026-11-12): was the `hidden` property — .btn{display:inline-block} in the page CSS defeats the UA [hidden] rule, so the button stayed VISIBLE on listings with no tour at all, and clicking it closed the dialog then silently did nothing (getTour -> null). Inline display toggling cannot be defeated by the class rule.
+      if (typeof getTour === "function") getTour(l.mls, function(tour){
+        if (tour && tour.enabled && Array.isArray(tour.rooms) && tour.rooms.length && current === l) $("dTour").style.display = "";
+      });
+      $("dTour").onclick = function(){ openTour(l.mls); };
+      var tourCloseEl = $("tourClose"); if (tourCloseEl) tourCloseEl.onclick = closeTour;
+      try { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open",""); } catch(e){}
+    };
+    $("dClose").addEventListener("click", function(){ dlg.close(); });
+    dlg.addEventListener("close", function(){ try { window.__listingMls = ""; } catch(e){} }); // Pack CallTagOutcome ADD-1
+    dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
     /* ---------- AI tools dropdown ---------- */
@@ -969,7 +742,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       return fill(t.sr_found, {n: hits.length}) + "<br>" + lines.join("<br>");
     }
     /* --- site search: sections + the live Knowledge Center cards on this page --- */
-    var PAGE_OF = window.PAGE_OF || {"listings":"listings.html","calculator":"mortgage-calculator.html","buyvsrent":"buy-vs-rent.html","afford":"affordability.html","invest":"investor-analysis.html","match":"ai-assistant.html#match","assistant":"ai-assistant.html#assistant","seller-tools":"seller-tools.html","market-pulse":"market-pulse.html","guide":"first-time-buyers.html","fhsa":"first-time-buyers.html#fhsa","knowledge":"knowledge-centre.html","newsletter":"index.html#newsletter","contact":"contact.html"};
+    var PAGE_OF = window.PAGE_OF || {"listings":"listings","calculator":"mortgage-calculator","buyvsrent":"buy-vs-rent","afford":"affordability","invest":"investor-analysis","match":"ai-assistant#match","assistant":"ai-assistant#assistant","seller-tools":"seller-tools","market-pulse":"market-pulse","guide":"first-time-buyers","fhsa":"first-time-buyers#fhsa","knowledge":"knowledge-centre","newsletter":"/#newsletter","contact":"contact"};
     var SECTIONS_IDX = [
       {id:"listings", key:"search_title", kw:"search listings homes browse mls"},
       {id:"calculator", key:"calc_title", kw:"mortgage calculator payment loan interest"},
@@ -1285,7 +1058,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (typeof aiPanel !== "undefined" && aiPanel && aiPanel.classList.contains("open")) setAi(false);
       var sec = document.getElementById("newsletter");
       if (sec) sec.scrollIntoView({behavior: "smooth", block: "start"});
-      else window.location.href = "index.html#newsletter";
+      else window.location.href = "/#newsletter";
       setTimeout(function(){ var f = $("nlFirst"); if (f && window.matchMedia && window.matchMedia("(pointer:fine)").matches) f.focus({preventScroll: true}); }, 650);
     }
     /* FIX-C1 #13 (Campaign 1): the chat's unsolicited newsletter-promotion nudge was removed — the assistant answers the visitor's question and adds nothing else. */
@@ -1374,6 +1147,90 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       var a = e.target && e.target.closest ? e.target.closest("a[href^='#']") : null;
       if (a) setAi(false);
     });
+    /* ---------- compare homes (reads only the LISTINGS data above) ---------- */
+    var cmpSel = (function(){ // Pack PortalAddLeadViewingFix rider (2026-11-12): was a hard-coded [LISTINGS[0], LISTINGS[1]] pre-seed on every load, discarding the visitor's own selection; the tray now starts EMPTY and persists the visitor's picks in localStorage
+      try { var saved = JSON.parse(localStorage.getItem("erfan-cmp") || "[]"); if (Array.isArray(saved)) return saved.filter(function(m){ return LISTINGS.some(function(l){ return l.mls === m; }); }).slice(0, 4); } catch(e){}
+      return [];
+    })();
+    function cmpSave(){ try { localStorage.setItem("erfan-cmp", JSON.stringify(cmpSel)); } catch(e){} }
+    function cmpRows(t){
+      return [
+        ["cmp_photo", function(l){ return '<img class="cmp-img" src="'+esc(l.photo)+'" alt="'+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />'; }],
+        ["m_price", function(l){ return "<b>"+fmt(l.price)+"</b>"; }],
+        ["cmp_ppsf", function(l){ return l.sqft ? fmt(Math.round(l.price / l.sqft)) : "—"; }],
+        ["cmp_address", function(l){ return esc(l.street); }],
+        ["f_city", function(l){ return esc(t.cities[l.city] || l.city); }],
+        ["m_type", function(l){ return esc(t["type_"+l.type]); }],
+        ["d_beds", function(l){ return String(l.beds); }],
+        ["m_baths", function(l){ return String(l.baths); }],
+        ["m_interior", function(l){ return l.sqft ? l.sqft.toLocaleString(numLoc())+" "+esc(t.sqft) : "—"; }],
+        ["m_lot", function(l){ return l.lot ? l.lot.toLocaleString(numLoc())+" "+esc(t.sqft) : "—"; }],
+        ["m_year", function(l){ return l.year ? String(l.year) : "—"; }],
+        ["m_strata", function(l){ return l.strata ? fmt(l.strata) : "—"; }],
+        ["m_parking", function(l){ return esc(t["parking_"+l.parking]) + fill(t.stalls, {n: l.stalls}); }],
+        ["cmp_status", function(l){ return esc(t[statusKey(l)]); }],
+        ["m_dom", function(l){ return String(domOf(l)); }],
+        ["m_mls", function(l){ return esc(l.mls); }],
+        ["m_features", function(l){ return '<div class="chips">'+l.features.map(function(f){ return "<span>"+esc(t.features[f]||f)+"</span>"; }).join("")+"</div>"; }]
+      ];
+    }
+    function renderCompare(){
+      var t = T();
+      $("cmpPicker").innerHTML = LISTINGS.map(function(l){
+        var on = cmpSel.indexOf(l.mls) !== -1;
+        var maxed = !on && cmpSel.length >= 4;
+        return '<div class="cmp-pick'+(on ? " on" : "")+'"><img src="'+esc(l.photo)+'" alt="'+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
+          '<div class="cmp-pick-body"><div class="cmp-price">'+fmt(l.price)+'</div><div class="cmp-addr">'+esc(l.street)+'</div>' +
+          '<div class="cmp-meta">'+esc(t.cities[l.city] || l.city)+" · "+l.beds+" "+esc(t.beds)+" · "+l.baths+" "+esc(t.baths)+'</div>' +
+          '<button type="button" class="btn '+(on ? "btn-line" : "btn-spruce")+' cmp-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(on ? "true" : "false")+'"'+(maxed ? " disabled" : "")+">"+esc(on ? t.cmp_remove : t.cmp_add)+"</button>" +
+          "</div></div>";
+      }).join("");
+      $("cmpPicker").querySelectorAll(".cmp-toggle").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var mls = btn.getAttribute("data-mls"), i = cmpSel.indexOf(mls);
+          if (i !== -1) cmpSel.splice(i, 1);
+          else if (cmpSel.length < 4) cmpSel.push(mls);
+          renderCompare(); syncCmpCardButtons();
+        });
+      });
+      cmpSel = cmpSel.filter(function(m){ return LISTINGS.some(function(l){ return l.mls === m; }); });
+      cmpSave(); // Pack PortalAddLeadViewingFix rider: renderCompare runs after every selection mutation (picker toggle, card toggle, clear), so persisting here covers all paths
+      var sel = LISTINGS.filter(function(l){ return cmpSel.indexOf(l.mls) !== -1; });
+      $("cmpCount").textContent = fill(t.cmp_count, {n: sel.length});
+      if (sel.length < 2){
+        $("cmpTableWrap").innerHTML = '<div class="empty">'+esc(t.cmp_need)+"</div>";
+        return;
+      }
+      var html = '<div class="tbl-scroll"><table class="cmp-table"><thead><tr><th scope="col">'+esc(t.cmp_home)+"</th>" +
+        sel.map(function(l){ return '<th scope="col">'+esc(l.street)+'<div class="mls">'+esc(t.cities[l.city] || l.city)+" · MLS® "+esc(l.mls)+"</div></th>"; }).join("") +
+        "</tr></thead><tbody>";
+      cmpRows(t).forEach(function(row){
+        html += '<tr><th scope="row">'+esc(t[row[0]])+"</th>" +
+          sel.map(function(l){ return '<td data-th="'+esc(l.street)+'">'+row[1](l)+"</td>"; }).join("") + "</tr>";
+      });
+      html += "</tbody></table></div>";
+      $("cmpTableWrap").innerHTML = html;
+    }
+    $("cmpClear").addEventListener("click", function(){ cmpSel = []; renderCompare(); syncCmpCardButtons(); });
+    /* keep the Add-to-comparison buttons on the listing cards in sync with the picker */
+    function syncCmpCardButtons(){
+      var t = T();
+      document.querySelectorAll(".cmp-card-toggle").forEach(function(btn){
+        var mls = btn.getAttribute("data-mls"), on = cmpSel.indexOf(mls) !== -1;
+        btn.className = "btn " + (on ? "btn-line" : "btn-spruce") + " cmp-card-toggle";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? t.cmp_remove : t.cmp_add;
+        if (!on && cmpSel.length >= 4) btn.setAttribute("disabled", ""); else btn.removeAttribute("disabled");
+      });
+    }
+    document.addEventListener("click", function(e){
+      var btn = e.target && e.target.closest ? e.target.closest(".cmp-card-toggle") : null;
+      if (!btn) return;
+      var mls = btn.getAttribute("data-mls"), i = cmpSel.indexOf(mls);
+      if (i !== -1) cmpSel.splice(i, 1);
+      else if (cmpSel.length < 4) cmpSel.push(mls);
+      renderCompare(); syncCmpCardButtons();
+    });
     /* ---------- language ---------- */
     function applyLang(next, save){
       lang = next; var t = T();
@@ -1383,11 +1240,20 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
+      keep($("fCity"), function(sel){ buildCitySelect(sel, true); });
+      keep($("fType"), function(sel){ buildTypeSelect(sel); });
+      keep($("fPrice"), function(sel){ buildPriceSelect(sel); });
+      keep($("fBeds"), function(sel){ buildBedsSelect(sel); });
+      keep($("fSort"), function(sel){ buildSortSelect(sel); });
+      if (!window.__sb5UrlFiltersDone) { window.__sb5UrlFiltersDone = true; try { filtersFromUrl(); } catch(e){} }
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      renderAssistantLang(); renderKnowledge();
+      renderListings(); renderAssistantLang(); renderCompare();
+      if (dlg.open && current){ window.__langSwitch = true; try { openListing(current.mls); } catch (e) {} window.__langSwitch = false; }
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
+    ["q","fCity","fType","fPrice","fBeds","fSort","fPresale"].forEach(function(id){ var el = $(id); if (!el) return; el.addEventListener("input", renderListings); el.addEventListener("change", renderListings); }); // Pack PortalAddLeadViewingFix rider (2026-11-12): fPresale was missing from this wiring — the filteredListings() predicate checked it, but ticking "Presales only" fired no re-render, so the filter looked dead
+    $("resetBtn").addEventListener("click", function(){ $("q").value = ""; $("fCity").value = ""; $("fType").value = ""; $("fPrice").value = ""; $("fBeds").value = "0"; $("fSort").value = "featured"; if ($("fPresale")) $("fPresale").checked = false; renderListings(); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1686,12 +1552,12 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
         function money(n){ return "$" + Number(n).toLocaleString(numLoc()); }
         var token = ""; // Pack DP12 (F-048): on the web the session token lives ONLY in this memory variable — the worker owns the durable copy in an httpOnly cookie. A legacy localStorage token is read once here, used for the one-time session-exchange at boot, then removed and never written again. APP_ORIGIN (Capacitor / localhost) keeps the legacy persistence: a WebView's cross-site cookies cannot be relied on there.
         var APP_ORIGIN = (location.protocol === "capacitor:" || location.hostname === "localhost");
-        try { token = localStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; localStorage.removeItem("re_user_token"); } } catch(e){}
+        try { token = sessionStorage.getItem("re_user_token") || ""; if (token && !/^u_[0-9a-f]{32}$/.test(token)) { token = ""; sessionStorage.removeItem("re_user_token"); } } catch(e){}
         var csrfMem = ""; // Pack DP12-P2 (03-H1 client): the csrf value the worker returns in session response bodies (login / register / google-exchange / session-exchange / /api/user/me), held in memory next to the token and captured by csrfTake(). The ehcsrf cookie lives on the API host, so document.cookie on this origin can never read it — csrfVal() tries memory first and keeps the cookie read only as a fallback (it starts working if the API ever becomes first-party).
         function csrfVal(){ if (csrfMem) return csrfMem; var m = /(?:^|; )ehcsrf=([0-9a-f]{32})/.exec(document.cookie || ""); return m ? m[1] : ""; }
         function csrfTake(d){ if (d && typeof d.csrf === "string" && /^[0-9a-f]{32}$/.test(d.csrf)) csrfMem = d.csrf; }
-        function persistToken(){ if (APP_ORIGIN && token) { try { localStorage.setItem("re_user_token", token); } catch(e){} } }
-        function dropToken(){ token = ""; csrfMem = ""; try { localStorage.removeItem("re_user_token"); } catch(e){} }
+        function persistToken(){ if (APP_ORIGIN && token) { try { sessionStorage.setItem("re_user_token", token); } catch(e){} } }
+        function dropToken(){ token = ""; csrfMem = ""; try { sessionStorage.removeItem("re_user_token"); } catch(e){} }
         function signedIn(){ return !!me || !!token; } // Pack DP12-FIX-P0 (H1): signed-in state = a resolved /me session OR a memory token — a cookie-only web session has NO memory token, so user features gate on this, never on token alone
         var meReadyPromise = null; // Pack DP12-FIX-P0 (H1): the in-flight (or last) loadMe() promise — feature gates await it instead of prompting while /me is still resolving
         // Google sign-in return: pick up the session token (or error) from the URL hash
@@ -1750,6 +1616,29 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
           return fetch(API + path, { method: mth, headers: h, credentials: "include", body: body ? JSON.stringify(body) : undefined })
             .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw new Error(d.error || "request"); csrfTake(d); return d; }); });
         }
+        /* Pack CallTagOutcome ADD-1 (2026-11-12): a tap on a call
+           (tel:) link while a listing is in context registers a
+           call-intent with the worker, so when this visitor then
+           actually calls, the inbound-call screen pop and the CRM
+           timeline carry that listing's tag. The listing comes
+           from the open detail dialog, or from the standalone
+           listing page's own URL; with neither in context — or
+           no signed-in session — NOTHING is sent. The worker
+           binds the intent to the phone on the signed-in
+           account, never to anything the request claims.
+           Fire-and-forget with keepalive; the tel: navigation
+           is never intercepted. */
+        document.addEventListener("click", function(e){
+          try {
+            var a = (e.target && e.target.closest) ? e.target.closest('a[href^="tel:"]') : null;
+            if (!a) return;
+            var mls = "";
+            try { mls = String(window.__listingMls || ""); } catch(e2){}
+            if (!mls) { var mm = String(location.pathname || "").match(/listing-([A-Za-z0-9]+)\.html/); if (mm) mls = mm[1]; }
+            if (!mls) return;
+            var sendIntent = function(){ var hh = { "Content-Type": "application/json" }; if (token) hh["Authorization"] = "Bearer " + token; var cv = csrfVal(); if (cv) hh["X-CSRF-Token"] = cv; fetch(API + "/api/calls/intent", { method: "POST", keepalive: true, credentials: "include", headers: hh, body: JSON.stringify({ listing: mls }) }).catch(function(){}); }; if (signedIn()) sendIntent(); else if (meReadyPromise) meReadyPromise.then(function(){ if (signedIn()) sendIntent(); }); // Pack DP12-FIX-P0 (H1): was gated on the memory token alone — a cookie-only session's call intent never bound. The worker binds by session (userSession) and enforces csrfOk for cookie sessions, so the send is credentialed and carries the csrf header; Bearer stays attached when a token exists (app origins unchanged)
+          } catch(e){}
+        });
         var acctBtn = document.createElement("button");
         acctBtn.type = "button"; acctBtn.className = "navbtn"; acctBtn.id = "acctBtn";
         function paintAcctBtn(){ acctBtn.textContent = me ? ("👤 " + String(me.name || "").split(" ")[0]) : ("👤 " + tt("signIn")); }
@@ -1865,7 +1754,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
           document.getElementById("fxOut").addEventListener("click", function(){
             try { api("/api/user/logout", "POST", {}).catch(function(){}); } catch(e){} // Pack DP12: kill the server session and clear its cookies (fire-and-forget; the local clear below is immediate either way)
             csrfMem = ""; token = ""; me = null; savedSet = {}; mySearches = []; myProfile = {}; myRecent = []; myDrops = {};
-            try { localStorage.removeItem("re_user_token"); } catch(e){}
+            try { sessionStorage.removeItem("re_user_token"); } catch(e){}
             paintAcctBtn(); paintSaves(); closeFx();
           });
           box.querySelectorAll("[data-unsave]").forEach(function(b){ b.addEventListener("click", function(){ toggleSave(b.getAttribute("data-unsave")).then(function(){ loadMe().then(function(){ showAccount(); }); }); }); });
@@ -2081,13 +1970,27 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
             });
           });
         }
+        /* Pack PortalAddLeadViewingFix (2026-11-12): deep link from the
+           static per-listing pages — listings.html#viewing=<MLS> opens
+           that listing's booking form directly, through the SAME
+           showViewing() path the dialog's Book button takes (per-listing
+           Availability overrides included). The hash form (not a query
+           string) is deliberate: build-seo's rewriteLinks already
+           rewrites "listings.html#" hrefs into each language variant,
+           so fa/hi/zh/es listing pages land on their own language's
+           listings page with the parameter intact. Unknown ids are
+           ignored (the plain listings page just renders). */
+        try {
+          var dlMatch = /(?:^#|&)viewing=([A-Za-z0-9-]+)/.exec(location.hash || "");
+          if (dlMatch && LISTINGS.some(function(x){ return x.mls === dlMatch[1]; })) { curMls = dlMatch[1]; showViewing(dlMatch[1]); }
+        } catch(e){}
         // Pack DP12 (F-048): one-time silent migration of a legacy localStorage session onto the httpOnly cookie — same token, same expiry; the stored copy is dropped once the exchange lands and never written again on the web.
         if (token && !APP_ORIGIN) { try {
           api("/api/user/session-exchange", "POST", {})
             .then(function(){
               // Pack DP12-P2 (03-H2): prove the cookie session with a cookie-only /me BEFORE dropping the stored token. Raw fetch on purpose — api() would attach the memory Bearer header and the call could succeed on Bearer alone, proving nothing about the cookie. If the proof fails (third-party cookies blocked), the stored token stays and the next boot retries.
               return fetch(API + "/api/user/me", { method: "GET", headers: { "Content-Type": "application/json" }, credentials: "include" })
-                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { localStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
+                .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (r.ok && d && d.user) { csrfTake(d); try { sessionStorage.removeItem("re_user_token"); } catch(e){} } }); }, function(){});
             }, function(){});
         } catch(e){} }
         tsRenderAll(); // Pack DP12 (F-047): renders the chat widget the chat block injected into #aiPanel (and any other .fx-ts present at boot)
