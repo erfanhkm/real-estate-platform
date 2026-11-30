@@ -1432,7 +1432,7 @@
 <script>
 (function(){
   "use strict";
-  var API_URL = "https://advisor-api.erfanbillion.workers.dev";
+  var API_URL = "https://api.ehrealtybc.com";
   /* Free Split Step 4 flip 1 (2026-11-10): the Academy tab ONLY talks
      to the business-account academy deployment (advisor-academy,
      SCOPE=academy, ACADEMY KV); every other portal call keeps API_URL.
@@ -8014,7 +8014,7 @@
    tiny API helper and reads the session token from the same storage
    keys the portal itself uses. */
 (function () {
-  var API = "https://advisor-api.erfanbillion.workers.dev";
+  var API = "https://api.ehrealtybc.com";
   function tok() { try { return localStorage.getItem("admin_token") || sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch (e) { return ""; } }
   function api2(path, opts) {
     opts = opts || {};

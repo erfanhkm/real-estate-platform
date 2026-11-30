@@ -9,7 +9,7 @@
   "use strict";
 
   var STORE_KEY = "ehrealty.learn.fb.v1";
-  var LEAD_URL = "https://advisor-api.erfanbillion.workers.dev/api/lead";
+  var LEAD_URL = "https://api.ehrealtybc.com/api/lead";
   var LEAD_SOURCE = "education:first-buyer";
   /* The stress-test floor — single-sourced from the site's own calculators
    * (bundle-page-affordability carries 5.25; the pack pin greps both). */
