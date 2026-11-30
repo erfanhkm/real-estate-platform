@@ -854,6 +854,11 @@
         <div class="mut">Lesson videos are stored in the private Backblaze B2 bucket <b>eh-realty-academy-videos</b>. Both credential parts must be stored on the worker before uploads and playback can run. Each part can be stored only once and is never displayed again.</div>
         <div id="acB2Body" style="margin-top:10px"><div class="empty">Loading…</div></div>
       </div>
+      <div class="card" id="acR2Card">
+        <h2>Video storage (R2 — personal)</h2>
+        <div class="mut">The newest lesson videos are stored in the private Cloudflare R2 bucket <b>eh-realty-academy-videos</b> in the personal account and read back over the S3 API. Store a READ-ONLY R2 token pair here (Access Key ID + Secret Access Key, scoped to that one bucket). Each part can be stored only once and is never displayed again.</div>
+        <div id="acR2Body" style="margin-top:10px"><div class="empty">Loading…</div></div>
+      </div>
       <div class="card" id="acVideoCard">
         <h2>Video playback</h2>
         <div class="mut">Lesson videos play through signed, short-lived playback tokens. Playback stays off until the token-signing secret is stored on the worker — enabling it here generates that secret on the worker itself; nothing is typed, pasted or displayed, and it can be enabled only once.</div>
@@ -1874,6 +1879,120 @@
       }).catch(function(){ v = ""; toast("Could not store the key ID — network error", true); acLoadB2(); });
     });
   }
+  // Pack EB-8-R2-READLEG (2026-11-30): the R2-S3 card — a
+  // literal clone of the B2 card above, pointed at the
+  // r2-status / r2-provision / r2-clear routes on the ACADEMY
+  // deployment. Same discipline: status is booleans only; each
+  // missing part gets its own one-shot field whose value is
+  // POSTed once inside the owner's session, cleared from the
+  // input the moment the form submits, and never echoed,
+  // rendered, logged or kept anywhere in this page afterwards.
+  // The pair stored here must be a READ-ONLY R2 token scoped
+  // to the personal bucket (the worker only reads).
+  function acLoadR2(){
+    var box = $("acR2Body"); if (!box) return;
+    api(ACADEMY_API_URL, "/api/admin/academy/r2-status", { fresh: true }).then(function(d){
+      if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; return; }
+      renderAcR2(d);
+    }).catch(function(){ box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; });
+  }
+  function renderAcR2(d){
+    var box = $("acR2Body"); if (!box) return;
+    var h = '<div class="pu-mini">Access Key ID: ' + (d.keyIdConfigured ? "✓ stored" : "✗ not stored") + '</div>' +
+      '<div class="pu-mini">Secret access key: ' + (d.appKeyConfigured ? "✓ stored" : "✗ not stored") + "</div>";
+    if (d.configured) {
+      // Pack EB-8-R2-READLEG (2026-11-30): the Replace flow —
+      // clears cfg:r2 through the r2-clear route so a fresh key
+      // can be pasted in (the one-shot provision refuses a stored
+      // part, so a bad pair was previously unfixable from the
+      // portal). On success acLoadR2() re-renders this card into
+      // its unconfigured paste-in state.
+      h += '<div class="ok" style="margin-top:8px">Configured ✓ — playback can run against ' + esc(d.bucket || "eh-realty-academy-videos") + ".</div>" +
+        '<div style="margin-top:10px"><button type="button" class="ghost small" id="acR2Replace">Replace stored key</button></div>' +
+        '<div class="hint">Wrong key stored? This clears the stored R2 key (both parts) so a fresh key can be pasted in. Playback of the newest lessons pauses until a new key is stored.</div>' +
+        '<div style="margin-top:8px"><button type="button" class="ghost small" id="acR2Test">Test read</button></div>' +
+        '<div id="acR2ProbeOut"></div>';
+      box.innerHTML = h;
+      var rr2 = $("acR2Replace");
+      if (rr2) rr2.addEventListener("click", function(){
+        // Inline two-step confirm (no native confirm() dialog — the
+        // automated browser dismisses those, and an inline arm is
+        // clearer anyway): first click arms for 6s, second clears.
+        if (rr2.dataset.armed !== "1") { rr2.dataset.armed = "1"; rr2.textContent = "Click again to clear the stored key"; setTimeout(function(){ if (rr2.dataset.armed === "1" && !rr2.disabled) { rr2.dataset.armed = ""; rr2.textContent = "Replace stored key"; } }, 6000); return; }
+        rr2.disabled = true; rr2.textContent = "Clearing…";
+        api(ACADEMY_API_URL, "/api/admin/academy/r2-clear", { method: "POST", body: JSON.stringify({ confirm: "clear-r2" }) }).then(function(r){
+          if (r && r.ok) { toast(r.cleared ? "Stored R2 key cleared — paste the new key" : "No stored R2 key to clear"); acLoadR2(); return; }
+          toast("Could not clear the stored key" + (r && r.error ? " — " + r.error : ""), true); acLoadR2();
+        }).catch(function(){ toast("Could not clear the stored key — network error", true); acLoadR2(); });
+      });
+      var tr2 = $("acR2Test");
+      if (tr2) tr2.addEventListener("click", function(){
+        // Pack EB-8-R2-READLEG (2026-11-30): asks the worker to attempt ONE
+        // real signed read with the stored key (r2-status?probe=1)
+        // and renders the verdict inline — no native dialogs (see
+        // the Replace note above). A stored-but-unreadable key used
+        // to fail silently at playback; this shows the upstream
+        // HTTP status + S3 error code/message right in the card.
+        var pout = $("acR2ProbeOut");
+        tr2.disabled = true; tr2.textContent = "Testing…";
+        api(ACADEMY_API_URL, "/api/admin/academy/r2-status?probe=1", { fresh: true }).then(function(r){
+          tr2.disabled = false; tr2.textContent = "Test read";
+          if (!pout) return;
+          var pr = r && r.probe;
+          if (!pr) { pout.innerHTML = '<div class="hint">Read test unavailable.</div>'; return; }
+          if (pr.ok) { pout.innerHTML = '<div class="ok">Read test: OK — the stored key can read the videos (status ' + esc(String(pr.status)) + ').</div>'; return; }
+          pout.innerHTML = '<div class="err">Read test failed: HTTP ' + esc(String(pr.status)) + " · " + esc(pr.code || "") + (pr.message ? " — " + esc(pr.message) : "") + "</div>";
+        }).catch(function(){
+          tr2.disabled = false; tr2.textContent = "Test read";
+          if (pout) pout.innerHTML = '<div class="err">Read test failed — network error</div>';
+        });
+      });
+      return;
+    }
+    h += '<form id="acR2Form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">';
+    if (!d.keyIdConfigured) {
+      h += '<label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="mut">R2 access key ID</span><input type="password" id="acR2KeyId" autocomplete="off" placeholder="Paste the Access Key ID"></label>' +
+        '<button type="button" id="acR2SaveKeyId">Save access key ID</button>';
+    }
+    if (!d.appKeyConfigured) {
+      h += '<label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="mut">R2 secret access key</span><input type="password" id="acR2Key" autocomplete="off" placeholder="Paste the Secret Access Key"></label>' +
+        '<button type="submit" id="acR2Save">Save secret access key</button>';
+    }
+    h += '</form>' +
+      '<div class="hint">One-time setup. Paste each value of the read-only R2 token “academy-hls-read-personal” — the Access Key ID first, then the Secret Access Key. Each is sent once to the worker inside your signed-in session and stored there — it is never shown again and nothing is kept in this browser.</div>';
+    box.innerHTML = h;
+    var f = $("acR2Form");
+    if (f) f.addEventListener("submit", function(e){
+      e.preventDefault();
+      var inp = $("acR2Key"); if (!inp) return; // appKey part already stored — nothing to submit
+      var v = (inp.value || "").trim();
+      inp.value = ""; // cleared immediately on submit — never kept client-side
+      if (!v) { toast("Paste the secret access key first", true); return; }
+      var btn = $("acR2Save"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+      api(ACADEMY_API_URL, "/api/admin/academy/r2-provision", { method: "POST", body: JSON.stringify({ part: "appKey", value: v }) }).then(function(r){
+        v = "";
+        if (r && r.ok) { toast("Secret access key stored ✓"); acLoadR2(); return; }
+        if (r && r.error === "already_provisioned") { toast("Already stored — the secret access key was provisioned earlier"); acLoadR2(); return; }
+        if (r && r.error === "validation") { toast("That key was rejected — check the full Secret Access Key was pasted", true); acLoadR2(); return; }
+        toast("Could not store the key" + (r && r.error ? " — " + r.error : ""), true); acLoadR2();
+      }).catch(function(){ v = ""; toast("Could not store the key — network error", true); acLoadR2(); });
+    });
+    var kb = $("acR2SaveKeyId");
+    if (kb) kb.addEventListener("click", function(){
+      var inp = $("acR2KeyId"); if (!inp) return;
+      var v = (inp.value || "").trim();
+      inp.value = ""; // cleared immediately on submit — never kept client-side
+      if (!v) { toast("Paste the access key ID first", true); return; }
+      kb.disabled = true; kb.textContent = "Saving…";
+      api(ACADEMY_API_URL, "/api/admin/academy/r2-provision", { method: "POST", body: JSON.stringify({ part: "keyId", value: v }) }).then(function(r){
+        v = "";
+        if (r && r.ok) { toast("Access key ID stored ✓"); acLoadR2(); return; }
+        if (r && r.error === "already_provisioned") { toast("Already stored — the access key ID was provisioned earlier"); acLoadR2(); return; }
+        if (r && r.error === "validation") { toast("That access key ID was rejected — check the full Access Key ID was pasted", true); acLoadR2(); return; }
+        toast("Could not store the access key ID" + (r && r.error ? " — " + r.error : ""), true); acLoadR2();
+      }).catch(function(){ v = ""; toast("Could not store the access key ID — network error", true); acLoadR2(); });
+    });
+  }
   // Pack AcademyVideoCard (2026-11-10): the enable path for
   // cfg:video — status is booleans only (video-status). While the
   // signing secret is not stored, the card shows ONE button: it
@@ -2103,6 +2222,7 @@
     if (!$("acBody")) return;
     acLoadOverview();
     acLoadB2();
+    acLoadR2();
     acLoadVideo();
     acLoadStripe();
     acLoadTutor();
