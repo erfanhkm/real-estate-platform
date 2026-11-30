@@ -509,7 +509,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
        first render happens immediately with baked content; when the
        fetch lands, __portalReapply enhances the page progressively. */
     window.__portalReady = (function(){
-      var API = "https://advisor-api.erfanbillion.workers.dev";
+      var API = "https://api.ehrealtybc.com";
       function get(p){ return fetch(API + p).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
       var timedOut = false;
       var timeout = new Promise(function(res){ setTimeout(function(){ timedOut = true; res(false); }, 0); });
