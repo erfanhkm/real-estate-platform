@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-ls2P8R2hDKCEXdQFKd9TpjT9ADZIQ52TXDLfwHfWtNM=' 'sha256-SngeZhOx5JV4qF5KIsRca5Cz882JwbfKzi0P16A/wgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -107,7 +108,7 @@
   #hsBar { padding: 12px 16px; display: flex; gap: 10px; align-items: center; background: var(--panel); flex-wrap: wrap; }
   #hsBar select { width: auto; }
   /* toast */
-  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1f9d55; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 92vw; text-align: center; } /* Pack PMV3 (PM P25 quick win): z-index 99 sat UNDER the modals (#puModal 200, #gsOverlay 300) — save/error feedback was invisible while a modal was open */
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1f9d55; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 92vw; text-align: center; }  
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.bad { background: #b91c1c; }
   @media (max-width: 760px) {
@@ -135,11 +136,7 @@
     input, select, textarea { font-size: 16px !important; max-width: 100%; }
     img, canvas, svg, video { max-width: 100%; height: auto; }
     .stat .n { font-size: 20px; }
-    /* Pack PM9 (#35 mobile pass): login sits outside #main/#side, so
-       the 40px rule never reached its button (measured 36px); the
-       filter labels could not shrink past a file input's intrinsic
-       width (measured overflow at 320px); data rows and modal tables
-       get the same wrap/scroll treatment #main already had. */
+     
     #loginView button { min-height: 44px; }
     .pu-filters label { min-width: 0; }
     .pu-row { flex-wrap: wrap; }
@@ -227,7 +224,7 @@
   </aside>
 
   <main id="main">
-    <!-- OVERVIEW -->
+    
     <section id="page-overview" hidden>
       <div class="pagehead"><h1>Overview</h1><button class="ghost small" id="ovRefresh">Refresh</button></div>
       <div class="stats">
@@ -265,7 +262,7 @@
       </div>
     </section>
 
-    <!-- LEADS -->
+    
     <section id="page-leads" hidden>
       <style>
         .wsbar{display:inline-flex;flex-wrap:wrap;border:1px solid rgba(127,127,127,.4);border-radius:10px;overflow:hidden;margin-bottom:14px}
@@ -350,7 +347,7 @@
       </div>
     </section>
 
-    <!-- SEARCH -->
+    
     <section id="page-search" hidden>
       <div class="pagehead">
         <div><h1>Search</h1><div class="mut">Everything in the portal — leads, people, listings and viewings, in one place.</div></div>
@@ -371,8 +368,8 @@
       </div>
     </section>
 
-    <!-- CONTACTS -->
-    <!-- CRM -->
+    
+    
     <section id="page-crm" hidden>
       <div class="wsbar" role="tablist" aria-label="Workspace views">
         <button type="button" data-wslens="people">👥 People</button>
@@ -470,7 +467,7 @@
       </div>
     </section>
 
-    <!-- MARKET RADAR -->
+    
     <section id="page-radar" hidden>
       <div class="pagehead">
         <div><h1>Market Radar</h1><div class="mut" id="radarCount"></div></div>
@@ -546,7 +543,7 @@
       </div>
     </section>
 
-    <!-- TRAFFIC -->
+    
     <section id="page-traffic" hidden>
       <div class="pagehead">
         <div><h1>Site Traffic</h1><div class="mut">Last 14 days · counts only, no personal data stored</div></div>
@@ -577,7 +574,7 @@
       <div class="hint" style="margin-top:12px">Tracking starts from today — the counters fill up as people visit the site. Direct visits (no referrer) are not listed.</div>
     </section>
 
-    <!-- VIEWINGS -->
+    
     <section id="page-viewings" hidden>
       <div class="wsbar" role="tablist" aria-label="Workspace views">
         <button type="button" data-wslens="people">👥 People</button>
@@ -629,7 +626,7 @@
     </section>
 
 
-    <!-- DEALS (Pack SystemDealsCMA) -->
+    
     <section id="page-deals" hidden>
       <div class="wsbar" role="tablist" aria-label="Workspace views">
         <button type="button" data-wslens="people">👥 People</button>
@@ -658,7 +655,7 @@
       <div id="cmaBox"></div>
       <div id="cmaList" style="margin-top:12px"></div>
     </section>
-    <!-- LISTINGS -->
+    
     <section id="page-listings" hidden>
       <div class="pagehead">
         <div><h1>Listings</h1><div class="mut">Add, edit, hide or remove the homes shown on your website — changes go live immediately, no deploy needed. Built-in samples can be edited (your version replaces the sample), hidden, or restored.</div></div>
@@ -678,7 +675,7 @@
       <div id="perfBody"><div class="empty">Loading…</div></div>
     </section>
 
-    <!-- SITE CONTENT / SETTINGS -->
+    
     <section id="page-site" hidden>
       <div class="pagehead">
         <div><h1>Site content &amp; settings</h1><div class="mut">Everything here appears on the live website within a minute of saving. Leave a field empty to keep the built-in default.</div></div>
@@ -743,9 +740,9 @@
       </div>
     </section>
 
-    <!-- USERS -->
+    
 
-    <!-- NEWSLETTER -->
+    
     <section id="page-newsletter" hidden>
       <div class="pagehead">
         <div><h1>Newsletter subscribers</h1><div class="mut">Everyone who signed up on the site, grouped by language — the monthly newsletter audience is taken from this list</div></div>
@@ -761,7 +758,7 @@
       <div id="nlGroups"></div>
     </section>
 
-    <!-- PAST CLIENTS / PAST-CLIENT CLUB (Pack SystemPastClients) -->
+    
     <section id="page-pastclients" hidden>
       <div class="pagehead">
         <div><h1>Past clients</h1><div class="mut">The Past-Client Club. The system PREPARES purchase-anniversary messages and yearly equity updates and lands them in Held mail for your review — nothing is ever sent from here, and no client gets more than one prepared touch per 60 days. Equity figures come from the same valuation engine as the public tool; when it cannot produce an honest estimate, the client is flagged “needs data” instead of being sent an invented number.</div></div>
@@ -808,7 +805,7 @@
       </div>
     </section>
 
-    <!-- HELD MAIL / OUTBOX (Pack PMV3) -->
+    
     <section id="page-mailq" hidden>
       <div class="pagehead">
         <div><h1>Held mail</h1><div class="mut">Every email the system has queued but NOT sent — agent drafts, follow-ups, reminders. Nothing here leaves until you release it — Release sends via EH Realty mail (news@ehrealtybc.com; Academy invites send from academy@ehrealtybc.com) after a fresh do-not-contact / ban / gate re-check at send time; a record that fails re-validation stays held with the reason shown. “Mark sent” only records mail you already sent outside the platform. Review the full text, edit a draft (your save re-runs the compliance check), discard what should never go out.</div></div>
@@ -817,7 +814,7 @@
       <div class="card"><div id="mqBody"><div class="empty">Loading…</div></div></div>
     </section>
 
-    <!-- ACADEMY (Pack AcademyAdmin, 2026-11-09; spec §7) -->
+    
     <section id="page-academy" hidden>
       <div class="pagehead">
         <div><h1>Academy</h1><div class="mut">EH REALTY ACADEMY enrolments — activate student profiles, set access windows (standard default 6 months), extend, block, reset progress. Access closes automatically at the end of the window; status is computed live from the stored end date.</div></div>
@@ -881,7 +878,7 @@
       </div>
     </section>
 
-    <!-- MAINTENANCE -->
+    
     <section id="page-maintenance" hidden>
       <div class="pagehead">
         <div><h1>Site maintenance</h1><div class="mut">Health, SEO and weight checks for every page, service status, and safe data repairs — runs automatically every night at midnight, or on demand here. Each run also measures site speed and clears + rebuilds the worker caches.</div></div>
@@ -903,7 +900,7 @@
       <div class="card"><h2>Run history</h2><div id="mtLog"><div class="empty">No runs yet</div></div></div>
     </section>
 
-    <!-- SYSTEMS (Pack EB-1: Executive Brain board) -->
+    
     <section id="page-systems" hidden>
       <div class="pagehead">
         <div><h1>🧠 Systems</h1><div class="mut">Executive Brain board — every system this platform runs, its live status, and the latest incidents. Read-only; refreshes when opened.</div></div>
@@ -915,7 +912,7 @@
       <div class="card" style="margin-top:12px"><h2>Receptionist manifest</h2><div id="sysManifest"><div class="empty">Loading…</div></div></div>
     </section>
 
-    <!-- PROTECTION (Pack EB-2: Quota Weather, standing approvals, consent ledger) -->
+    
     <section id="page-protection" hidden>
       <div class="pagehead">
         <div><h1>⚖️ Protection</h1><div class="mut">Executive Brain protection — quota weather, standing approvals and the consent ledger. Refreshes when opened.</div></div>
@@ -948,7 +945,7 @@
     </section>
 
 
-    <!-- CONTROL (Pack EB-3: Approval Inbox, SLA clocks, Promise Ledger) -->
+    
     <section id="page-control" hidden>
       <div class="pagehead">
         <div><h1>🎯 Control</h1><div class="mut">Executive Brain control — one approval inbox over every held surface, no-cold-lead SLA clocks, and the promise ledger. Approving here runs the surface's own release path (EB-2 compliance gates and the WhatsApp 24h law included). Refreshes when opened.</div></div>
@@ -979,7 +976,7 @@
     </section>
 
 
-    <!-- BRIEFINGS (Pack EB-4: Persian briefings, owner modes, calendar merge, decision log) -->
+    
     <section id="page-briefings" hidden>
       <div class="pagehead">
         <div><h1>🌅 Briefings</h1><div class="mut">Executive Brain briefings &amp; memory — Persian morning/evening briefings (facts first, model prose only as a decorative intro), owner modes, the merged calendar, and the decision log (capture only). Refreshes when opened.</div></div>
@@ -1013,7 +1010,7 @@
     </section>
 
 
-    <!-- QA (Pack EB-5: nightly golden set, planted-error Critic test, invariants, provenance, back-translation, shield + fairness — detection & reporting only; nothing here sends, fixes or re-scores anything) -->
+    
     <section id="page-qa" hidden>
       <div class="pagehead">
         <div><h1>🧪 QA</h1><div class="mut">Executive Brain quality assurance — the nightly golden set for the site chat, the planted-error Critic test, invariant &amp; provenance scans, the prompt-injection shield and the fairness guard. Detection and reporting only: EB-5 never auto-fixes, auto-sends or changes a score or draft. Refreshes when opened.</div></div>
@@ -1060,7 +1057,7 @@
     </section>
 
 
-    <!-- INTELLIGENCE (Pack EB-7: identity, dossiers, ask, voice commands, market read, privacy, insights, radar, launch control, flight sim, dormant modules, Digital-Twin view) -->
+    
     <section id="page-intel" hidden>
       <div class="pagehead">
         <div><h1>🔮 Intelligence</h1><div class="mut">Executive Brain intelligence — identity resolution, dossiers, Ask the Brain, voice commands, the weekly market read, privacy &amp; retention, insights, the opportunity radar, Day-1 Launch Control and the flight simulator. Nothing here sends anything externally; model calls ride the shared EB-7 daily cap. Refreshes when opened.</div></div>
@@ -1117,7 +1114,7 @@
       </div>
     </section>
 
-    <!-- IT SUPPORT (Pack EB-8: owner-only IT Support — Brain-pool model calls only via ebModelCall, runbook-grounded diagnosis with citations, read-only probe toolbox, allow-listed fixes behind dry-run → Critic → Digital-Twin shadow → owner approval → execute → re-probe verify; Level-3 Operator hands fail-closed behind cfg:itops; Security Officer harden/observe only; chaos + restore drills against the twin; golden state; silence alarms; escalation ladder) -->
+    
     <section id="page-its" hidden>
       <div class="pagehead">
         <div><h1>🛠️ IT Support</h1><div class="mut">Executive Brain IT support for the <b>site</b>, <b>Academy</b> and <b>receptionist</b> surfaces. Diagnosis is grounded in live probes and the runbook — never guesses. Fixes are allow-listed only: dry-run preview → Critic cross-check → Digital-Twin shadow test → your approval → execute → automatic re-probe verification, all ledger-logged. Level 3 infra hands stay OFF until cfg:itops is provisioned. The security module can only harden or observe — it can never loosen anything. Model calls run on the Brain pools only, under EB-8's own daily cap.</div></div>
@@ -1199,7 +1196,7 @@
       </div>
     </section>
 
-    <!-- TOURS -->
+    
     <section id="page-tours" hidden>
       <div class="pagehead"><h1>Virtual Tours</h1><button class="ghost small" id="tourRefresh">Refresh</button></div>
       <div class="steps"><span>1 · Pick a listing</span><span>2 · Upload 360° photos</span><span>3 · Name the rooms</span><span>4 · Link rooms with hotspots</span><span>5 · Turn it on &amp; save</span></div>
@@ -1438,16 +1435,11 @@
 (function(){
   "use strict";
   var API_URL = "https://api.ehrealtybc.com";
-  /* Free Split Step 4 flip 1 (2026-11-10): the Academy tab ONLY talks
-     to the business-account academy deployment (advisor-academy,
-     SCOPE=academy, ACADEMY KV); every other portal call keeps API_URL.
-     Owner sessions are minted on API_URL and validated on the academy
-     deployment through its session bridge (bridgeAuthed). Rollback =
-     point this constant back at API_URL and redeploy. */
+   
   var ACADEMY_API_URL = "https://advisor-academy.erfanbcrealestate.workers.dev";
   var TOUR_API_URL = "https://seller-api.erfanbillion.workers.dev";
   var SITE_URL = "https://ehrealtybc.com";
-  var token = ""; try { token = localStorage.getItem("admin_token") || sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){}
+  var token = ""; try { localStorage.removeItem("admin_token"); } catch(e){} try { token = sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){}
   var leads = [];
   var toursCache = [];
   var currentId = null;
@@ -1470,14 +1462,14 @@
   // instantly and refreshes in the background, re-rendering the current page
   // only when the data actually changed and no form/editor is open. Any
   // mutation clears the whole cache; sign-out clears it too.
-  // Pack Speed F1 (2026-11-10): the last three fresh:true tab bypasses joined
+  
   // this cache — loadMailq and loadListings no longer force a fresh fetch on
-  // every open, and the Academy students call renders from cache on internal
+  
   // repeats; a RE-entry to the Academy tab cacheClear()s first (acLoadedOnce)
-  // so the B2 paste session still sees fresh state. loadLeads KEEPS fresh:true.
+  
   var _pcache = {}, _reval = {}, currentPage = "today", _cacheGen = 0;
-  (function(){ try { for (var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0){ var e = JSON.parse(localStorage.getItem(k)); if (e && e.d && Date.now() - (e.t || 0) < 86400000) _pcache[k.slice(4)] = e; } } } catch(e){} })();
-  function cacheStore(key, d){ _pcache[key] = { t: Date.now(), d: d }; try { var s = JSON.stringify(_pcache[key]); if (s.length < 400000) localStorage.setItem("pc1:" + key, s); } catch(e){} }
+  (function(){ try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} })();
+  function cacheStore(key, d){ _pcache[key] = { t: Date.now(), d: d }; }
   function cacheClear(){ _pcache = {}; _cacheGen++; try { gsItems = null; } catch(e){} try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} }
   function clone(d){ return d == null ? d : JSON.parse(JSON.stringify(d)); }
   function portalBusy(){
@@ -1492,12 +1484,7 @@
     opts.headers = Object.assign({}, opts.headers || {});
     if (!(opts.body instanceof FormData)) opts.headers["Content-Type"] = "application/json";
     if (token) opts.headers["Authorization"] = "Bearer " + token;
-    /* Pack PM6 (gap #27): an optional per-call timeout. The brain
-       generation POSTs (copy, chat, market brief) pass one — a stuck
-       provider used to leave the panel on its "Writing…" state
-       forever, because fetch had no deadline at all. An abort
-       rejects and the callers' existing .catch renders their
-       unavailable message. */
+     
     var ctl = null, timer = null;
     if (opts.timeoutMs && typeof AbortController !== "undefined") {
       ctl = new AbortController();
@@ -1509,27 +1496,12 @@
     return fetch(base + path, opts).then(function(r){
       done();
       if (r.status === 401 && !opts._sr){
-        /* Pack SessFix (2026-11-10): a single 401 used to sign the owner
-           out instantly AND revoke the session server-side — but a
-           transient 401 (e.g. a KV read that has not yet seen a
-           just-minted session record) must not destroy a valid session.
-           A request the auth gate rejected never executed, so re-issuing
-           it once after a short wait is side-effect-free; only a second
-           401 is treated as a real sign-out. */
+         
         opts._sr = 1;
         return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, opts); });
       }
       if (r.status === 401){
-        /* Pack SessFix2 (2026-11-10): a 401 from a DIFFERENT worker than
-           the session's own (base !== API_URL — e.g. the seller/tours
-           worker) must NEVER tear the session down: that worker can be
-           broken or lagging on its own (it read the legacy raw session
-           key for a full day and 401'd every valid session — see
-           portal-session-bug-2026-11-10.md, EVENING RECURRENCE) while
-           the session itself is perfectly valid. Only when the
-           session's own worker confirms the rejection twice do we sign
-           out; a cross-base 401 just fails this one call, exactly like
-           any other per-tab load error. */
+         
         if (base !== API_URL) throw new Error("load failed (401)");
         signOut(); throw new Error("signed out");
       }
@@ -1560,14 +1532,14 @@
 
   function showLogin(){ $("loginView").hidden = false; $("appView").hidden = true; }
   function showApp(){ $("loginView").hidden = true; $("appView").hidden = false; }
-  function signOut(){ /* Pack PMV1 (PM P11): revoke the session SERVER-side first (POST /api/logout deletes the token record) and unsubscribe this device's push subscription — sign-out used to forget the token only in this browser, so a copied token stayed valid for up to 24h and portal alerts kept arriving after sign-out. Both are fire-and-forget: sign-out never waits on the network. */ var oldTok = ""; try { oldTok = localStorage.getItem("admin_token") || sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){} if (oldTok) { try { fetch(API_URL + "/api/logout", { method: "POST", headers: { "Authorization": "Bearer " + oldTok } }).catch(function(){}); } catch(e){} } try { if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){ if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function(){ if (oldTok) return fetch(API_URL + "/api/admin/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + oldTok }, body: JSON.stringify({ endpoint: ep }) }).catch(function(){}); }); }).catch(function(){}); } catch(e){} token = ""; localStorage.removeItem("admin_token"); sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); leads = []; cacheClear(); try { gsItems = null; } catch(e){} /* Pack APP (APP-01 M2): also purge the service worker's portal caches — portal-v3 holds cached /api/admin/ GET responses that must not outlive the session on a shared device. Fire-and-forget: sign-out never waits on Cache Storage. */ try { if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf("portal-") === 0) caches.delete(k); }); }).catch(function(){}); } catch(e){} showLogin(); }
+  function signOut(){   var oldTok = ""; try { oldTok = sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){} if (oldTok) { try { fetch(API_URL + "/api/logout", { method: "POST", headers: { "Authorization": "Bearer " + oldTok } }).catch(function(){}); } catch(e){} } try { if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){ if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function(){ if (oldTok) return fetch(API_URL + "/api/admin/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + oldTok }, body: JSON.stringify({ endpoint: ep }) }).catch(function(){}); }); }).catch(function(){}); } catch(e){} token = ""; localStorage.removeItem("admin_token"); sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); leads = []; cacheClear(); try { gsItems = null; } catch(e){}   try { if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf("portal-") === 0) caches.delete(k); }); }).catch(function(){}); } catch(e){} showLogin(); }
 
-  // ---------- held mail / outbox (Pack PMV3) ----------
+  
   // The review screen the mail safety model always assumed: every held
   // record with recipient, kind, queued time, consent basis, recipient
   // signals (banned / do-not-contact), the agent gate state, the full
   // body, an AI-original diff when the composer stored one, edit via
-  // the existing draft-edit route (which re-runs compliance — Pack
+  
   // PMV2), discard, and the manual mark-sent. Mark-sent stays manual:
   // nothing in the portal ever transmits mail by itself.
   var mqItems = [];
@@ -1583,12 +1555,7 @@
     if (g.market === false) parts.push("market contact — never auto-releases");
     return '<div class="pu-mini">Agent gates: ' + esc(parts.join(" · ")) + " → " + (rec.agentEmail.released ? "<b>RELEASED to mailer</b>" : "<b>HELD</b>") + (rec.critic ? " · critic: " + esc(rec.critic.status || "") : "") + "</div>";
   }
-  /* ===== Past-Client Club (Pack SystemPastClients) =====
-     The view over the worker's pclient: records + the touchpoint
-     engine's computed state. This page only READS and manages
-     records; preparation happens in the worker's automations and the
-     prepared drafts live in Held mail — there is deliberately no
-     send or release control here. */
+   
   var pcClients = [];
   function pcMoneyFmt(n){ return "$" + Math.round(Number(n) || 0).toLocaleString("en-CA"); }
   function pcNextLabel(nt){
@@ -1752,10 +1719,10 @@
   });
   var mqRefBtn = $("mqRefresh"); if (mqRefBtn) mqRefBtn.addEventListener("click", loadMailq);
 
-  // ---------- academy (Pack AcademyAdmin, 2026-11-09; spec §7) ----------
+  
   var acItems = [], acCursor = null, acDetail = null, acLoadedOnce = false;
-  var acListSeq = 0, acQTimer = null; // Pack AcademyFixC (2026-11-11, L3-N3): students-list request sequence guard + search debounce timer
-  var acMailConfigured = null, acMailStatusP = null; // Pack AcademyFixC (L3-N4): resend-invite enable state, from GET /api/admin/mail/status
+  var acListSeq = 0, acQTimer = null; 
+  var acMailConfigured = null, acMailStatusP = null; 
   var AC_PROD = { exam_pass: "Exam Pass", exam_pass_shield: "Exam Pass + Rewrite Shield", math_track: "Math Track" };
   var AC_DEFAULT_MONTHS = { exam_pass: 6, exam_pass_shield: 6, math_track: 4 };
   function acAddMonths(iso, months){ var d = new Date(iso); var day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + months); var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.toISOString(); }
@@ -1766,14 +1733,14 @@
       $("acStatExpiring").textContent = d.counts.expiring14; $("acStatBlocked").textContent = d.counts.blocked;
     }).catch(function(){});
   }
-  // Pack AcademyB2Video (2026-11-10): the owner provision path for the B2
-  // credentials — status is booleans only; each missing part (application
-  // key, and the key ID added 2026-11-11, B2 pack §15) gets its own
-  // one-shot field whose value is POSTed once inside the owner's session
-  // (the worker's session branch reads it from the body), is cleared from
+  
+  
+  
+  
+  
   // the input the moment the form submits, and is never echoed, rendered,
   // logged or kept anywhere in this page afterwards. On the academy
-  // deployment BOTH parts are absent, so both fields must be fillable
+  
   // there; once a part is stored its field disappears (per-part one-shot).
   function acLoadB2(){
     var box = $("acB2Body"); if (!box) return;
@@ -1787,9 +1754,9 @@
     var h = '<div class="pu-mini">Key ID: ' + (d.keyIdConfigured ? "✓ stored" : "✗ not stored") + '</div>' +
       '<div class="pu-mini">Application key: ' + (d.appKeyConfigured ? "✓ stored" : "✗ not stored") + "</div>";
     if (d.configured) {
-      // Pack ModelSwap+B2Clear (2026-11-12): the Replace flow —
-      // clears cfg:b2 through the b2-clear route so a fresh key
-      // can be pasted in (the one-shot provision refuses a stored
+      
+      
+      
       // part, so a bad pair was previously unfixable from the
       // portal). On success acLoadB2() re-renders this card into
       // its unconfigured paste-in state.
@@ -1813,8 +1780,8 @@
       });
       var tb2 = $("acB2Test");
       if (tb2) tb2.addEventListener("click", function(){
-        // Pack B2Probe (2026-11-12): asks the worker to attempt ONE
-        // real signed read with the stored key (b2-status?probe=1)
+        
+        
         // and renders the verdict inline — no native dialogs (see
         // the Replace note above). A stored-but-unreadable key used
         // to fail silently at playback; this shows the upstream
@@ -1879,15 +1846,15 @@
       }).catch(function(){ v = ""; toast("Could not store the key ID — network error", true); acLoadB2(); });
     });
   }
-  // Pack EB-8-R2-READLEG (2026-11-30): the R2-S3 card — a
-  // literal clone of the B2 card above, pointed at the
-  // r2-status / r2-provision / r2-clear routes on the ACADEMY
-  // deployment. Same discipline: status is booleans only; each
+  
+  
+  
+  
   // missing part gets its own one-shot field whose value is
-  // POSTed once inside the owner's session, cleared from the
+  
   // input the moment the form submits, and never echoed,
   // rendered, logged or kept anywhere in this page afterwards.
-  // The pair stored here must be a READ-ONLY R2 token scoped
+  
   // to the personal bucket (the worker only reads).
   function acLoadR2(){
     var box = $("acR2Body"); if (!box) return;
@@ -1901,9 +1868,9 @@
     var h = '<div class="pu-mini">Access Key ID: ' + (d.keyIdConfigured ? "✓ stored" : "✗ not stored") + '</div>' +
       '<div class="pu-mini">Secret access key: ' + (d.appKeyConfigured ? "✓ stored" : "✗ not stored") + "</div>";
     if (d.configured) {
-      // Pack EB-8-R2-READLEG (2026-11-30): the Replace flow —
-      // clears cfg:r2 through the r2-clear route so a fresh key
-      // can be pasted in (the one-shot provision refuses a stored
+      
+      
+      
       // part, so a bad pair was previously unfixable from the
       // portal). On success acLoadR2() re-renders this card into
       // its unconfigured paste-in state.
@@ -1927,8 +1894,8 @@
       });
       var tr2 = $("acR2Test");
       if (tr2) tr2.addEventListener("click", function(){
-        // Pack EB-8-R2-READLEG (2026-11-30): asks the worker to attempt ONE
-        // real signed read with the stored key (r2-status?probe=1)
+        
+        
         // and renders the verdict inline — no native dialogs (see
         // the Replace note above). A stored-but-unreadable key used
         // to fail silently at playback; this shows the upstream
@@ -1993,11 +1960,11 @@
       }).catch(function(){ v = ""; toast("Could not store the access key ID — network error", true); acLoadR2(); });
     });
   }
-  // Pack AcademyVideoCard (2026-11-10): the enable path for
+  
   // cfg:video — status is booleans only (video-status). While the
-  // signing secret is not stored, the card shows ONE button: it
-  // POSTs the provision ONCE inside the owner's session with an
-  // EMPTY body — the worker mints the secret itself, so no value is
+  
+  
+  
   // ever typed, pasted, echoed, rendered, logged or kept anywhere
   // in this page. Once configured the card is status-only.
   function acLoadVideo(){
@@ -2028,11 +1995,11 @@
       }).catch(function(){ toast("Could not enable playback — network error", true); acLoadVideo(); });
     });
   }
-  // Pack Tutor2 (2026-11-11, Tier 3b): the owner read of the tutor's
+  
   // QC signals — tutor-status (booleans only: providers, corpus v2 +
   // bank seeded flags, voice posture) and tutor-insights (7-day
   // aggregates: gaps, feedback, verification). Read-only card.
-  // Pack AcademyProtect (2026-11-11): harvest-anomaly flags from the
+  
   // worker's coalesced acsec counters — owner-only route, today only.
   function acLoadSecFlags(){
     var box = $("acSecFlagsBody"); if (!box) return;
@@ -2060,12 +2027,12 @@
       '<div class="pu-mini">Budgets: ' + num(st.perStudentDaily) + ' / student / day · ' + num(st.globalDaily) + ' global / day (a chat = draft + verification = 2 units)</div>' +
       '<div class="pu-mini">Corpus v1: ' + (st.corpusSeeded && st.corpusSeeded.en ? "EN ✓" : "EN ✗") + ' · ' + (st.corpusSeeded && st.corpusSeeded.fa ? "FA ✓" : "FA ✗") + ' &nbsp;·&nbsp; Corpus v2 (concept chunks): ' + (st.corpusV2Seeded && st.corpusV2Seeded.en ? "EN ✓" : "EN ✗") + ' · ' + (st.corpusV2Seeded && st.corpusV2Seeded.fa ? "FA ✓" : "FA ✗") + ' &nbsp;·&nbsp; Question bank (practice/quiz/debrief): ' + (st.bankSeeded && st.bankSeeded.en ? "EN ✓" : "EN ✗") + ' · ' + (st.bankSeeded && st.bankSeeded.fa ? "FA ✓" : "FA ✗") + '</div>' +
       '<div class="pu-mini">Voice read-aloud: ' + (st.voice && st.voice.enabled ? "ON (cap " + num(st.voice.dailyCap) + " / student / day)" : "OFF (default — enabling burns the shared ElevenLabs pool and needs an explicit decision)") + '</div>';
-    // Pack FixF (2026-11-11): the provision half of this card. The
-    // tutor-provision route is owner-session-only BY DESIGN and had
+    
+    
     // no UI, which stranded key entry; the block below gives it the
-    // same one-shot pattern as the B2/Stripe cards — the two values
-    // are read from the password fields, POSTed once inside the
-    // owner’s session, cleared from the inputs the moment the form
+    
+    
+    
     // submits, and never echoed, rendered, logged or kept anywhere
     // in this page afterwards. While no chain is stored the form
     // shows directly; once configured it collapses to a one-line
@@ -2083,7 +2050,7 @@
       '<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="acTutorReplace"' + (tutConfigured ? ' checked' : '') + '><span>Replace existing keys</span></label>' +
       '<div class="hint">Free-tier keys for the Academy’s own Groq + Gemini accounts. Both fields are required every time — rotating means pasting the new pair. Stored server-side only; never shown again.</div></div>';
     if (ins && ins.ok) {
-      // Pack TutorCredits (2026-11-11): the Academy chat's own credit
+      
       // counters, from tutor-insights' credits block — today's units
       // vs the global cap with a usage bar, the per-provider split,
       // verification calls, voice usage, a 7-day strip and today's
@@ -2147,18 +2114,18 @@
       });
     });
   }
-  // Pack StripePage (2026-11-10): the owner provision path for
-  // cfg:stripe — status is booleans only (stripe-status). While the
+  
+  
   // record is not fully configured the card shows the one-time form
   // directly; once configured, a "Replace payment keys" button reveals
-  // the same form and saving REPLACES the stored keys (Pack
-  // StripeReplace, 2026-11-10 — Stripe pack §20):
-  // on submit the page FIRST overwrites cfg:stripe with an empty
+  
+  
+  
   // record through the admin config route (POST /api/admin/config —
-  // the route's documented rotation path; the one-shot provision
-  // answers 409 while any secret exists, and the record currently on
+  
+  
   // the worker holds unusable placeholder values), then POSTs the
-  // provision ONCE with the two values from this form, then re-reads
+  
   // the status and renders the result. Both inputs are cleared the
   // moment the form submits; the values are never echoed, rendered,
   // logged or kept anywhere in this page afterwards.
@@ -2212,7 +2179,7 @@
       }).catch(function(){ ws = ""; ak = ""; toast("Could not save the payment keys — network error", true); acLoadStripe(); });
     });
   }
-  // Pack AcademyFixC (2026-11-11, Scan Line 3): loadAcademy() stays the
+  
   // FULL reload (overview + every card + the students list) — tab entry,
   // Refresh and post-mutation refreshes. Search/filter changes go through
   // loadAcademyList() alone (L3-N3): the overview and the cards do not
@@ -2296,7 +2263,7 @@
     }).join("");
     box.innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Product</th><th>Status</th><th>Access window</th><th>Progress</th><th>Readiness</th><th>Mistakes</th><th>Last active</th><th>Actions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     if (moreBox) moreBox.innerHTML = acCursor ? '<button class="ghost small" id="acLoadMore">Load more</button>' : "";
-    var lm = $("acLoadMore"); if (lm) lm.addEventListener("click", function(){ loadAcademyList(true); }); // Pack AcademyFixC (L3-N3): pagination is list-only too — no card/overview reload
+    var lm = $("acLoadMore"); if (lm) lm.addEventListener("click", function(){ loadAcademyList(true); }); 
   }
   function acAct(email, action, body, okMsg){
     return api(ACADEMY_API_URL, "/api/admin/academy/students/" + encodeURIComponent(email) + "/" + action, { method: "POST", body: JSON.stringify(body || {}) }).then(function(d){
@@ -2305,8 +2272,8 @@
       return d;
     }).catch(function(){ toast("Action failed — try again", true); });
   }
-  // Pack AcademyInviteBtn (2026-11-11): per-row "Copy invite link" —
-  // mints a fresh set-password invite link via the session-gated
+  
+  
   // student-invite-link route (the same api() pattern as acAct) and
   // copies it to the clipboard; when the Clipboard API is missing or
   // refuses, the link is shown in a prompt so the owner can copy it
@@ -2324,11 +2291,11 @@
       else { showLink(); fallback(); }
     }).catch(function(){ restore(); toast("Could not create the invite link — network error", true); });
   }
-  // Pack AcademyFixC (2026-11-11, L3-N4): the drawer's Resend invite
-  // button is driven by the mail status OF THE ACADEMY DEPLOYMENT (the
-  // resend-invite action runs there and reads that deployment's
+  
+  
+  
   // cfg:mail). GET /api/admin/mail/status answers booleans only:
-  // { ok, configured, provider, from, provisionedAt }. While the state
+  
   // is unknown or unconfigured the button stays disabled with the
   // honest tooltip; a blocked student's button stays disabled too
   // (the route refuses blocked students). The status is re-read on
@@ -2365,7 +2332,7 @@
     var dr = $("acDrawer"); if (!dr || !acDetail) return;
     var s = acDetail.student;
     var ent = s.status === "active";
-    // Pack AcademyFixC (2026-11-11, L3-N8): the months-extend base mirrors
+    
     // the worker rule exactly — from the current expiresAt while that
     // window is still in the future (blocked included; extend never
     // unblocks), from TODAY once it has ended. The old base used
@@ -2484,14 +2451,14 @@
   if (acProdSel) acProdSel.addEventListener("change", function(){ $("acMonths").value = AC_DEFAULT_MONTHS[acProdSel.value] || 6; });
   var acToggle = $("acAddToggle"); if (acToggle) acToggle.addEventListener("click", function(){ var c = $("acAddCard"); c.hidden = !c.hidden; if (!c.hidden) $("acEmail").focus(); });
   var acRefBtn = $("acRefresh"); if (acRefBtn) acRefBtn.addEventListener("click", function(){ loadAcademy(); });
-  // Pack AcademyFixC (L3-N3): typing is debounced (250 ms) and reloads
+  
   // ONLY the students list — the old per-keystroke full loadAcademy()
   // re-ran the overview scan and all five cards on every character.
   var acQEl = $("acQ"); if (acQEl) acQEl.addEventListener("input", function(){ clearTimeout(acQTimer); acQTimer = setTimeout(function(){ loadAcademyList(); }, 250); });
   var acStEl = $("acStatus"); if (acStEl) acStEl.addEventListener("change", function(){ loadAcademyList(); });
 
 
-  // ---------- Deals workspace + CMA (Pack SystemDealsCMA, 2026-11-12) ----------
+  
   var SDC_STAGES = [["offer", "Offer"], ["subjects", "Subjects"], ["firm", "Firm"], ["completion", "Completion"], ["closed", "Closed"]];
   var sdcDeals = [], sdcOpenId = "", sdcListings = null, sdcCma = null, sdcCmaReports = [];
   function sdcMoney(n) { return n == null ? "-" : "$" + Number(n).toLocaleString("en-CA"); }
@@ -2807,7 +2774,7 @@
     }).catch(function () { if (msg) msg.textContent = "Could not create."; });
   }
   function sdcDlCmaPdf(id) {
-    fetch(API_URL + "/api/admin/cma/" + encodeURIComponent(id) + "/pdf", { headers: { Authorization: "Bearer " + (localStorage.getItem("admin_token") || "") } }).then(function (r) { return r.blob(); }).then(function (b) {
+    fetch(API_URL + "/api/admin/cma/" + encodeURIComponent(id) + "/pdf", { headers: { Authorization: "Bearer " + (token || "") } }).then(function (r) { return r.blob(); }).then(function (b) {
       var u = URL.createObjectURL(b);
       var a = document.createElement("a");
       a.href = u; a.download = "cma-" + id + ".pdf";
@@ -2866,7 +2833,7 @@
     else if (page === "viewings") cur = "calendar";
     else if (page === "leads") cur = "leads";
     else if (page === "crm") cur = (crmView === "people") ? "people" : (crmView === "pipeline") ? "board" : (crmView === "matches") ? "matches" : (crmView === "follow") ? "follow" : cur;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-wslens]"), function(b){ var on = b.getAttribute("data-wslens") === cur; b.classList.toggle("on", on); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false"); }); // Pack PM9 (#35 shell a11y)
+    Array.prototype.forEach.call(document.querySelectorAll("[data-wslens]"), function(b){ var on = b.getAttribute("data-wslens") === cur; b.classList.toggle("on", on); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false"); }); 
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-wslens]"), function(b){
     b.addEventListener("click", function(){ wsLens = b.getAttribute("data-wslens"); wsOpen(); });
@@ -2875,7 +2842,7 @@
     var g = $("navOthers"); if (!g) return;
     g.hidden = !open;
     var c = $("navOthersCaret"); if (c) c.textContent = open ? "▾" : "▸";
-    var b = $("navOthersBtn"); if (b) { b.classList.toggle("open", open); b.setAttribute("aria-expanded", open ? "true" : "false"); } // Pack PM9 (#35 shell a11y)
+    var b = $("navOthersBtn"); if (b) { b.classList.toggle("open", open); b.setAttribute("aria-expanded", open ? "true" : "false"); } 
   }
   function go(page){
     if (page === "workspace") { wsOpen(); return; }
@@ -2889,9 +2856,9 @@
     Array.prototype.forEach.call(document.querySelectorAll(".navbtn[data-nav]"), function(b){
       var on = b.getAttribute("data-nav") === navKey;
       b.classList.toggle("on", on);
-      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); // Pack PM9 (#35 shell a11y)
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); 
     });
-    if (typeof pbStopSpeak === "function") pbStopSpeak(); // Pack PM9 (#32): leaving a page stops any read-aloud
+    if (typeof pbStopSpeak === "function") pbStopSpeak(); 
     if (page === "overview") loadOverview();
     if (page === "today") { puLoadToday(); loadTodayDeals(); }
     if (page === "brain") pbLoadBrain();
@@ -2952,7 +2919,7 @@
       .then(function(r){ return r.json(); })
       .then(function(d){
         $("loginBtn").disabled = false;
-        if (d && d.ok && d.token){ token = d.token; try { localStorage.setItem("admin_token", token); } catch(e){} $("pw").value = ""; showApp(); loadAll(); }
+        if (d && d.ok && d.token){ token = d.token; try { sessionStorage.setItem("admin_token", token); } catch(e){} $("pw").value = ""; showApp(); loadAll(); }
         else { if (window.turnstile){ try { turnstile.reset(); } catch(e){} } $("loginErr").textContent = (d && d.error === "captcha") ? "Security check failed. Please try again."
           : (d && d.error === "locked") ? ("Too many failed attempts — sign-in is locked for about " + Math.max(1, Math.round(((d && d.retryAfterSec) || 900) / 60)) + " more minute(s).")
           : (d && d.error === "rate_limit") ? "Too many attempts — wait a few minutes and try again."
@@ -3024,7 +2991,7 @@
   function perfUnavailable(){
     $("perfBody").innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Performance counters are temporarily unavailable — nothing is shown rather than showing zeros. Try Refresh in a moment.</div>' + perfLastHtml;
   }
-  var perfSeq = 0; // Pack E (R-01 low): a slow earlier response must not overwrite a newer render
+  var perfSeq = 0; 
   function loadPerf(){
     var mySeq = ++perfSeq;
     api(API_URL, "/api/admin/perf").then(function(d){
@@ -3039,12 +3006,12 @@
       if (src.length) h += '<h3 style="margin:14px 0 6px;font-size:15px">Lead sources</h3>' + src.map(function(r){
         return '<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span>' + esc(r[0]) + '</span><b>' + num(r[1]) + '</b></div>';
       }).join("");
-      // Pack E (R-01 low): dropped beacons are shown, not hidden — a
+      
       // rising dropped count is how a counter bug becomes visible.
       if (d.dropped) h += '<div class="mut" style="margin-top:10px">⚠️ ' + num(d.dropped) + ' beacon event(s) were dropped (unknown or malformed listing ids) and are not counted above.</div>';
       h += '<div class="mut" style="margin-top:6px">Counts lag a little: events are batched and folded into the totals on the automation cycle, and other server isolates\u2019 pending counts join at their next flush.</div>';
       perfLastHtml = h;
-      // Pack E (R-01 N3): fold health — warn when the counter fold has
+      
       // not succeeded for over 36 hours (or never).
       var foldWarn = "";
       if (!d.lastFoldAt) foldWarn = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ The performance counter fold has never completed — totals may be incomplete.</div>';
@@ -3088,7 +3055,7 @@
       h += pv.length ? pv.map(function(x){
         return '<div class="tourrow"><div><b>' + esc(x.name || x.email || "—") + '</b> <span class="mut">' + esc(x.email || "") + (x.phone ? " · " + esc(x.phone) : "") + '</span></div><span class="mut">viewed ' + esc(x.viewingDate || "") + (x.source ? " · " + esc(x.source) : "") + " · " + fuAge(x) + "</span>" + puAiDraftBtn(x) + "</div>";
       }).join("") : '<div class="empty" style="padding:8px 0">No post-viewing follow-ups due.</div>';
-      // Pack E (R-03 N3): going cold — contacted 7+ days ago, no movement since.
+      
       var gc = d.goingCold || [];
       h += fuHead("🥶 Going cold — contacted 7+ days ago", gc.length, d.goingColdCount || 0);
       h += gc.length ? gc.map(fuLeadRow).join("") : '<div class="empty" style="padding:8px 0">Nobody is going cold. 🎉</div>';
@@ -3139,7 +3106,7 @@
 
   // ---------- market radar ----------
   var mleads = [];
-  $("radarRefresh").addEventListener("click", function(){ cacheClear(); loadRadar(); }); // Pack F (RDR-02 L2): Refresh must clear the api() cache first — it used to show data up to 45s stale
+  $("radarRefresh").addEventListener("click", function(){ cacheClear(); loadRadar(); }); 
   $("radarStatus").addEventListener("change", renderRadar);
   $("radarKind").addEventListener("change", renderRadar);
   ["radarClass", "radarScore", "radarConf", "radarValue", "radarCity", "radarSource", "radarSort"].forEach(function(id){ $(id).addEventListener("change", renderRadar); });
@@ -3169,7 +3136,7 @@
       }).join("") : '<div class="empty">No calls logged yet.</div>';
     }).catch(function(){ $("callList").innerHTML = '<div class="empty">Could not load calls.</div>'; });
   }
-  // Pack TelephonyVoicemail (2026-11-12): the voicemail panel —
+  
   // the same collapsible discipline as the call transcripts: the
   // list row carries only a ONE-LINE preview; the full summary +
   // verbatim transcript + playback live inside a <details> that
@@ -3195,7 +3162,7 @@
     return h + '</div></details>';
   }
   $("callRefresh").addEventListener("click", function(){ cacheClear(); loadCalls(); });
-  // Pack TelephonyStronger (2026-11-12): the webhook health
+  
   // guardian banner. /api/admin/calls carries the day's
   // unacknowledged incidents; each renders as a plain-words
   // warning naming the problem, with an Acknowledge button
@@ -3223,27 +3190,27 @@
       else { b.disabled = false; toast("Could not acknowledge the alert", true); }
     }).catch(function(){ b.disabled = false; toast("Could not acknowledge the alert", true); });
   });
-  // Pack PortalCallsConfig (2026-11-12): the provision card for
-  // cfg:calls — the Calls-workspace twin of the Academy Stripe/B2/
-  // Tutor cards. Write path: POST /api/admin/config (owner-session
+  
+  
+  
   // only; the key 'calls' is in CFG_KEYS; whole-object replace,
   // <=8,192 B; the write is audit-logged with no values). Read-back:
   // the config existence probe — GET ?key=calls returns only
   // {value:{configured:true}} or value:null — so this card renders
   // status from that boolean alone, pre-fills nothing, and never
-  // renders a stored value. The Auth Token and ingest secret inputs
-  // are cleared the moment the form submits (the B2 card posture)
+  
+  
   // and the local copies are dropped again when the request settles.
-  // Pack CallsIngestSecretSolo (2026-11-14): the Ingest secret is
+  
   // independently saveable — with every telephony field blank, Save
-  // posts only {secret}; the cfg:calls merge (CallsConfigPreserve)
+  
   // stores it over the existing setup and leaves every sibling
   // field untouched, so the EH Receptionist bridge can be armed
-  // without force-filling Twilio values that belong to the
+  
   // platform's own later activation (three-pools rule). Telephony
   // fields still save all-or-nothing. The status line is refined
-  // from GET /api/admin/calls (lone 'configured' / 'hasSecret'
-  // booleans) so a secret-only setup never claims the business
+  
+  
   // number is connected.
   function loadCallsConfig(){
     var box = $("callCfgBody"); if (!box) return;
@@ -3271,7 +3238,7 @@
         '<div class="hint">Reset stores an EMPTY setup: every call/text route goes back to inert and the banner above flips to "not connected yet". The status line above reads the stored record, so it can still show as stored (empty) after a reset — the banner and the routes are the live truth.</div>';
     }
     box.innerHTML = h;
-    // Pack TelephonySmarter D1 fix (2026-11-13): initialise the
+    
     // Transcribe tick from the stored flag on EVERY card render.
     // GET /api/admin/calls carries a lone 'transcribe' boolean
     // (worker edit W7; the config itself is never returned).
@@ -3283,10 +3250,10 @@
     api(API_URL, "/api/admin/calls?limit=1").then(function(d){
       var t = $("callCfgTranscribe");
       if (t) t.checked = !!(d && d.transcribe === true);
-      // Pack CallsIngestSecretSolo (2026-11-14): refine the status
+      
       // line from the same response — 'configured' there keys off
-      // the business number and 'hasSecret' off the ingest secret,
-      // so a secret-only setup reads as bridge-armed (not as a
+      
+      
       // connected number) and a cleared/empty setup reads as empty.
       var sl = $("callCfgStateLine");
       if (sl && d && d.ok) {
@@ -3304,11 +3271,11 @@
       var sid = ($("callCfgSid").value || "").trim();
       var tokInp = $("callCfgToken"); var tok = (tokInp.value || "").trim(); tokInp.value = ""; // cleared immediately on submit — never kept client-side
       var secInp = $("callCfgSecret"); var sec = (secInp.value || "").trim(); secInp.value = ""; // same posture
-      // Pack CallsIngestSecretSolo (2026-11-14): secret-only save.
+      
       // When NO telephony field is filled, Save stores just the
-      // ingest secret: the post is exactly {secret} and the worker
+      
       // merge for cfg:calls preserves every other stored field
-      // (number/SID/token, whatsapp registry, allow/block lists,
+      
       // guardian/transcribe/voicemail flags). The Transcribe tick
       // is NOT posted on this path, so it cannot flip either way.
       if (!num && !fwd && !sid && !tok) {
@@ -3324,7 +3291,7 @@
       if (!num || !fwd || !sid || !tok) { toast("Fill in the business number, forward-to number, Account SID and Auth Token first", true); return; }
       var btn = $("callCfgSave"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
       var value = { provider: prov, number: num, forwardTo: fwd, secret: sec, twilioAccountSid: sid, twilioAuthToken: tok };
-      value.transcribe = !!($("callCfgTranscribe") && $("callCfgTranscribe").checked); // Pack TelephonySmarter: the transcription opt-in rides the same whole-object save — saving with the box unticked turns transcription off (the hint below says so)
+      value.transcribe = !!($("callCfgTranscribe") && $("callCfgTranscribe").checked); 
       api(API_URL, "/api/admin/config", { method: "POST", body: JSON.stringify({ key: "calls", value: value }) }).then(function(r){
         tok = ""; sec = "";
         if (r && r.ok) { toast("Calls setup saved ✓"); loadCallsConfig(); loadCalls(); return; }
@@ -3335,7 +3302,7 @@
     if (cb) cb.addEventListener("click", function(){
       // Inline two-step confirm (no native confirm() dialog — the
       // automated browser dismisses those, and an inline arm is
-      // clearer anyway; same pattern as the B2 Replace button):
+      
       // first click arms for 6s, second click clears.
       if (cb.dataset.armed !== "1") { cb.dataset.armed = "1"; cb.textContent = "Click again to clear the calls setup"; setTimeout(function(){ if (cb.dataset.armed === "1" && !cb.disabled) { cb.dataset.armed = ""; cb.textContent = "Clear / reset calls setup"; } }, 6000); return; }
       cb.disabled = true; cb.textContent = "Clearing…";
@@ -3371,7 +3338,7 @@
       })
       .catch(function(){ if (rw) try { rw.close(); } catch(e){} toast("Could not load the recording", true); });
   });
-  // Pack TelephonySmarter (2026-11-12): the collapsible Summary &
+  
   // transcript section — the owner's ruling is that the calls list
   // stays compact (one summary line per call at most); the full
   // summary + transcript are fetched from /api/admin/calls/:id/detail
@@ -3391,10 +3358,10 @@
       if (!d || !d.ok || !d.call) { box.innerHTML = '<div class="mut">Could not load the transcript.</div>'; return; }
       box.setAttribute("data-loaded", "1");
       var c = d.call, h = "";
-      // Pack TelephonyVoicemail (Smarter-first rebase, QC §6d): a
+      
       // voicemail's detail payload carries the VM fields, and its
       // section renders the language-tagged voicemail panel — the
-      // same vmPanelHtml the pack shipped — instead of the
+      
       // answered-call summary layout.
       if (c.kind === "voicemail") { box.innerHTML = vmPanelHtml(c); return; }
       var sm = c.callSummary;
@@ -3426,7 +3393,7 @@
       }).join("");
     }).catch(function(){});
   }
-  // Pack TelephonyPreciser (2026-11-12): the unified per-person
+  
   // timeline — calls + texts (+ WhatsApp when that store lands)
   // merged server-side by GET /api/admin/timeline into ONE
   // chronological, channel-tagged list. Rendered in the CRM
@@ -3477,10 +3444,10 @@
     var t = e.target.closest && e.target.closest("[data-tl-open]");
     if (t) openTimeline(t.getAttribute("data-tl-open"));
   });
-  /* ==== Pack TelephonyClick2Call BEGIN ==== */
+   
   // Portal click-to-call (2026-11-12): the person panel's Call
   // button. First click ARMS inline (no native confirm dialog —
-  // the B2 / Calls-setup posture), second click POSTs ONLY the
+  
   // person's email to /api/admin/calls/click-call; the worker
   // reads the number from the stored profile, rings the OWNER's
   // cell first, and bridges to the client only when he answers.
@@ -3536,15 +3503,15 @@
       toast("Could not place the call — network error", true);
     });
   });
-  /* ==== Pack TelephonyClick2Call END ==== */
+   
   var smsOpenPhone = null, smsCache = [];
   function smsOther(m){ return m.direction === "in" ? m.from : m.to; }
-  // Pack TelephonyStronger (2026-11-12): per-message delivery
-  // state for outbound texts — Twilio status callbacks land on
+  
+  
   // the record's delivery field via the shared
-  // /api/calls/twilio/msgstatus route; rendered here so the
+  
   // thread shows queued / sent / delivered / read / failed
-  // (with the Twilio error code) under each outbound bubble.
+  
   function smsDeliverySuffix(dv){
     if (!dv || !dv.state) return "";
     if (dv.state === "failed") return ' · <span style="color:#f87171">⚠ failed' + (dv.code ? ' (' + esc(dv.code) + ')' : '') + '</span>';
@@ -3780,7 +3747,7 @@
     }).catch(function(){ if (!mleads.length) toast("Could not load the radar list", true); renderRadar(); });
   }
   var RADAR_RANK = { ok: 0, "deep-overdue": 1, unverifiable: 2, stale: 3, never: 4, debt: 5 };
-  // Pack PF (PF-04 iii): internal reason codes render as labels,
+  
   // never raw — unknown_source / basis_downgraded / basis_mismatch
   // are the loud flags, overclaim the quiet one.
   var DEBT_REASON_LABEL = { reported_failed: "scan reported failed", counts_missing: "counts missing", errors_reported: "errors reported", errors_field_missing: "errors field missing", short_fetch: "fetched fewer than reported", short_stored: "stored fewer than fetched", unknown_source: "unknown source", basis_mismatch: "basis mismatch", basis_downgraded: "basis downgraded" };
@@ -3788,7 +3755,7 @@
   var MOT_CODE_LABEL = { must_sell: "must sell", relocating: "relocating", divorce: "divorce", foreclosure: "foreclosure", power_of_sale: "power of sale", leaving_country: "leaving the country", obo: "OBO", bring_offers: "bring offers" };
   function daysAgoTxt(iso){ var ms = iso ? Date.parse(iso) : NaN; if (!isFinite(ms)) return ""; var dd = Math.floor((Date.now() - ms) / 86400000); return dd <= 0 ? "today" : dd + "d ago"; }
   function radarCellState(c, nowMs){
-    // Pack PF (PF-04 MF3): the WORKER owns the threshold set (6h
+    
     // delta / 26h deep) — when its flags ride along, consume them;
     // the local computation below remains only as a fallback for
     // older payloads.
@@ -3799,7 +3766,7 @@
       if (c.deepStale) return "deep-overdue";
       return "ok";
     }
-    // Pack F (RDR-02 H1/H4): judge EVERY cell on its own state — the
+    
     // worker's verdict leads; staleness is per cell (delta passes run
     // every 3h), never per group and never from the last-reported
     // tier (M2). A 'none'-basis cell is "unverifiable": it is scanned
@@ -3827,7 +3794,7 @@
   }
   var _covInFlight = false;
   function loadRadarCoverage(){
-    if (_covInFlight) return; // Pack PF (PF-04): loadRadar + loadRadarSettings both call this on load — one fetch in flight is enough (the render itself is idempotent)
+    if (_covInFlight) return; 
     _covInFlight = true;
     api(API_URL, "/api/admin/radar-coverage").then(function(d){
       var box = $("radarCoverage");
@@ -3836,7 +3803,7 @@
       if (!cells.length) {
         // RDR-02 L1: an empty ledger while the switch is ON is an
         // alarm, not a calm state.
-        // Pack PF (PF-04): the alarm is graced from radar enabledAt —
+        
         // ON for under ~3h with no cells yet is a pending first scan,
         // not a dead runner.
         var graced = d.enabledAt && (Date.now() - Date.parse(d.enabledAt)) < 3 * 3600000;
@@ -3855,15 +3822,15 @@
         if (st === "stale") staleCells++; // L1: stale counted per CELL, not per group
         if (RADAR_RANK[st] > RADAR_RANK[g.worst]) g.worst = st;
         if (!c.unverifiable) g.unvOnly = false;
-        if (st !== "ok") { var bl = esc(c.category || "?") + ": " + st; if (st === "debt" && c.debtReason) bl += " (" + esc(DEBT_REASON_LABEL[c.debtReason] || c.debtReason) + ")"; if (st === "debt" && (c.failStreak || 0) >= 3) bl += " · chronic"; if (c.basisMismatch) bl += " · basis: " + esc(BASIS_MISMATCH_LABEL[c.basisMismatch] || c.basisMismatch); g.bad.push(bl); } // Pack PF (PF-04): reason labels + chronic chip (failStreak >= 3) + basis-mismatch flag ride the bad list
+        if (st !== "ok") { var bl = esc(c.category || "?") + ": " + st; if (st === "debt" && c.debtReason) bl += " (" + esc(DEBT_REASON_LABEL[c.debtReason] || c.debtReason) + ")"; if (st === "debt" && (c.failStreak || 0) >= 3) bl += " · chronic"; if (c.basisMismatch) bl += " · basis: " + esc(BASIS_MISMATCH_LABEL[c.basisMismatch] || c.basisMismatch); g.bad.push(bl); } 
         if (typeof c.reported === "number" && typeof c.fetched === "number") g.shortBy += Math.max(0, c.reported - c.fetched); // M1: shortfalls summed per cell — an over-fetch can no longer mask a short one
-        if (typeof c.fetched === "number" && typeof c.stored === "number") g.shortBy += Math.max(0, c.fetched - c.stored); // Pack PF (PF-04): the fetched->stored leg counts too
-        if (c.lastOkAt && (!g.lastOkAt || c.lastOkAt < g.lastOkAt)) g.lastOkAt = c.lastOkAt; // Pack PF (PF-04): "last complete pass" = the WORST (oldest) ok-cell age, not the newest
+        if (typeof c.fetched === "number" && typeof c.stored === "number") g.shortBy += Math.max(0, c.fetched - c.stored); 
+        if (c.lastOkAt && (!g.lastOkAt || c.lastOkAt < g.lastOkAt)) g.lastOkAt = c.lastOkAt; 
         if (c.lastScanAt && (!g.lastScanAt || c.lastScanAt > g.lastScanAt)) g.lastScanAt = c.lastScanAt;
       });
       var ageFmt = function(iso){ var h = iso ? (nowMs - Date.parse(iso)) / 3600000 : null; return (h === null || !isFinite(h)) ? "never" : h < 0 ? "just now" : h < 1 ? Math.max(1, Math.round(h * 60)) + "m ago" : (Math.round(h * 10) / 10) + "h ago"; }; // L1: NaN can no longer print "NaNh ago"
       var rows = order.map(function(gk){ return groups[gk]; }).sort(function(a, b){ return (RADAR_RANK[b.worst] - RADAR_RANK[a.worst]) || String(a.source).localeCompare(String(b.source)) || String(a.region).localeCompare(String(b.region)); }).map(function(g){
-        // Pack PF (PF-04 ruling i): an all-unverifiable group has no
+        
         // "complete pass" to age — its line ages the last SCAN.
         var rightTxt = g.unvOnly ? 'scanned ' + ageFmt(g.lastScanAt) + ' · no platform total' : 'last complete pass ' + ageFmt(g.lastOkAt);
         return '<div class="tourrow"><div>' + radarBadge(g.worst) + ' <b>' + esc(g.source) + '</b> <span class="mut">· ' + esc(g.region) + '</span>' + (g.bad.length ? '<div class="mut" style="font-size:12px;margin-top:2px">' + g.bad.join(" · ") + '</div>' : '') + '</div><span class="mut">' + esc(rightTxt) + (g.shortBy > 0 ? ' · short by ' + g.shortBy : '') + '</span></div>';
@@ -3876,7 +3843,7 @@
       var on = !!(d && d.ok && d.enabled);
       $("radarToggle").checked = on;
       syncRadarState(on);
-      loadRadarCoverage(); // Pack F (RDR-02 L1): the coverage empty state depends on the switch — re-render now that it is known
+      loadRadarCoverage(); 
     }).catch(function(){});
   }
   function syncRadarState(on){
@@ -3888,7 +3855,7 @@
     var on = $("radarToggle").checked;
     api(API_URL, "/api/radar-settings", { method: "PUT", body: JSON.stringify({ enabled: on }) })
       .then(function(d){
-        if (d && d.ok){ syncRadarState(d.enabled); loadRadarCoverage(); toast(d.enabled ? "Market scan ON — deep scan every 3 hours ✓" : "Market scan OFF"); } // Pack PF (PF-04): coverage re-renders on the flip — the empty-ledger grace depends on it
+        if (d && d.ok){ syncRadarState(d.enabled); loadRadarCoverage(); toast(d.enabled ? "Market scan ON — deep scan every 3 hours ✓" : "Market scan OFF"); } 
         else { $("radarToggle").checked = !on; toast("Could not save the switch", true); }
       })
       .catch(function(){ $("radarToggle").checked = !on; toast("Could not save the switch", true); });
@@ -3898,15 +3865,15 @@
   }
   function isHot(l){
     // Hot-pair rule (radar v4 ext) — the SINGLE source of truth
-    // (Pack F, RDR-02 M4): only a NEW pair with strictly numeric
+    
     // scores pins/badges; a dismissed hot pair no longer buries new
     // ones, and a string score can't pin without badging.
-    // Pack PF (PF-04 MF1): computed-only — kind 'pair' AND
+    
     // motivationSource 'computed' join the rule, the SAME predicate
     // the worker's status segment counts with, so the counter and
-    // the badges can never disagree. (Pack F M4's numeric checks
+    
     // stay: a string score can't pin without badging.)
-    return !!(l.kind === "pair" && l.status === "new" && typeof l.matchScore === "number" && l.matchScore >= 80 && typeof l.motivation === "number" && l.motivation >= 60 && l.motivationSource === "computed" && l.created_at && (Date.now() - Date.parse(l.created_at) < 14 * 86400000)); // Pack PF2 (PF spot-check MF4): 14-day liveness bound — the snapshot freezes the motivation score, never liveness; a stale "new" pair stops badging/counting hot (the worker counter uses the identical bound)
+    return !!(l.kind === "pair" && l.status === "new" && typeof l.matchScore === "number" && l.matchScore >= 80 && typeof l.motivation === "number" && l.motivation >= 60 && l.motivationSource === "computed" && l.created_at && (Date.now() - Date.parse(l.created_at) < 14 * 86400000)); 
   }
   function fillRadarSelect(id, values, allLabel){
     var sel = $(id); if (!sel) return;
@@ -3955,7 +3922,7 @@
       var ms = typeof l.matchScore === "number" ? l.matchScore : 0;
       var msColor = ms >= 80 ? "#22c55e" : ms >= 60 ? "#C9A24B" : "#64748b";
       var mot = typeof l.motivation === "number" ? l.motivation : null;
-      var hot = isHot(l); // Pack F (RDR-02 M4): the card uses the same rule as the pin — no second copy
+      var hot = isHot(l); 
       var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
         '<span class="chip">' + kindLabel(l.kind) + '</span>' +
         '<span class="chip" style="background:' + confColor + ';color:#0B0B0B;font-weight:700">Confidence ' + conf + '</span>' +
@@ -3970,17 +3937,17 @@
       var meta = [l.area, l.price, l.source, l.posted_at ? "posted " + l.posted_at : ""].filter(Boolean).join(" · ");
       if (meta) html += '<div class="mut" style="margin-bottom:6px">' + esc(meta) + '</div>';
       if (l.summary) html += '<div style="font-size:14px;line-height:1.55">' + esc(l.summary) + '</div>';
-      if (Array.isArray(l.motivationSignals) && l.motivationSignals.length) html += '<div class="mut" style="font-size:12.5px;margin-top:2px">💪 ' + l.motivationSignals.map(function(s){ return esc(s); }).join(' · ') + '</div>'; // Pack F (RDR-02 L2): Array.isArray — a string value used to throw and break the whole list render
-      // Pack PF (PF-03 MF1 + PF-04 ruling v): the FACTS behind a
+      if (Array.isArray(l.motivationSignals) && l.motivationSignals.length) html += '<div class="mut" style="font-size:12.5px;margin-top:2px">💪 ' + l.motivationSignals.map(function(s){ return esc(s); }).join(' · ') + '</div>'; 
+      
       // computed snapshot render separately from the live group,
       // codes via the label map — never raw codes.
       if (l.motivationFacts && typeof l.motivationFacts === "object") { var mf = l.motivationFacts, fbits = []; if (typeof mf.days === "number") fbits.push(mf.days + " days " + (mf.daysBasis === "pooled" ? "in pool" : "listed")); if (mf.priceCuts) fbits.push(mf.priceCuts + " price cut(s)"); if (mf.relistCount) fbits.push("relisted ×" + mf.relistCount); (Array.isArray(mf.codes) ? mf.codes : []).forEach(function(cd){ fbits.push("'" + (MOT_CODE_LABEL[cd] || cd) + "' in post"); }); if (fbits.length) html += '<div class="mut" style="font-size:12.5px;margin-top:2px">🧾 Motivation facts (snapshot): ' + fbits.map(function(x){ return esc(x); }).join(' · ') + '</div>'; }
-      // Pack E (RDR-01 M7): server-derived pool counters, shown
-      // separately from the motivation score above. Pack F (RDR-02
+      
+      
       // L4): the pair's motivation is a snapshot — show how long ago
       // the pool record was last confirmed live.
       if (l.poolCounters) { var lsTxt = daysAgoTxt(l.poolCounters.lastSeen); html += '<div class="mut" style="font-size:12.5px;margin-top:2px">📊 Live (supply record): ' + num(l.poolCounters.priceCuts || 0) + ' price cut(s) · relisted ×' + num(l.poolCounters.relistCount || 0) + ' · seen ' + num(l.poolCounters.seenDays || 0) + ' day(s)' + (lsTxt ? ' · record last seen ' + lsTxt : '') + (l.poolCounters.phoneConflict ? ' · <span style="color:#f87171;font-weight:700">⚠️ phone conflict — second number' + (l.poolCounters.phoneAlt ? ' ' + esc(l.poolCounters.phoneAlt) : '') + ' on another source</span>' : '') + '</div>'; var pbsP = l.poolCounters.priceBySource; if (pbsP && typeof pbsP === "object") { var pbits = Object.keys(pbsP).map(function(k){ var e = pbsP[k]; var pv2 = (e && typeof e.p === "number") ? e.p : (typeof e === "number" ? e : null); return pv2 !== null ? esc(k) + " $" + pv2.toLocaleString("en-US") : ""; }).filter(Boolean); if (pbits.length) html += '<div class="mut" style="font-size:12.5px;margin-top:2px">💲 Per-source prices: ' + pbits.join(' · ') + '</div>'; } }
-      else if (l.kind === "pair") { html += '<div class="mut" style="font-size:12.5px;margin-top:2px;color:#fbbf24">📊 Pool record no longer live — the snapshot above may be stale.</div>'; } // Pack PF (PF-04 MF5): a pair whose pool join missed must SAY its counters are gone, not silently show the frozen snapshot
+      else if (l.kind === "pair") { html += '<div class="mut" style="font-size:12.5px;margin-top:2px;color:#fbbf24">📊 Pool record no longer live — the snapshot above may be stale.</div>'; } 
       if (l.presale && typeof l.presale === "object"){
         var pp = l.presale, pbits = [];
         if (pp.project) pbits.push('🏗️ ' + esc(pp.project));
@@ -4801,17 +4768,7 @@
       '<div class="mut">$' + Number(rec.price).toLocaleString("en-CA") + ' · MLS ' + esc(rec.mls) + ' · ' + esc(rec.type) + ' · ' + esc(rec.beds) + ' bed</div></div>' +
       '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + status + state + btns + '<button type="button" class="ghost small" data-lact="campaign" data-mls="' + esc(rec.mls) + '">📣 Campaign</button>' + '</div></div>';
   }
-  /* Pack SystemListingMedia (2026-11-12): listing campaign builder.
-     Generates the per-listing asset pack (Instagram post copy, Reel
-     script, email draft, presentation link, tour-video script) from
-     the listing record — facts only, the same rule as the site —
-     and stores it as DRAFTS via the worker campaign routes. The
-     email asset lands in the held Outbox queue (addressed to the
-     business inbox) when the pack is first saved; approving an
-     asset here is a label only and never sends or publishes
-     anything. Tour narration stays OFF unless cfg:media enables it;
-     the per-video ElevenLabs credit estimate (the Academy pool) is
-     shown on the video asset before any render can happen. */
+   
   var campState = { mls: null, campaign: null, media: null };
   var CAMP_FEATURE_LABEL = { balcony: "Balcony", laundry: "In-suite laundry", gym: "Gym", concierge: "24-hour concierge", fenced_yard: "Fenced yard", dbl_garage: "Double garage", fireplace: "Fireplace", reno_kitchen: "Renovated kitchen", suite: "Suite potential", deck: "Deck", rooftop: "Rooftop terrace", bike_room: "Bike room", ac: "Air conditioning", ev: "EV charging", playground: "Playground", mt_view: "Mountain views", new_roof: "Newer roof", storage: "Storage" };
   function campMoney(n){ return "$" + Number(n).toLocaleString("en-CA"); }
@@ -4922,10 +4879,7 @@
     if (c) return c;
     return (lstData.seeds || []).filter(function(s){ return s.mls === mls; })[0] || null;
   }
-  /* Pack PNA-Fix (Stage A U6/#5): upcoming (today-or-later, still
-     live) viewings for a listing — drives the delete / mark-sold
-     warnings. A failed lookup answers [] so a warning never blocks
-     the action itself, it just cannot warn. */
+   
   function puUpcomingViewings(mls){
     return api(API_URL, "/api/admin/viewings?limit=300").then(function(d){
       var today = vanToday();
@@ -4938,7 +4892,7 @@
     lstPhotoData = undefined;
     lstOrigPhoto = rec && rec.photo ? rec.photo : "";
     var isNew = !rec;
-    rec = rec || { mls: "", street: "", city: "", postal: "", type: "condo", price: "", beds: 2, baths: 1, sqft: "", lot: "", year: "", parking: "", stalls: "", strata: "", tax: "", status: "active", listed: vanToday(), features: [], desc: { en: "", fa: "", hi: "", zh: "", es: "" }, photo: "" }; // Pack PMV3: vanToday() (Vancouver) — was new Date().toISOString() (UTC day)
+    rec = rec || { mls: "", street: "", city: "", postal: "", type: "condo", price: "", beds: 2, baths: 1, sqft: "", lot: "", year: "", parking: "", stalls: "", strata: "", tax: "", status: "active", listed: vanToday(), features: [], desc: { en: "", fa: "", hi: "", zh: "", es: "" }, photo: "" }; 
     var desc = rec.desc || {};
     var f = function(id, label, val, attrs){
       return '<label class="lf"><span>' + label + '</span><input id="' + id + '" value="' + esc(val == null ? "" : String(val)) + '"' + (attrs || "") + '></label>';
@@ -5054,8 +5008,7 @@
         else { $("lf_err").textContent = "Could not save" + (d && d.field ? " — check the " + d.field + " field." : "."); }
       }).catch(function(){ $("lf_save").disabled = false; $("lf_err").textContent = "Could not save — connection problem."; });
     };
-    /* Pack PNA-Fix (Stage A U6/#5): marking a listing sold does NOT
-       cancel its upcoming viewings — warn with the real count first. */
+     
     if (listing.status === "sold" && !(prevRec && prevRec.status === "sold")) {
       puUpcomingViewings(listing.mls.toUpperCase()).then(function (ups) {
         if (ups.length && !confirm("This listing has " + ups.length + " upcoming viewing(s) (next: " + ups[0].date + "). Marking it sold will NOT cancel them — the visitors still expect their appointments. Save as sold anyway?")) return;
@@ -5071,9 +5024,7 @@
     if (act === "edit") openListingEditor(lstFindRec(mls));
     if (act === "campaign") openCampaign(mls);
     if (act === "del") {
-      /* Pack PNA-Fix (Stage A U6/#5): deleting does NOT cancel the
-         listing's upcoming viewings — name the count in the confirm
-         when there are any. */
+       
       puUpcomingViewings(mls).then(function (ups) {
         var msg = ups.length ? ("This listing has " + ups.length + " upcoming viewing(s) (next: " + ups[0].date + "). Deleting the listing will NOT cancel them — the visitors still expect their appointments. Delete anyway?") : "Delete this listing permanently? It disappears from the website.";
         if (!confirm(msg)) return;
@@ -5106,7 +5057,7 @@
     api(API_URL, "/api/admin/settings", { fresh: true }).then(function(d){
       if (!d || !d.ok) { $("stErr").textContent = "Could not load settings."; return; }
       var s = d.settings || {};
-      stRev = d.rev || s.updated_at || null; // Pack PMV2: concurrency token for the save below
+      stRev = d.rev || s.updated_at || null; 
       stSeq++;
       stHeroPhotoData = undefined; stOrigHeroPhoto = s.heroPhoto || "";
       var hr = $("st_heroRemove"); if (hr) hr.checked = false;
@@ -5120,7 +5071,7 @@
       $("st_slotEnd").value = sl.end || "19:00";
       $("st_slotStep").value = sl.step || 30;
       var hero = s.hero || {}, title = hero.title || {}, sub = hero.sub || {}, ann = s.announcement || {};
-      ["en", "fa", "hi", "zh", "es"].forEach(function(lg){ // Pack PMV2: es joins the form (the worker always stored it; the form used to wipe it)
+      ["en", "fa", "hi", "zh", "es"].forEach(function(lg){ 
         $("st_heroTitle_" + lg).value = title[lg] || "";
         $("st_heroSub_" + lg).value = sub[lg] || "";
         $("st_ann_" + lg).value = ann[lg] || "";
@@ -5149,7 +5100,7 @@
     if ($("stSave").disabled) return;
     var v = function(id){ return $(id).value.trim(); };
     var langObj = function(prefix){
-      return { en: v(prefix + "_en"), fa: v(prefix + "_fa"), hi: v(prefix + "_hi"), zh: v(prefix + "_zh"), es: v(prefix + "_es") }; // Pack PMV2: es field included
+      return { en: v(prefix + "_en"), fa: v(prefix + "_fa"), hi: v(prefix + "_hi"), zh: v(prefix + "_zh"), es: v(prefix + "_es") }; 
     };
     var settings = {
       brand: v("st_brand"), email: v("st_email"), phone: v("st_phone"),
@@ -5162,7 +5113,7 @@
     if (!settings.brand) { $("stErr").textContent = "Brand name cannot be empty."; return; }
     if (settings.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)) { $("stErr").textContent = "Check the contact email address."; return; }
     if (settings.rate !== null && !isFinite(settings.rate)) { $("stErr").textContent = "Check the rate field."; return; }
-    var body = { settings: settings, baseRev: stRev }; // Pack PMV2: stale-overwrite guard (409 {error:'stale'})
+    var body = { settings: settings, baseRev: stRev }; 
     var urlVal = v("st_heroPhotoUrl");
     if (urlVal && !/^https:\/\/[^\s"'<>]+$/i.test(urlVal)) { $("stErr").textContent = "Hero photo URL must start with https://"; return; }
     if (stHeroPhotoData) { body.heroPhotoData = stHeroPhotoData; }
@@ -5267,7 +5218,7 @@
 
   // ---------- newsletter subscribers ----------
   $("nlRefresh").addEventListener("click", loadNewsletter);
-  var NL_LANGS = [["en", "English"], ["fa", "فارسی — Farsi"], ["hi", "हिन्दी — Hindi"], ["zh", "中文 — Chinese"], ["es", "Español — Spanish"]]; // Pack PNA-Fix (Stage A U3): Spanish completes the 5-language set — the newsletter groups, report languages and copy UI all render from this list
+  var NL_LANGS = [["en", "English"], ["fa", "فارسی — Farsi"], ["hi", "हिन्दी — Hindi"], ["zh", "中文 — Chinese"], ["es", "Español — Spanish"]]; 
   var mtSpeedLog = [];
   var mtBackup = null;
   var mtBackups = [];
@@ -5339,7 +5290,7 @@
       loadMtUsageSplit();
     }).catch(function(){});
   }
-  // Pack EB-1: Executive Brain Systems board. Status colours follow
+  
   // the platform bands (green/amber/red/dormant); the EB tick age is
   // shown first — a stale tick means a cron chain has stopped.
   function loadSystems(){
@@ -5362,7 +5313,7 @@
     }).catch(function(){ var g = $("sysGrid"); if (g) g.innerHTML = '<div class="empty">Could not load the systems board.</div>'; });
   }
   $("sysRefresh").addEventListener("click", function(){ loadSystems(); });
-  // Pack EB-6B: Receptionist manifest block — the latest reconciled
+  
   // day (yesterday Vancouver, the endpoint's default): what the
   // receptionist finalized vs what actually landed here, per field,
   // with gaps listed as counts only (counts cannot identify records).
@@ -5383,7 +5334,7 @@
         + '<div class="mut" style="margin-top:6px">Send-only daily totals from the receptionist, reconciled on read against this worker\'s own call / SMS / WhatsApp stores.</div>';
     }).catch(function(){ box.innerHTML = '<div class="empty">Could not load the receptionist manifest.</div>'; });
   }
-  // Pack EB-2: Protection tab — Quota Weather table, the standing-
+  
   // approvals registry (owner control record; NO live coupling to
   // the receptionist — its behaviour changes only with its own
   // config), and the consent ledger lookup + recent blocks. All data
@@ -5404,7 +5355,7 @@
         }).join("");
         q.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:4px 6px">Metric</th><th style="text-align:left;padding:4px 6px">Used</th><th style="text-align:left;padding:4px 6px">Burn</th><th style="text-align:left;padding:4px 6px">ETA 80%</th><th style="text-align:left;padding:4px 6px">ETA 100%</th></tr></thead><tbody>' + rows + '</tbody></table>'
           + '<div class="mut" style="margin-top:6px">Snapshot ' + esc(quota.at || "") + (quota.note ? ' · ' + esc(quota.note) : '') + ' · EB model spend: ' + ((quota.ebSpend && quota.ebSpend.modelCalls) || 0) + ' model calls — EB is deterministic so far; the counter is the hook EB-4 will account through.</div>';
-        // Pack EB-RW1: Quota Weather fourth pool — the Executive Brain's own
+        
         // pool (and its dedicated backup), rendered only when the payload
         // carries them. Usage is calls-based, never a provider %.
         if (quota.brain) { q.innerHTML += '<div style="margin-top:10px;padding:8px;border:1px solid var(--line)"><b>🧠 Executive Brain pool</b> <span class="mut">(Brain-only pool — usage is calls-based, not a provider %)</span><div style="font-size:13px;margin-top:4px">' + (quota.brain.callsToday || 0) + ' / ' + (quota.brain.capToday || 0) + ' calls today · providers: ' + esc((quota.brain.providers || []).join(", ") || "none keyed") + (quota.brain.onBackup ? ' · <b>ON BACKUP</b> since ' + esc(quota.brain.since || "") + ' · backup calls today: ' + (quota.brain.backupCallsToday || 0) : '') + '</div></div>'; }
@@ -5440,10 +5391,10 @@
   $("protRefresh").addEventListener("click", function(){ loadProtection(); });
   $("protConsentBtn").addEventListener("click", function(){ protConsentLookup(); });
 
-  // Pack PORTAL-PROBE-BUTTON (2026-11-19): Brain leg probe — one tap
-  // forces each of the four Executive Brain legs through the Brain
-  // Service (POST /api/admin/eb/probe-legs, owner-session only; the
-  // api() helper carries the admin token, exactly like the other EB
+  
+  
+  
+  
   // POSTs above). Verdicts render in place; any failure renders as
   // an error, never as a success. The probe has its own daily cap
   // (the leg-probe consumer), reported back as callsToday / capToday.
@@ -5485,18 +5436,18 @@
   }
   $("protProbeBtn").addEventListener("click", function(){ ebProbeLegs(); });
 
-  // Pack PORTAL-BRAINDOOR (2026-11-20): Brain door provisioning —
-  // per-consumer secrets for the Brain Service door (POST
-  // /api/brain/call) are minted worker-side by POST
-  // /api/admin/eb/braindoor/provision and returned exactly once, in
-  // that response, over this owner session; GET
+  
+  
+  
+  
+  
   // /api/admin/eb/braindoor/status reports booleans + mint
   // timestamps only. The minted value is rendered once, in a
   // read-only field, from a function-local variable: it is never
-  // stored in this page (no local/session storage; the service
+  
   // worker never caches POSTs), never re-sent, and every re-render
   // of this card clears it. Rotation sends rotate:true only after
-  // a native confirm — the old secret dies immediately. Loaded via
+  
   // loadProtection() above, like Quota Weather.
   var EB_DOOR_ORDER = ["failover-triage", "lead-drafts", "nightly-regression", "qc-first-pass"];
   var EB_DOOR_NAMES = { "failover-triage": "Failover triage", "lead-drafts": "Lead drafts", "nightly-regression": "Nightly regression", "qc-first-pass": "QC first pass" };
@@ -5559,7 +5510,7 @@
     });
   }
 
-  /* ---------- Pack EB-3: Control tab (Approval Inbox + SLA + Promises) ---------- */
+   
   function ctlAct(ref, action, extra){
     var body = Object.assign({ ref: ref, action: action }, extra || {});
     return api(API_URL, "/api/admin/eb/inbox/act", { method: "POST", body: JSON.stringify(body) }).then(function(d){
@@ -5672,7 +5623,7 @@
   });
 
 
-  /* ---------- Pack EB-4: Briefings tab (briefings + modes + calendar + decision log) ---------- */
+   
   function brfRenderBrief(box, d, kind){
     if (!box) return;
     if (!d || !d.ok || !d.briefing) { box.innerHTML = '<div class="empty">Could not load this briefing.</div>'; return; }
@@ -5745,7 +5696,7 @@
     }).catch(function(){ if (msg) msg.textContent = "Could not record the note."; });
   });
 
-  /* ---------- Pack EB-5: QA tab (nightly results + provcheck + back-translation viewer) ---------- */
+   
   function qaBadge(okFlag){ return okFlag ? '<span style="background:#161513;color:#C9A24B;border:1px solid #C9A24B;border-radius:10px;padding:1px 7px;font-size:11px">PASS</span>' : '<span style="background:#161513;color:#e0655f;border:1px solid #e0655f;border-radius:10px;padding:1px 7px;font-size:11px">FAIL</span>'; }
   function qaFindList(title, list){
     if (!list || !list.length) return '<div style="padding:5px 0;font-size:13px"><b>' + esc(title) + '</b> <span class="mut">— no findings</span></div>';
@@ -5774,7 +5725,7 @@
     }).catch(function(){ var s = $("qaSummary"); if (s) s.innerHTML = '<div class="empty">Could not load QA results.</div>'; });
   }
   
-  // Pack EB-7: Intelligence tab. Every call below goes to an EB
+  
   // endpoint; the Digital-Twin panel composes ONLY pre-existing
   // endpoints (board, insights, radar, quota) — no new data source.
   function intelRow(k, v){ return '<div class="pu-row"><span>' + esc(k) + '</span><span>' + v + '</span></div>'; }
@@ -5878,9 +5829,9 @@
     }).catch(function(){ $("intelFsOut").innerHTML = '<div class="empty">Unavailable.</div>'; });
   });
 
-  // Pack EB-8: IT Support tab. Every call goes to /api/admin/eb/itsupport/*
+  
   // on the site worker. The tab renders state only — all diagnosis, fix
-  // proposal and execution logic lives server-side behind the EB-8 gates
+  
   // (shield → scope guard → probes → diagnosis → Critic → shadow → panel
   // → owner approval → execute → re-probe verify).
   function itsBadge(ok){ return ok ? '<span style="color:#7fc97f">●</span>' : '<span style="color:#e0655f">●</span>'; }
@@ -6149,7 +6100,7 @@
       var box = $("mtAi"); if (!box) return;
       if (!d || !d.ok) {
         // Phase 2: never a bare "cannot read" — show what WAS read
-        // (the portal-brain counters are local to the advisor worker).
+        
         var bl = d && d.brain;
         box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut">🤖 Remaining AI usage — site assistant</div>' +
           (bl ? '<div style="margin-top:6px">🧠 Portal brain (read directly from this worker): <b>' + bl.used + " of " + bl.cap + '</b> calls used today · channel ' + (bl.configured ? "configured" : "NOT configured") + "</div>" : "") +
@@ -6166,7 +6117,7 @@
       box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut" style="margin-bottom:8px">🤖 Remaining AI usage — site assistant</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + bar("💬 Chats", d.chat) + bar("🔎 Web searches", d.search) + '</div>' + last + br + '<div class="mut" style="margin-top:4px">If chats hit zero, the assistant replies with a polite fallback instead of answering — the nightly maintenance email also flags it below 70 left.</div></div>';
     }).catch(function(){});
   }
-  // Pack PortalUsageLeads (2026-11-12): the split usage sections
+  
   // (EH REALTY site + EH REALTY ACADEMY) from GET
   // /api/admin/usage-split. Bars mirror the AI-usage card above:
   // the bar shows what is LEFT, green → amber (<=25% left) → red
@@ -6284,13 +6235,7 @@
 
   // ---------- leads ----------
   $("refreshBtn").addEventListener("click", function(){ cacheClear(); loadLeads(); });
-  /* Pack PortalAddLead (2026-11-12): manual lead creation — the portal
-     had no lead-creation control at all. Submits to the owner-session
-     POST /api/admin/leads (worker reuses the public lead sanitiser;
-     source is fixed 'manual' server-side). On success the new lead is
-     merged into the table and its detail opens; on a duplicate email
-     the worker answers 409 already_exists and we offer the existing
-     profile instead of creating a copy. */
+   
   $("addLeadToggle").addEventListener("click", function(){
     var c = $("addLeadCard"); c.hidden = !c.hidden;
     if (!c.hidden) $("addLeadName").focus();
@@ -6424,10 +6369,7 @@
   $("bulkApply").addEventListener("click", function(){
     var sel = selectedLeads(), st = $("bulkStage").value;
     if (!sel.length) return;
-    /* Pack PNA-Fix (Stage A #3): a bulk stage change is a destructive
-       fan-out — confirm first, then disable + show progress while the
-       chain runs (it used to fire silently with no way to tell it was
-       still working). */
+     
     if (!confirm("Set stage to “" + st + "” for " + sel.length + " lead" + (sel.length === 1 ? "" : "s") + "?")) return;
     var btn = $("bulkApply"), doneN = 0;
     btn.disabled = true;
@@ -6522,11 +6464,7 @@
     }).catch(function(){ tourLoadFailed(); });
   }
   function tourLoadFailed(){
-    /* Pack TabFix (2026-11-10): a failed tours call used to be
-       swallowed whole (empty .catch), leaving the section on its
-       "Loading…" placeholder forever — the failure was invisible and
-       undiagnosable from the tab itself. Render an explicit error
-       state instead; a list already on screen is kept as-is. */
+     
     if (toursCache.length) { renderTourList(); return; }
     var box = $("tourList"); if (box) box.innerHTML = '<div class="empty">Could not load tours — press Refresh to try again.</div>';
   }
@@ -6660,9 +6598,9 @@
     if (pannellumLoading) return;
     pannellumLoading = true;
     var l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"; l.integrity = "sha384-02yn80EH0cF+s23taAmuhEZ04p3CTbQvV0QZMr2reUxajpfvcLNKlzsPkZwx14mf"; l.crossOrigin = "anonymous"; document.head.appendChild(l);
+    l.href = "/vendor/pannellum.css"; document.head.appendChild(l);
     var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"; s.integrity = "sha384-S5+w/JlcNAOymqXGNrvzn2F++XsaHTJdex6KE5VbKryfFgqJiRUJOgOkUqaiOZTf"; s.crossOrigin = "anonymous";
+    s.src = "/vendor/pannellum.js";
     s.onload = function(){ pannellumLoading = false; var cbs = pannellumCbs; pannellumCbs = []; cbs.forEach(function(f){ f(); }); };
     s.onerror = function(){ pannellumLoading = false; pannellumCbs = []; toast("Could not load the 360° viewer", true); };
     document.head.appendChild(s);
@@ -6907,7 +6845,7 @@
       toast(msg);
     }).catch(function () { if (msgEl) msgEl.textContent = "Could not queue"; });
   }
-  // ---------- shared modal + AI draft store (portal brain, 2026-11-01) ----------
+  
   function puModalOpen(title, bodyHtml) {
     $("puModalTitle").textContent = title;
     $("puModalBody").innerHTML = bodyHtml;
@@ -7090,7 +7028,7 @@
     }
     $("puBoard").innerHTML = puPipeData.stages.map(function (st) {
       var cards = (puPipeData.columns[st] || []).filter(function (c) {
-        if (ft && (st === "closed" || st === "dropped" || c.band !== ft)) return false; // Pack PortalUsageLeads: Today counts closed/dropped OUT of the temperature buckets — the filter must too, or the chips would promise counts the board cannot show.
+        if (ft && (st === "closed" || st === "dropped" || c.band !== ft)) return false; 
         if (fs && c.source !== fs) return false;
         if (fl && c.lang !== fl) return false;
         if (fc && !c.goingCold) return false;
@@ -7144,15 +7082,7 @@
     });
     return puLeafletP;
   }
-  /* Pack PMV3 (PM P7): the demand map used to load Leaflet 1.9.4 from
-     unpkg with NO integrity check — a compromised CDN response would
-     run inside the authenticated portal. It now loads from the
-     same-origin /vendor/ directory (leaflet.{css,js}, the exact 1.9.4
-     dist files, sitting next to the vendored Pannellum in
-     app/web-deploy/vendor/ and deployed as static files alongside the
-     staged tree — see the PMV3 pack record), so no third-party script
-     executes in the portal at all. The marker images Leaflet's CSS
-     references are unused here (the map draws circleMarkers only). */
+   
   function puLoadDemand() {
     if (!token) return;
     api(API_URL, "/api/admin/demand").then(function (d) {
@@ -7198,8 +7128,8 @@
 
   // ---------- system 5: automation rules ----------
   var puRulesArr = [], puRuleEditing = null;
-  var puRulesUpdatedAt = null; // Pack PK: the config version every save is based on (worker requires it)
-  var puRulesSaving = false; // Pack PK2: one rules save in flight at a time (see puSaveRules)
+  var puRulesUpdatedAt = null; 
+  var puRulesSaving = false; 
   function puTrigLabel(v) { var s = v; PU_TRIGGERS().forEach(function (p) { if (p[0] === v) s = p[1]; }); return s; }
   function puActLabel(v) { var s = v; PU_ACTIONS().forEach(function (p) { if (p[0] === v) s = p[1]; }); return s; }
   function puActionRow(i, a) {
@@ -7234,7 +7164,7 @@
     api(API_URL, "/api/admin/rules").then(function (d) {
       if (!d || !d.ok) { $("puRulesList").innerHTML = '<div class="empty">Could not load rules.</div>'; return; }
       puRulesArr = d.rules || [];
-      puRulesUpdatedAt = d.updatedAt || null; // Pack PK: remember the version we loaded
+      puRulesUpdatedAt = d.updatedAt || null; 
       $("puRulesList").innerHTML = puRulesArr.length ? puRulesArr.map(function (r, i) {
         return '<div class="pu-row"><span><b>' + esc(r.name) + '</b> <span class="pu-mini">' + (r.enabled ? "🟢 on" : "⚪ off") + "</span>" +
           '<br><span class="pu-mini">When: ' + esc(puTrigLabel(r.trigger)) + (r.conditions && r.conditions.source ? " · source " + esc(r.conditions.source) : "") + (r.conditions && r.conditions.stage ? " · stage " + esc(r.conditions.stage) : "") + (r.conditions && r.conditions.days ? " · " + r.conditions.days + "d" : "") +
@@ -7260,11 +7190,11 @@
     if (list) Array.prototype.forEach.call(list.querySelectorAll("button"), function (b) { b.disabled = on; });
   }
   function puSaveRules() {
-    // Pack PK: saves name the config version they were based on —
+    
     // the worker 409s a stale base instead of overwriting a newer
     // save, and an empty list needs the explicit confirmEmpty flag
     // (the per-delete confirm() above is that confirmation).
-    // Pack PK2 (item 4): ONE save in flight — a double-click (or a
+    
     // row toggle racing the form save) used to fire a second PUT
     // from the same stale version, which then 409d against its own
     // first save and toasted a bogus "changed elsewhere". While a
@@ -7273,14 +7203,14 @@
     if (puRulesSaving) return;
     puRulesSetSaving(true);
     api(API_URL, "/api/admin/rules", { method: "PUT", body: JSON.stringify({ rules: puRulesArr, baseUpdatedAt: puRulesUpdatedAt, confirmEmpty: puRulesArr.length === 0 }) }).then(function (d) {
-      // Pack PK3: the save response's housekeeping is surfaced, not
+      
       // swallowed — rejected entries and regenerated duplicate ids
       // (PK2 S5/S8) ride the success toast instead of staying
       // API-only.
       if (d && d.ok) { puRulesUpdatedAt = d.updatedAt || puRulesUpdatedAt; var saveNotes = []; if (d.rejected > 0) saveNotes.push(d.rejected + " invalid " + (d.rejected === 1 ? "entry" : "entries") + " dropped"); if (d.regenerated && d.regenerated.length) saveNotes.push(d.regenerated.length + " duplicate id" + (d.regenerated.length === 1 ? "" : "s") + " renamed"); toast("Rules saved ✓" + (saveNotes.length ? " — " + saveNotes.join(", ") : "")); puLoadRules(); }
       else if (d && (d.error === "conflict" || d.error === "base_required")) { toast("Rules changed elsewhere — reloading the latest"); puLoadRules(); }
       else toast("Could not save rules");
-    }).catch(function () { toast("Could not save rules"); }).finally(function () { puRulesSetSaving(false); }); // Pack PK3: finally — the saving state resets even if a handler above throws
+    }).catch(function () { toast("Could not save rules"); }).finally(function () { puRulesSetSaving(false); }); 
   }
   $("puRuleSave").addEventListener("click", function () {
     var actions = [];
@@ -7300,10 +7230,7 @@
   $("puRuleCancel").addEventListener("click", function () { puRuleFormFill(null); });
 
   // ---------- systems 6+7: report generator core (Black & Gold) ----------
-  /* Pack PNA-Fix (Stage A I1/A1 + U3): puPostLic mirrors the worker's
-     cfg:platform.postLicense (fed by /api/settings + handbook-data).
-     Client documents print disc1Pre — no licence/brokerage claim and
-     no [BROKERAGE] placeholder — until the flag is on. */
+   
   var puPostLic = false;
   function puDocT(lang) {
   var T = {
@@ -7316,6 +7243,7 @@
     return T[lang] || T.en;
   }
   function puDocOpen(title, lang, brand, bodyHtml) {
+    if (["en", "fa", "hi", "zh", "es"].indexOf(lang) < 0) lang = "en";
     var D = puDocT(lang);
     var w = window.open("", "_blank");
     if (!w) { toast("Popup blocked — allow popups for the portal"); return; }
@@ -7391,7 +7319,7 @@
         while ((m2 = re.exec(content)) !== null) { text += m2[0].replace(/\s*(?:Tj|TJ)$/, "").slice(1, -1).replace(/\\([()\\])/g, "$1").replace(/\\n/g, " ") + " "; }
         if (text.length < 40) { var re2 = /\((?:\\.|[^()\\])*\)/g; while ((m2 = re2.exec(content)) !== null) text += m2[0].slice(1, -1).replace(/\\([()\\])/g, "$1") + " "; }
       }
-      return text.replace(/\s+/g, " ").trim().slice(0, 48000); // Pack PM9 (#34): the brain chunks long documents server-side now — send up to the 8-part cap instead of 4,000 chars
+      return text.replace(/\s+/g, " ").trim().slice(0, 48000); 
     })();
   }
   async function puFilesHtml(D, files, include) {
@@ -7428,9 +7356,7 @@
     }).catch(function () {});
   }
   var puFilesCache = [];
-  /* Pack PM9 (#34): the summary record now reports its own coverage
-     (chunks / partial / truncated) — surface it wherever the facts
-     are shown so a partial read never looks like a complete one. */
+   
   function puSummaryNote(s) {
     if (!s) return "";
     var bits = [];
@@ -7447,7 +7373,7 @@
       var blob = await puFileBlob(f);
       var text = "";
       if (f.type === "application/pdf") text = await puPdfText(await blob.arrayBuffer());
-      else if (/^text\//.test(f.type || "")) text = (await blob.text()).slice(0, 48000); // Pack PM9 (#34)
+      else if (/^text\//.test(f.type || "")) text = (await blob.text()).slice(0, 48000); 
       if (!text || !text.trim()) { toast("No extractable text in that file", true); return; }
       var d = await api(API_URL, "/api/admin/brain/file-summary", { method: "POST", body: JSON.stringify({ fileId: fid, text: text }) });
       if (d && d.ok) {
@@ -7518,9 +7444,7 @@
         var h = d.listing, p = d.perf;
         var body = "<h1>" + esc(D.perf) + "</h1><div class=\"sub\">" + esc(h.street || "") + ", " + esc(h.city || "") + " · MLS " + esc(h.mls) + " · " + new Date().toLocaleDateString("en-CA") + "</div>" +
           '<div class="price">' + puMoney(h.price) + "</div>" +
-          /* Pack PNA-Fix (Stage A A4/A9): untracked listings say so —
-             zero KPIs for a never-tracked listing were a false "no
-             interest" signal to the seller. Stale folds are flagged. */
+           
           (p.tracked ? '<div class="kpis"><div class="kpi"><b>' + p.views + "</b><span>" + D.views + '</span></div><div class="kpi"><b>' + p.saves + "</b><span>" + D.saves + '</span></div><div class="kpi"><b>' + p.bookings + "</b><span>" + D.bookings + '</span></div><div class="kpi"><b>' + p.leads + "</b><span>" + D.leadsGen + "</span></div></div>" : '<div class="sub" style="margin:10px 0">◷ ' + esc(D.notTracked) + "</div>") +
           (p.stale ? '<div class="sub">⚠ ' + esc(D.staleFigs) + "</div>" : "") +
           (p.since ? '<div class="sub">' + D.since + ": " + esc(fmtDate(p.since)) + "</div>" : "") +
@@ -7550,7 +7474,7 @@
     try {
       var d = await api(API_URL, "/api/admin/handbook-data?mls=" + encodeURIComponent(mls) + (leadId ? "&leadId=" + encodeURIComponent(leadId) : "") + (incHb ? "&includeFiles=1" : ""));
       if (!d || !d.ok) throw new Error("bad");
-      if (typeof d.postLicense === "boolean") puPostLic = d.postLicense; // Pack PNA-Fix: disc1 follows the licensure flag
+      if (typeof d.postLicense === "boolean") puPostLic = d.postLicense; 
       var useLang = (d.client && d.client.lang) || lang;
       var D = puDocT(useLang);
       var h = d.listing;
@@ -7571,20 +7495,14 @@
           "<tr><th>" + D.rate + "</th><td>" + mg.ratePct + "% (" + esc(mg.rateSource) + ")</td></tr>" +
           "<tr><th>" + D.monthly + "</th><td><b>" + puMoney(mg.monthly) + "</b></td></tr></table>" +
           '<div class="sub">' + esc(D.estimate) + "</div>" +
-          /* Pack PNA-Fix (Stage A A5): the assumptions + the rate's age
-             print with the figures — the payload carried them all
-             along (rateSource/rateMonth/rateStale/assumptions). */
+           
           (mg.assumptions ? '<div class="sub">' + esc(D.assump) + ": " + esc([mg.assumptions.compounding, mg.assumptions.amortizationYears ? mg.assumptions.amortizationYears + "y" : "", mg.assumptions.downPaymentPct != null ? mg.assumptions.downPaymentPct + "% down" : "", mg.assumptions.paymentFrequency, mg.assumptions.rateBasis].filter(Boolean).join(" · ")) + (mg.rateMonth ? " · " + esc(D.rateAsOf) + " " + esc(mg.rateMonth) : "") + "</div>" : "") +
           (mg.rateStale ? '<div class="sub">⚠ ' + esc(D.rateStale) + "</div>" : "");
       }
       body += '<p><a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((h.street || "") + ", " + (h.city || "") + ", BC") + '">' + D.map + "</a></p>";
       body += (await puFilesHtml(D, d.files, incHb));
       if (puHbInternalNotes) {
-        /* Pack PNA-Fix (Stage A #7): the AI showing brief is the
-           ADVISOR's document — it no longer rides as a page inside
-           the client handbook (a "Save as PDF" of the client copy
-           used to include it). It opens as its OWN document from the
-           button below (a fresh click — popup-blocker safe). */
+         
         puHbPendingNotes = puHbInternalNotes; puHbPendingNotesMeta = { mls: h.mls, lang: useLang, brand: d.brand };
         puHbInternalNotes = "";
         var atc = $("puBriefAttach"); if (atc) atc.checked = false;
@@ -7595,8 +7513,8 @@
     } catch (e) { $("puHbMsg").textContent = "Could not build the handbook."; }
   });
 
-  // ---------- portal brain: listing copywriter + showing brief ----------
-  // Pack PM2 (PB2-07b S1 + PB2-07c conf 5): ONE consolidated critic
+  
+  
   // renderer. Exact-match branches only; an unknown/unavailable critic
   // renders the pipeline line, never a claim about the copy; an absent
   // status renders NOTHING (no critic exists for it).
@@ -7608,14 +7526,14 @@
     if (c.status === "unchecked") return ' <span class="pu-mini">critic unavailable — copy not reviewed</span>';
     return ' <span class="pu-mini">critic status: ' + esc(String(c.status)) + '</span>';
   }
-  // Pack PM2 (PB2-07c S7): raw executor failure codes never reach the
+  
   // screen — the trace speaks plain language; unknown codes pass through.
   var PB_ERR_TEXT = { suppressed: "suppressed — this address never receives agent mail", not_found: "not found — the record does not exist", lead_closed: "the lead is closed or dropped", invalid_date: "that date is not usable for a follow-up", validation: "the request was incomplete", rejected: "the action was rejected", failed: "the step failed", skipped: "skipped", ai_unavailable: "the AI service is unavailable right now", brain_cap: "the daily AI cap is reached", not_configured: "the AI channel is not configured", ai: "the AI service is unavailable right now", ai_down: "the AI service is unavailable right now", error: "something went wrong", rate_limit: "too many requests — wait a moment", transcribe_failed: "transcription failed", ai_not_configured: "the AI channel is not configured yet", no_stats: "no market statistics are stored yet", conflict: "the record changed underneath — reload and retry", too_large: "the file is too large", no_photos: "this listing has no photos yet — add photos before generating a video pack" };
   function pbErrText(code) { var c = String(code || ""); return PB_ERR_TEXT[c] || c || "rejected"; }
   function puRenderCopy(rec, proposed) {
     var box = $("puCopyBox");
     if (!rec || !rec.langs || !Object.keys(rec.langs).length) { box.innerHTML = '<div class="empty">No AI copy draft yet for this listing.</div>'; return; }
-    // Pack PM3 (PB2-04b M4): a regeneration over hand-edited copy is a
+    
     // PROPOSAL — shown here with an explicit Accept; the edited copy
     // below is never replaced silently.
     var propHtml = "";
@@ -7661,7 +7579,7 @@
     puVideoPackGenerate(mls);
   });
   var puHbInternalNotes = "";
-  var puHbPendingNotes = "", puHbPendingNotesMeta = null; // Pack PNA-Fix: the brief opens as its own document after the handbook
+  var puHbPendingNotes = "", puHbPendingNotesMeta = null; 
   $("puShowBrief").addEventListener("click", function () {
     var mls = $("puHbMls").value, leadId = $("puHbLead").value;
     if (!mls) { toast("Pick a listing first"); return; }
@@ -7683,14 +7601,9 @@
     }).catch(function () { $("puShowBriefMsg").textContent = "Brief unavailable."; });
   });
 
-  // ================= portal brain UI (2026-11-01) =================
+  
   var pbLang = "fa", pbMsgs = [], pbBusy = false, pbDocPreset = null;
-  /* Pack PM9 (#32): browser voice-OUT. The assistant was voice-in
-     only (Whisper proposals); replies can now be read aloud with the
-     browser's own speechSynthesis — phone/browser-native, zero
-     provider calls. A per-message Listen/Stop button rides every
-     assistant bubble, and the toolbar toggle auto-reads new replies.
-     The voice follows the portal chat language (pbLang). */
+   
   var pbSpeak = false, pbSpeakIdx = -1;
   try { pbSpeak = localStorage.getItem("pb_speak") === "1"; } catch (e) {}
   function pbSpeakBtnSync() { var b = $("pbSpeakBtn"); if (b) b.textContent = pbSpeak ? "🔊 Read aloud: on" : "🔇 Read aloud: off"; }
@@ -7720,11 +7633,7 @@
     var mine = role === "user";
     return '<div style="align-self:' + (mine ? "flex-end" : "flex-start") + ';max-width:88%;background:' + (mine ? "#201D18" : "rgba(201,162,75,.10)") + ';border:1px solid ' + (mine ? "#2E2A23" : "#C9A24B") + ';border-radius:12px;padding:9px 12px;white-space:pre-wrap">' + esc(text) + "</div>";
   }
-  /* Pack PM7 (PB2-07c S3 + gap #26): ONE renderer for an executed-steps
-     trace — pbSend uses it live, and pbRenderLog re-renders it from the
-     persisted conversation, so a trace (incl. any HELD/RELEASED line)
-     survives reloads and device switches instead of living only in
-     the DOM until the next render. */
+   
   function pbTraceHtml(executed) {
     return (executed || []).map(function (x, xi) {
       var step = '<span class="pu-mini">Step ' + (xi + 1) + ": </span>";
@@ -7743,7 +7652,7 @@
   function pbRenderLog() {
     $("pbLog").innerHTML = pbMsgs.length ? pbMsgs.map(function (m, mi) {
       var h = pbBubble(m.role, m.content);
-      if (m.role === "assistant" && "speechSynthesis" in window) h += '<div style="align-self:flex-start"><button class="ghost small" data-pb-speak="' + mi + '">' + (pbSpeakIdx === mi ? "⏹ Stop" : "🔊 Listen") + "</button></div>"; // Pack PM9 (#32)
+      if (m.role === "assistant" && "speechSynthesis" in window) h += '<div style="align-self:flex-start"><button class="ghost small" data-pb-speak="' + mi + '">' + (pbSpeakIdx === mi ? "⏹ Stop" : "🔊 Listen") + "</button></div>"; 
       if (m.role === "assistant" && m.trace && m.trace.length) h += '<div style="align-self:flex-start;max-width:88%">' + pbTraceHtml(m.trace) + "</div>";
       return h;
     }).join("") : '<div class="empty">هنوز پیامی نیست — یکی از پیشنهادهای زیر رو بزنید یا خودتون بنویسید.</div>';
@@ -7757,9 +7666,7 @@
   }
   function pbLoadBrain() {
     if (!token) return;
-    /* Pack PM7 (gap #26): restore the persisted conversation (with its
-       step traces) so a reload or a second device continues the same
-       chat instead of starting empty. */
+     
     api(API_URL, "/api/admin/brain/chat/history").then(function (d) {
       if (d && d.ok && Array.isArray(d.msgs) && d.msgs.length && !pbMsgs.length) {
         pbMsgs = d.msgs.filter(function (m) { return m && typeof m.content === "string"; }).map(function (m) { var o = { role: m.role === "assistant" ? "assistant" : "user", content: m.content }; if (Array.isArray(m.trace) && m.trace.length) o.trace = m.trace; return o; });
@@ -7775,10 +7682,7 @@
       if (!d.configured) el.textContent = "⚠️ AI channel not configured yet — brain features stay paused";
       else if (d.left <= 0) el.textContent = "⏸ AI paused — daily cap reached (" + d.used + "/" + d.cap + ")";
       else el.textContent = "🧠 " + d.used + "/" + d.cap + " brain calls today" + ((d.providers && (d.providers.claude || d.providers.grok || d.providers.perplexity)) ? " · paid slot present" : " · free stack");
-      /* Pack PM9 (#30b): PM3's prediction-accuracy instrument
-         (brain status predictionAccuracy) finally gets a visible
-         surface — until now nothing in the portal rendered it, so
-         the calibration proposals had no visible basis. */
+       
       var paEl = $("pbPredAcc");
       if (paEl) {
         var pa = d.predictionAccuracy;
@@ -7794,8 +7698,8 @@
     pbLoadMemory();
   }
 
-  // ---------- Portal Brain 2: memory panel, voice, video pack ----------
-  function pbCriticBadge(c) { return puCriticBadge(c); } // Pack PM2: consolidated in puCriticBadge (PB2-07b S1)
+  
+  function pbCriticBadge(c) { return puCriticBadge(c); } 
   function pbLoadMemory() {
     if (!token) return;
     api(API_URL, "/api/admin/brain/memory").then(function (d) {
@@ -7864,11 +7768,7 @@
           api(API_URL, "/api/admin/brain/voice", { method: "POST", body: JSON.stringify(Object.assign({ audioBase64: b64, mime: blob.type || "audio/webm", lang: (typeof pbLang !== "undefined" && pbLang === "fa") ? "fa" : "en" }, myCtx.payload || {})) }).then(function (d) {
             if (!d || !d.ok) {
               toast("Transcription failed (" + pbErrText((d && d.error) || "error") + ") — here is the recording instead", true);
-              /* Pack PM7 (PB2-07c S8): the download link used to be
-                 appended to pbLog and destroyed by the next
-                 pbRenderLog(). It now lives in a dedicated persistent
-                 host outside the log; the object URL is revoked when
-                 the link is used or a newer failure replaces it. */
+               
               var host2 = $("pbVoiceDl");
               if (host2) {
                 if (host2._pm7url) { try { URL.revokeObjectURL(host2._pm7url); } catch (e) {} }
@@ -7887,10 +7787,7 @@
         rd.readAsDataURL(blob);
       };
       mr.start();
-      /* Pack PNA-Fix (Stage A P6): a hard 2-minute cap — an unbounded
-         recording produced base64 the brain route could never accept
-         (and a memo nobody can use). Auto-stop matches the raised
-         server cap (~12 MB ≈ several minutes of compressed audio). */
+       
       pbRecTimer = setTimeout(function () { if (pbRec) { toast("Recording stopped — 2-minute limit reached"); try { pbRec.stop(); } catch (e) {} } }, 120000);
       toast("Recording… tap 🎤 again to stop (max 2 min)");
     }).catch(function () { toast("Microphone permission denied", true); });
@@ -7941,7 +7838,7 @@
     if (vp) { puVideoPackGenerate(vp.getAttribute("data-videopack")); return; }
   });
 
-  // ---- video pack (Reports tab, next to the copywriter) ----
+  
   function puRenderVideoPack(pack) {
     var box = $("puVideoBox"); if (!box) return;
     if (!pack) { box.innerHTML = '<div class="empty">No video pack yet for this listing.</div>'; return; }
@@ -7977,15 +7874,10 @@
         pbRenderLog();
         return;
       }
-      /* Pack PM7 (PB2-07c S3): the executed-steps trace rides the
-         assistant message itself (persisted server-side with the
-         conversation) — pbRenderLog re-renders it via pbTraceHtml, so
-         it survives the next render, a reload, and a device switch.
-         PM1's step-label rule (enumeration, never the result's own
-         step field) lives on inside pbTraceHtml. */
+       
       pbMsgs.push({ role: "assistant", content: d.reply || "", trace: (d.executed && d.executed.length) ? d.executed : undefined });
       pbRenderLog();
-      if (pbSpeak && d.reply) pbSpeakText(pbMsgs.length - 1); // Pack PM9 (#32): auto-read when the toggle is on
+      if (pbSpeak && d.reply) pbSpeakText(pbMsgs.length - 1); 
     }).catch(function () { pbBusy = false; pbMsgs.push({ role: "assistant", content: pbLang === "fa" ? "الان دستیار در دسترس نیست." : "The assistant is unavailable right now." }); pbRenderLog(); });
   }
   function pbOpenDoc(link) {
@@ -8000,7 +7892,7 @@
     var c = t.closest("[data-pb-chip]");
     if (c) { pbSend(PB_CHIPS[Number(c.getAttribute("data-pb-chip"))]); return; }
     var sp = t.closest("[data-pb-speak]");
-    if (sp) { pbSpeakText(Number(sp.getAttribute("data-pb-speak"))); return; } // Pack PM9 (#32)
+    if (sp) { pbSpeakText(Number(sp.getAttribute("data-pb-speak"))); return; } 
     var dc = t.closest("[data-pb-doc]");
     if (dc) pbOpenDoc(dc.getAttribute("data-pb-doc"));
   });
@@ -8020,7 +7912,7 @@
   var pbNewChatBtn = $("pbNewChat");
   if (pbNewChatBtn) pbNewChatBtn.addEventListener("click", function () {
     if (pbBusy) return;
-    pbStopSpeak(); // Pack PM9 (#32)
+    pbStopSpeak(); 
     api(API_URL, "/api/admin/brain/chat/history", { method: "DELETE" }).then(function () {}).catch(function () {});
     pbMsgs = []; pbRenderLog();
     toast(pbLang === "fa" ? "گفتگوی تازه شروع شد" : "New conversation started");
@@ -8108,12 +8000,7 @@
     }
   };
 
-  /* Pack PNA-Fix (Stage A S2 + S3): a stored token is VERIFIED before
-     the app opens — a revoked/expired session lands on the login
-     screen with the local caches (pc1:) purged, instead of an app
-     full of 401s sitting on cached PII. Only a definitive 401 clears
-     the token: a network failure keeps it (the next load retries)
-     and simply does not open the app. */
+   
   if (token) {
     fetch(API_URL + "/api/admin/session", { headers: { "Authorization": "Bearer " + token } }).then(function (r) {
       if (r.status === 200) { showApp(); loadAll(); }
@@ -8129,13 +8016,10 @@
 })();
 </script>
 <script>
-/* Portal upgrade — system 8: PWA + Web Push (2026-11-01). Standalone
-   block: the main portal script is an IIFE, so this block keeps its own
-   tiny API helper and reads the session token from the same storage
-   keys the portal itself uses. */
+ 
 (function () {
   var API = "https://api.ehrealtybc.com";
-  function tok() { try { return localStorage.getItem("admin_token") || sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch (e) { return ""; } }
+  function tok() { try { return sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch (e) { return ""; } }
   function api2(path, opts) {
     opts = opts || {};
     var h = { "Content-Type": "application/json" };
