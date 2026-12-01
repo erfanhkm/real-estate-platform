@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-BeLKKUDFLmToJL6QKID2Nyyc7Xi+GTnBOBHaOReCPkM=' 'sha256-Em+WfFBWwhPqhGkbeWPqMT9EMhTKBWLU2e8zg3F8nHA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-qvQ/YnBxjVuljLKp8/KdECIh1vFao6BlUozIwRxCzPY=' 'sha256-sNdgfTpwSpD1WWNSehYQ0DSMDCUt9T/AN3wkgrsuCO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -910,6 +910,7 @@
       <div id="mtAi"></div>
       <div id="mtUsageSplit"></div>
       <div id="mtQueue"></div>
+      <div id="mtMail"></div>
       <div class="stats">
         <div class="stat"><div class="n" id="mtChecks">–</div><div class="l">Checks passed</div></div>
         <div class="stat"><div class="n" id="mtIssues">–</div><div class="l">Issues found</div></div>
@@ -5341,7 +5342,7 @@
       if (!rep) parts.push('<div style="background:#3a0e0e;border:1px solid #ef4444;border-radius:10px;padding:10px 12px;margin-bottom:8px"><b style="color:#f87171">🔴 No maintenance report yet</b> <span class="mut">— the nightly check has never completed a run.</span></div>');
       else if (rep.ts && (Date.now() - Date.parse(rep.ts)) > 36 * 3600000) parts.push('<div style="background:#3a0e0e;border:1px solid #ef4444;border-radius:10px;padding:10px 12px;margin-bottom:8px"><b style="color:#f87171">🔴 Maintenance report is stale</b> <span class="mut">— last run ' + esc(ageTxt(rep.ts)) + ' (' + esc(fmtDate(rep.ts)) + '). The nightly watcher itself may be down.</span></div>');
       var cnt = (rep && rep.counts) || {};
-      var mailLine = '<b>📧 Mail queue</b>' + (typeof cnt.mailUnsent === "number" ? cnt.mailUnsent + ' unsent' + (cnt.mailUnsent && cnt.mailOldest ? ' · oldest ' + esc(ageTxt(cnt.mailOldest)) : '') + (cnt.mailUnsent ? ' <span class="mut">(sending activates with the domain email in December)</span>' : '') : '<span class="mut">run maintenance to measure</span>');
+      var mailLine = '<b>📧 Mail queue</b>' + (typeof cnt.mailUnsent === "number" ? cnt.mailUnsent + ' unsent' + (cnt.mailUnsent && cnt.mailOldest ? ' · oldest ' + esc(ageTxt(cnt.mailOldest)) : '') + (cnt.mailUnsent ? ' <span class="mut" id="mtMailState"></span>' : '') : '<span class="mut">run maintenance to measure</span>');
       var bkList = "";
       var bsrc = (mtBackups && mtBackups.length) ? mtBackups : ((rep && rep.backups) || []);
       if (bsrc && bsrc.length) bkList = '<div class="kv"><b>🗄 Auto backups</b><span class="mut">nightly from Dec 1 · newest 30 kept' + (mtCoverage ? ' · Covers: ' + esc((mtCoverage.includes || []).join(", ")) + ' · Excludes: ' + esc((mtCoverage.excludes || []).join(", ")) + (mtCoverage.note ? ' — ' + esc(mtCoverage.note) : '') : ' · coverage details were not in this payload') + '</span></div>' + bsrc.slice(0, 30).map(function(b){ return '<div class="kv"><span>' + esc(b.day || String(b.at || "").slice(0, 10)) + '</span><span class="mut">' + (b.ok ? '✓ ' + esc(String(b.keys || 0)) + ' keys · ' + Math.max(1, Math.round((b.bytes || 0) / 1024)) + ' KB' : '✗ FAILED' + (b.error ? ' · ' + esc(b.error) : '')) + '</span></div>'; }).join("");
@@ -5354,6 +5355,7 @@
       var canaryLine = '<b>🧪 Canary</b>' + (rep && rep.canary ? ' lead ' + (rep.canary.leadOk ? '✓' : '✗') + ' · chat ' + (rep.canary.chatOk ? '✓' : '✗') + (rep.canary.at ? ' · ' + esc(fmtDate(rep.canary.at)) + ' · ' + esc(ageTxt(rep.canary.at)) : '') : '<span class="mut">not run yet — runs with nightly maintenance</span>');
       parts.push('<div class="kv">' + mailLine + '</div><div class="kv">' + bkLine + '</div>' + bkList + '<div class="kv">' + gcalLine + '</div><div class="kv">' + canaryLine + '</div>');
       mq.innerHTML = '<div class="card" style="margin-bottom:12px">' + parts.join("") + '</div>';
+      paintMtMailState();
     }
     var mu = $("mtUsage");
     if (mu) {
@@ -5398,9 +5400,61 @@
       renderMaint(d.last, d.log);
       loadMtAi();
       loadMtUsageSplit();
+      loadMtMail();
     }).catch(function(){});
   }
   
+  // MAIL-PROVISION-UI (2026-12-01): the EB-5 mailer card. cfg:mail is
+  // provisioned one-shot via POST /api/admin/mail/provision {apiKey} — the
+  // worker sets provider/from/fromAcademy itself; the key is read from the
+  // input only at submit, cleared immediately, and never echoed, rendered,
+  // logged or kept anywhere in this page afterwards (the acB2 posture).
+  // Status comes from GET /api/admin/mail/status (booleans only).
+  var mtMailCfg = null;
+  function paintMtMailState(){
+    var el = $("mtMailState"); if (!el) return;
+    if (!mtMailCfg) { el.textContent = ""; return; }
+    el.textContent = mtMailCfg.configured ? " (mailer active \u2014 held mail sends only when you release it)" : " (mailer not active yet \u2014 provision the Resend key in the Mailer card below)";
+  }
+  function loadMtMail(){
+    var box = $("mtMail"); if (!box) return;
+    api(API_URL, "/api/admin/mail/status", { fresh: true }).then(function(d){
+      if (!d || !d.ok) { box.innerHTML = '<div class="card" style="margin-bottom:12px"><h2>\u{1F4E7} Mailer (Resend)</h2><div class="empty">Could not load mailer status.</div></div>'; return; }
+      mtMailCfg = d; renderMtMail(d); paintMtMailState();
+    }).catch(function(){ var b = $("mtMail"); if (b) b.innerHTML = '<div class="card" style="margin-bottom:12px"><h2>\u{1F4E7} Mailer (Resend)</h2><div class="empty">Could not load mailer status.</div></div>'; });
+  }
+  function renderMtMail(d){
+    var box = $("mtMail"); if (!box) return;
+    var h = "<h2>\u{1F4E7} Mailer (Resend)</h2>";
+    if (d.configured) {
+      h += '<div class="ok" style="margin-top:8px">Active \u2713 \u2014 the platform mailer is provisioned. Held mail still sends only when you release each item from the Held mail page; nothing sends automatically.</div>' +
+        '<div class="pu-mini" style="margin-top:8px">Provider: ' + esc(d.provider || "resend") + "</div>" +
+        '<div class="pu-mini">From: ' + esc(d.from || "") + "</div>" +
+        '<div class="pu-mini">Academy from: ' + esc(d.fromAcademy || "") + "</div>" +
+        (d.provisionedAt ? '<div class="pu-mini">Provisioned: ' + esc(fmtDate(d.provisionedAt)) + "</div>" : "");
+    } else {
+      h += '<div class="mut">Outbound platform mail (news@ehrealtybc.com and academy@ehrealtybc.com) runs through EH Realty\u2019s own Resend account. Paste the Resend API key (the one named <b>eh-realty-mail</b>, sending access for ehrealtybc.com) once \u2014 it is stored on the worker only, can be stored only once, and is never displayed again. Provisioning sends nothing by itself: held mail still needs your per-item release.</div>' +
+        '<form id="mtMailForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">' +
+        '<label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="mut">Resend API key</span><input type="password" id="mtMailKey" autocomplete="off" placeholder="Paste the Resend API key"></label>' +
+        '<button type="submit" id="mtMailSave">Provision mailer</button></form>';
+    }
+    box.innerHTML = '<div class="card" style="margin-bottom:12px">' + h + "</div>";
+    var f = $("mtMailForm");
+    if (f) f.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var inp = $("mtMailKey"); if (!inp) return;
+      var v = inp.value.trim(); inp.value = "";
+      if (!v) { toast("Paste the Resend API key first", true); return; }
+      var btn = $("mtMailSave"); if (btn) btn.disabled = true;
+      api(API_URL, "/api/admin/mail/provision", { method: "POST", body: JSON.stringify({ apiKey: v }) }).then(function(r){
+        v = "";
+        if (r && r.ok) { toast("Mailer provisioned \u2713"); loadMtMail(); return; }
+        if (r && r.error === "already_provisioned") { toast("Already active \u2014 the mailer was provisioned earlier"); loadMtMail(); return; }
+        if (r && r.error === "validation") { toast("That key was rejected \u2014 check the full API key was pasted", true); loadMtMail(); return; }
+        toast("Could not provision the mailer" + (r && r.error ? " \u2014 " + r.error : ""), true); loadMtMail();
+      }).catch(function(){ v = ""; toast("Could not provision the mailer \u2014 network error", true); loadMtMail(); });
+    });
+  }
   // the platform bands (green/amber/red/dormant); the EB tick age is
   // shown first — a stale tick means a cron chain has stopped.
   function loadSysDigest(){
@@ -8244,7 +8298,7 @@
       return r.json();
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=05e2ca2940c5", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=aaf43f627071", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
