@@ -9,6 +9,12 @@
 /portal-*
   X-Robots-Tag: noindex, nofollow
 
+/portal-sw.js
+  Cache-Control: no-cache
+
+/portal-9f3k7x2q*
+  Cache-Control: private, max-age=60, must-revalidate
+
 /fonts/*
   Cache-Control: public, max-age=2592000
 

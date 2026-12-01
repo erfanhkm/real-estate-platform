@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (tag = sha256 of the canonical rename map + pre-bump portal-sw + _headers, first 12 hex — the SMALL-ASSET-VERSIONING formula) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-c08ace4094c3'; // PA2-PORTAL: bumped for the SEC-202 admin-cache allowlist + 1 h TTL — every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-c08ace4094c3'; // PA2-PORTAL: bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-8788d2bc4439'; // P1 (ADMIN-PORTAL-AUDIT R1): bumped for A-01/A-10/A-11 — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-8788d2bc4439'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
@@ -44,6 +44,7 @@ self.addEventListener('activate', function (e) {
    served from Cache Storage. A cached entry older than ADMIN_TTL_MS is
    deleted, never served. */
 var ADMIN_TTL_MS = 3600000;
+var PORTAL_DOC_TTL_MS = 900000; // P1 A-01: a cached portal document older than 15 min is network-first, not stale-while-revalidate; it remains only as the offline fallback.
 var ADMIN_CACHEABLE = [
   /^\/api\/admin\/academy\/(b2|r2|stripe|tutor|video)-status$/,
   /^\/api\/admin\/academy\/security-flags$/,
@@ -54,6 +55,18 @@ var ADMIN_CACHEABLE = [
   /^\/api\/admin\/brain\/status$/
 ];
 function adminCacheable(pathname) { for (var i = 0; i < ADMIN_CACHEABLE.length; i++) if (ADMIN_CACHEABLE[i].test(pathname)) return true; return false; }
+/* P1 A-11: admin-status cache entries are keyed by a short hash of the
+   Authorization header, so a different token never reads another
+   token's cached status. Assets keep the plain request key. */
+async function adminCacheKey(req) {
+  var a = ''; try { a = req.headers.get('Authorization') || ''; } catch (err) {}
+  if (!a) return req;
+  try {
+    var dg = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(a));
+    var hx = Array.from(new Uint8Array(dg)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('').slice(0, 16);
+    return new Request(req.url + (req.url.indexOf('?') >= 0 ? '&' : '?') + '__auth=' + hx, { method: 'GET' });
+  } catch (err) { return req; }
+}
 
 self.addEventListener('fetch', function (e) {
   var url;
@@ -72,7 +85,8 @@ self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
       var pcache = await caches.open(PU_CACHE);
       var pHit = await pcache.match(e.request);
-      if (pHit) {
+      var pAt = pHit ? Number(pHit.headers.get('x-pu-cached-at') || 0) : 0;
+      if (pHit && pAt && (Date.now() - pAt) <= PORTAL_DOC_TTL_MS) {
         e.waitUntil((async function () {
           try {
             var nres = await fetch(e.request);
@@ -107,6 +121,7 @@ self.addEventListener('fetch', function (e) {
   }
   if (isAsset || (isAdminGet && adminCacheable(url.pathname))) {
     e.respondWith((async function () {
+      var akey = isAdminGet ? await adminCacheKey(e.request) : e.request;
       try {
         var res = await fetch(e.request);
         if (res && res.ok && isAdminGet) {
@@ -115,17 +130,17 @@ self.addEventListener('fetch', function (e) {
             var h = new Headers(res.headers);
             h.set('x-pu-cached-at', String(Date.now()));
             var stamped = new Response(await res.clone().blob(), { status: res.status, statusText: res.statusText, headers: h });
-            await cache.put(e.request, stamped);
+            await cache.put(akey, stamped);
           } catch (err) {}
         }
         return res;
       } catch (err) {
         var cache2 = await caches.open(PU_CACHE);
-        var hit = await cache2.match(e.request);
+        var hit = await cache2.match(akey);
         if (hit) {
           var at = Number(hit.headers.get('x-pu-cached-at') || 0);
           if (at && (Date.now() - at) <= ADMIN_TTL_MS) return hit;
-          try { await cache2.delete(e.request); } catch (err2) {}
+          try { await cache2.delete(akey); } catch (err2) {}
         }
         throw err;
       }
@@ -161,6 +176,8 @@ self.addEventListener('fetch', function (e) {
   if (isPage) {
     e.respondWith((async function () {
       var pcache = await caches.open(SITE_CACHE);
+      var ppPath = await portalPath();
+      if (ppPath && url.pathname === ppPath) { return await fetch(e.request); } // P1 A-10: the portal shell is never stored in SITE_CACHE as a public page
       try {
         var pres = null;
         try { if (e.preloadResponse) pres = await e.preloadResponse; } catch (err) {}

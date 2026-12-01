@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-JpYgJ/ax06wgMrkrgP9HPG2h6+LnpQaIwgQVh7Nf6ww=' 'sha256-SngeZhOx5JV4qF5KIsRca5Cz882JwbfKzi0P16A/wgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-sripSI6+y+qkDKiOSO0woYXz81Q8b/Dgbag99zhTrzA=' 'sha256-YH5h90qBU+fr0z8rZvfPu/67+mB9O2cDrOqNOhfUpoM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -155,8 +155,8 @@
   .pu-chip.hot { background: #C9A24B; color: #15130E; }
   .pu-chip.warm { background: #5c4a1f; color: #E6CB7E; }
   .pu-chip.cold { background: #201D18; color: #A79E8C; }
-  .pu-board { display: grid; grid-template-columns: repeat(6, minmax(215px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
-  .pu-col { background: #161513; border: 1px solid #2E2A23; border-radius: 12px; padding: 10px; min-height: 120px; }
+  .pu-board { display: grid; grid-template-columns: repeat(6, minmax(215px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .pu-col { background: #161513; border: 1px solid #2E2A23; border-radius: 12px; padding: 10px; min-height: 120px; min-width: 215px; }
   .pu-col.over { border-color: #C9A24B; }
   .pu-col h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em; }
   .pu-card2 { background: #201D18; border: 1px solid #2E2A23; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; cursor: grab; }
@@ -239,7 +239,7 @@
         <div class="stat"><div class="n" id="sMailQ">–</div><div class="l">Emails queued (unsent)</div></div>
       </div>
 <div class="card"><h2>📈 Traffic</h2>
-      <div class="mut" style="margin-bottom:10px">First-party counts only — no third-party analytics, no cookies. “Where visits came from” counts each visit once, from the page it started on; source history starts at launch. Visitor counts are daily and approximate — a person who visits on three different days counts on each of those days.</div>
+      <div class="mut" style="margin-bottom:10px">First-party counts only — no third-party analytics, no cookies. “Where visits came from” is counted from session-entry beacons — a visit that later lands with campaign (UTM) tags can be counted again under that campaign, so source shares are shares of beacons, not of distinct sessions; source history starts at launch. Visitor counts are daily and approximate — a person who visits on three different days counts on each of those days.</div>
       <div id="trafficBody"><div class="empty">Loading traffic…</div></div>
     </div>
           <div class="card">
@@ -557,7 +557,7 @@
         <div class="stat"><div class="n" id="tvToday">–</div><div class="l">Views today</div></div>
         <div class="stat"><div class="n" id="tuToday">–</div><div class="l">Visitors today (approx.)</div></div>
         <div class="stat"><div class="n" id="tv14">–</div><div class="l">Views — 14 days</div></div>
-        <div class="stat"><div class="n" id="tu14">–</div><div class="l">Visitors — 14 days (approx.)</div></div>
+        <div class="stat"><div class="n" id="tu14">–</div><div class="l">Daily visitors summed — 14 days (approx.)</div></div>
         <div class="stat"><div class="n" id="tListing">–</div><div class="l">Listing views</div></div>
         <div class="stat"><div class="n" id="tTour">–</div><div class="l">Virtual-tour opens</div></div>
         <div class="stat"><div class="n" id="tChat">–</div><div class="l">AI chat opens</div></div>
@@ -687,19 +687,19 @@
       <div class="card">
         <h2 style="margin-top:0">Brand &amp; contact</h2>
         <div class="lfgrid">
-          <label class="lf"><span>Business name shown on the site</span><input id="st_brand" placeholder="EH REALTY"></label>
-          <label class="lf"><span>Public contact email</span><input id="st_email" placeholder="erfanbcrealestate@gmail.com"></label>
-          <label class="lf"><span>Public phone (optional)</span><input id="st_phone" placeholder="604-…"></label>
-          <label class="lf"><span>Default mortgage rate (%) for calculators</span><input id="st_rate" type="number" min="0.5" max="15" step="0.01" placeholder="4.79"></label>
+          <label class="lf" for="st_brand"><span>Business name shown on the site</span><input id="st_brand" placeholder="EH REALTY"></label>
+          <label class="lf" for="st_email"><span>Public contact email</span><input id="st_email" placeholder="erfanbcrealestate@gmail.com"></label>
+          <label class="lf" for="st_phone"><span>Public phone (optional)</span><input id="st_phone" placeholder="604-…"></label>
+          <label class="lf" for="st_rate"><span>Default mortgage rate (%) for calculators</span><input id="st_rate" type="number" min="0.5" max="15" step="0.01" placeholder="4.79"></label>
         </div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Viewing hours</h2>
         <div class="mut" style="margin-bottom:10px">The standard slots visitors can book on any listing (the availability editor above uses the same hours).</div>
         <div class="lfgrid">
-          <label class="lf"><span>First slot</span><input id="st_slotStart" type="time"></label>
-          <label class="lf"><span>Last slot</span><input id="st_slotEnd" type="time"></label>
-          <label class="lf"><span>Every (minutes)</span><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
+          <label class="lf" for="st_slotStart"><span>First slot</span><input id="st_slotStart" type="time"></label>
+          <label class="lf" for="st_slotEnd"><span>Last slot</span><input id="st_slotEnd" type="time"></label>
+          <label class="lf" for="st_slotStep"><span>Every (minutes)</span><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
         </div>
       </div>
       <div class="card">
@@ -708,34 +708,34 @@
           <div id="st_heroPreview" style="width:220px;height:110px;border-radius:8px;background:#e8e4da"></div>
           <div style="flex:1 1 260px">
             <label class="lf"><span>Hero photo — upload a file</span><input type="file" id="st_heroFile" accept="image/*"></label>
-            <label class="lf" style="margin-top:8px"><span>…or a photo URL (https://)</span><input id="st_heroPhotoUrl" placeholder="https://…"></label>
+            <label class="lf" for="st_heroPhotoUrl" style="margin-top:8px"><span>…or a photo URL (https://)</span><input id="st_heroPhotoUrl" placeholder="https://…"></label>
             <label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="st_heroRemove" style="width:auto"> Use the built-in hero photo</label>
           </div>
         </div>
         <div class="lfgrid">
-          <label class="lf"><span>Headline (English)</span><input id="st_heroTitle_en"></label>
-          <label class="lf"><span>Headline (فارسی)</span><input id="st_heroTitle_fa" dir="rtl"></label>
-          <label class="lf"><span>Headline (हिन्दी)</span><input id="st_heroTitle_hi"></label>
-          <label class="lf"><span>Headline (中文)</span><input id="st_heroTitle_zh"></label>
-          <label class="lf"><span>Headline (Español)</span><input id="st_heroTitle_es"></label>
+          <label class="lf" for="st_heroTitle_en"><span>Headline (English)</span><input id="st_heroTitle_en"></label>
+          <label class="lf" for="st_heroTitle_fa"><span>Headline (فارسی)</span><input id="st_heroTitle_fa" dir="rtl"></label>
+          <label class="lf" for="st_heroTitle_hi"><span>Headline (हिन्दी)</span><input id="st_heroTitle_hi"></label>
+          <label class="lf" for="st_heroTitle_zh"><span>Headline (中文)</span><input id="st_heroTitle_zh"></label>
+          <label class="lf" for="st_heroTitle_es"><span>Headline (Español)</span><input id="st_heroTitle_es"></label>
         </div>
         <div class="lfgrid" style="margin-top:10px">
-          <label class="lf"><span>Sub-headline (English)</span><textarea id="st_heroSub_en" rows="2"></textarea></label>
-          <label class="lf"><span>Sub-headline (فارسی)</span><textarea id="st_heroSub_fa" rows="2" dir="rtl"></textarea></label>
-          <label class="lf"><span>Sub-headline (हिन्दी)</span><textarea id="st_heroSub_hi" rows="2"></textarea></label>
-          <label class="lf"><span>Sub-headline (中文)</span><textarea id="st_heroSub_zh" rows="2"></textarea></label>
-          <label class="lf"><span>Sub-headline (Español)</span><textarea id="st_heroSub_es" rows="2"></textarea></label>
+          <label class="lf" for="st_heroSub_en"><span>Sub-headline (English)</span><textarea id="st_heroSub_en" rows="2"></textarea></label>
+          <label class="lf" for="st_heroSub_fa"><span>Sub-headline (فارسی)</span><textarea id="st_heroSub_fa" rows="2" dir="rtl"></textarea></label>
+          <label class="lf" for="st_heroSub_hi"><span>Sub-headline (हिन्दी)</span><textarea id="st_heroSub_hi" rows="2"></textarea></label>
+          <label class="lf" for="st_heroSub_zh"><span>Sub-headline (中文)</span><textarea id="st_heroSub_zh" rows="2"></textarea></label>
+          <label class="lf" for="st_heroSub_es"><span>Sub-headline (Español)</span><textarea id="st_heroSub_es" rows="2"></textarea></label>
         </div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Announcement bar</h2>
         <div class="mut" style="margin-bottom:10px">Shown at the top of every page (e.g. an open house). Leave all four empty to hide the bar.</div>
         <div class="lfgrid">
-          <label class="lf"><span>Announcement (English)</span><input id="st_ann_en"></label>
-          <label class="lf"><span>Announcement (فارسی)</span><input id="st_ann_fa" dir="rtl"></label>
-          <label class="lf"><span>Announcement (हिन्दी)</span><input id="st_ann_hi"></label>
-          <label class="lf"><span>Announcement (中文)</span><input id="st_ann_zh"></label>
-          <label class="lf"><span>Announcement (Español)</span><input id="st_ann_es"></label>
+          <label class="lf" for="st_ann_en"><span>Announcement (English)</span><input id="st_ann_en"></label>
+          <label class="lf" for="st_ann_fa"><span>Announcement (فارسی)</span><input id="st_ann_fa" dir="rtl"></label>
+          <label class="lf" for="st_ann_hi"><span>Announcement (हिन्दी)</span><input id="st_ann_hi"></label>
+          <label class="lf" for="st_ann_zh"><span>Announcement (中文)</span><input id="st_ann_zh"></label>
+          <label class="lf" for="st_ann_es"><span>Announcement (Español)</span><input id="st_ann_es"></label>
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -1024,7 +1024,7 @@
         <div id="qaSummary"><div class="empty">Loading…</div></div>
         <div class="row2" style="margin-top:8px">
           <button class="small" id="qaRunBtn">Run QA now</button>
-          <span class="mut">Running now spends model calls from the shared EB-5 daily cap (6/day) for the rotating full golden checks, the model Critic pass and any back-translations; deterministic checks are free.</span>
+          <span class="mut">Running now spends model calls from the shared EB-5 daily cap (approx. 6/day) for the rotating full golden checks, the model Critic pass and any back-translations; deterministic checks are free.</span>
         </div>
         <div id="qaRunMsg" class="mut" style="margin-top:6px"></div>
       </div>
@@ -1430,7 +1430,7 @@
 
 <div id="gsOverlay" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;padding:9vh 14px 14px">
   <div style="background:#161513;border:1px solid #2E2A23;border-radius:14px;max-width:640px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden">
-    <input id="gsInput" type="search" placeholder="Search leads, people, listings, viewings…" autocomplete="off" style="width:100%;padding:14px 16px;font-size:16px;background:transparent;border:0;border-bottom:1px solid #2E2A23;color:#F5F1E8;outline:none">
+    <input id="gsInput" type="search" aria-label="Quick search" placeholder="Search leads, people, listings, viewings…" autocomplete="off" style="width:100%;padding:14px 16px;font-size:16px;background:transparent;border:0;border-bottom:1px solid #2E2A23;color:#F5F1E8;outline:none">
     <div id="gsResults" style="max-height:56vh;overflow:auto;padding:8px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-top:1px solid #2E2A23"><span class="mut" style="font-size:12px">↑↓ to move · Enter to open · Esc to close</span><button type="button" class="ghost small" id="gsFullBtn">Open full search tab →</button></div>
   </div>
@@ -1443,7 +1443,7 @@
   var ACADEMY_API_URL = "https://advisor-academy.erfanbcrealestate.workers.dev";
   var TOUR_API_URL = "https://seller-api.erfanbillion.workers.dev";
   var SITE_URL = "https://ehrealtybc.com";
-  var token = ""; try { localStorage.removeItem("admin_token"); } catch(e){} try { token = sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){}
+  var token = ""; try { localStorage.removeItem("admin_token"); } catch(e){} try { token = sessionStorage.getItem("admin_token") || ""; if (!token) { var _legacyTok = ""; try { _legacyTok = sessionStorage.getItem("adv_token") || ""; } catch(e){} if (_legacyTok) { token = _legacyTok; try { sessionStorage.setItem("admin_token", _legacyTok); } catch(e){} } } try { sessionStorage.removeItem("adv_token"); } catch(e){} } catch(e){}
   var leads = [];
   var toursCache = [];
   var currentId = null;
@@ -1462,7 +1462,8 @@
     setTimeout(function(){ t.className = ""; }, 2600);
   }
   // ---------- GET cache: instant renders, background revalidation ----------
-  // GET responses are kept in memory + localStorage; a stale entry renders
+  // GET responses are kept in memory only — localStorage is NOT used
+  // (legacy pc1: entries are purged unread on load); a stale entry renders
   // instantly and refreshes in the background, re-rendering the current page
   // only when the data actually changed and no form/editor is open. Any
   // mutation clears the whole cache; sign-out clears it too.
@@ -1483,6 +1484,18 @@
     var te = $("tourEditor"); if (te && !te.hidden) return true;
     return false;
   }
+  var _sessExpShown = false;
+  function sessionExpired(){
+    // A-03: ONE flow for every API base. When an editor/form is open
+    // (portalBusy), keep the app DOM (and its unsaved state) intact and
+    // only show the login view; otherwise the full sign-out runs.
+    if (portalBusy()) {
+      if (!_sessExpShown) { _sessExpShown = true; toast("Your session expired — your open editor was kept. Sign in again to continue.", true); }
+      showLogin();
+      return;
+    }
+    signOut();
+  }
   function rawFetch(base, path, opts){
     opts = opts || {};
     opts.headers = Object.assign({}, opts.headers || {});
@@ -1490,6 +1503,7 @@
     if (token) opts.headers["Authorization"] = "Bearer " + token;
      
     var ctl = null, timer = null;
+    if (!opts.timeoutMs) opts.timeoutMs = 30000; // A-04: default 30 s timeout (AI calls pass their own)
     if (opts.timeoutMs && typeof AbortController !== "undefined") {
       ctl = new AbortController();
       opts = Object.assign({}, opts, { signal: ctl.signal });
@@ -1499,15 +1513,16 @@
     var done = function(){ if (timer) clearTimeout(timer); };
     return fetch(base + path, opts).then(function(r){
       done();
-      if (r.status === 401 && !opts._sr){
-         
-        opts._sr = 1;
-        return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, opts); });
-      }
       if (r.status === 401){
-         
-        if (base !== API_URL) throw new Error("load failed (401)");
-        signOut(); throw new Error("signed out");
+        var m401 = (opts.method || "GET").toUpperCase();
+        if ((m401 === "GET" || m401 === "HEAD") && !opts._sr){
+          // A-02: retry once ONLY for idempotent methods — a mutation
+          // must never be replayed; it surfaces via sessionExpired().
+          opts._sr = 1;
+          return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, opts); });
+        }
+        sessionExpired();
+        throw new Error("signed out");
       }
       return r.json();
     }, function(e){ done(); throw e; });
@@ -1536,7 +1551,7 @@
 
   function showLogin(){ $("loginView").hidden = false; $("appView").hidden = true; }
   function showApp(){ $("loginView").hidden = true; $("appView").hidden = false; }
-  function signOut(){   var oldTok = ""; try { oldTok = sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch(e){} if (oldTok) { try { fetch(API_URL + "/api/logout", { method: "POST", headers: { "Authorization": "Bearer " + oldTok } }).catch(function(){}); } catch(e){} } try { if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){ if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function(){ if (oldTok) return fetch(API_URL + "/api/admin/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + oldTok }, body: JSON.stringify({ endpoint: ep }) }).catch(function(){}); }); }).catch(function(){}); } catch(e){} token = ""; localStorage.removeItem("admin_token"); sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); leads = []; cacheClear(); try { gsItems = null; } catch(e){}   try { if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf("portal-") === 0) caches.delete(k); }); }).catch(function(){}); } catch(e){} showLogin(); }
+  function signOut(){   var oldTok = ""; try { oldTok = sessionStorage.getItem("admin_token") || ""; } catch(e){} if (oldTok) { try { fetch(API_URL + "/api/logout", { method: "POST", headers: { "Authorization": "Bearer " + oldTok } }).catch(function(){}); } catch(e){} } try { if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){ if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function(){ if (oldTok) return fetch(API_URL + "/api/admin/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + oldTok }, body: JSON.stringify({ endpoint: ep }) }).catch(function(){}); }); }).catch(function(){}); } catch(e){} token = ""; localStorage.removeItem("admin_token"); sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); leads = []; cacheClear(); try { gsItems = null; } catch(e){}   try { if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf("portal-") === 0) { caches.delete(k); return; } caches.open(k).then(function(c){ return c.delete(location.href.split("#")[0]); }).catch(function(){}); }); }).catch(function(){}); } catch(e){} showLogin(); }
 
   
   // The review screen the mail safety model always assumed: every held
@@ -1764,7 +1779,7 @@
       // part, so a bad pair was previously unfixable from the
       // portal). On success acLoadB2() re-renders this card into
       // its unconfigured paste-in state.
-      h += '<div class="ok" style="margin-top:8px">Configured ✓ — uploads and playback can run against ' + esc(d.bucket || "eh-realty-academy-videos") + ".</div>" +
+      h += '<div class="ok" style="margin-top:8px">Configured ✓ — a B2 key pair is stored for ' + esc(d.bucket || "eh-realty-academy-videos") + ". Stored credentials alone do not prove uploads or playback work — use Test read below to check.</div>" +
         '<div style="margin-top:10px"><button type="button" class="ghost small" id="acB2Replace">Replace stored key</button></div>' +
         '<div class="hint">Wrong key stored? This clears the stored B2 key (both parts) so a fresh key can be pasted in. Uploads and playback pause until a new key is stored.</div>' +
         '<div style="margin-top:8px"><button type="button" class="ghost small" id="acB2Test">Test read</button></div>' +
@@ -1797,11 +1812,11 @@
           if (!pout) return;
           var pr = r && r.probe;
           if (!pr) { pout.innerHTML = '<div class="hint">Read test unavailable.</div>'; return; }
-          if (pr.ok) { pout.innerHTML = '<div class="ok">Read test: OK — the stored key can read the videos (status ' + esc(String(pr.status)) + ').</div>'; return; }
-          pout.innerHTML = '<div class="err">Read test failed: HTTP ' + esc(String(pr.status)) + " · " + esc(pr.code || "") + (pr.message ? " — " + esc(pr.message) : "") + "</div>";
+          if (pr.ok) { pout.innerHTML = '<div class="ok">Last manual probe: read test OK (status ' + esc(String(pr.status)) + ') — the stored key read ONE playlist file (media/m5-l1/en/master.m3u8). Segments, other lessons, uploads and the other serving legs were not tested.</div>'; return; }
+          pout.innerHTML = '<div class="err">Last manual probe — read test failed: HTTP ' + esc(String(pr.status)) + " · " + esc(pr.code || "") + (pr.message ? " — " + esc(pr.message) : "") + "</div>";
         }).catch(function(){
           tb2.disabled = false; tb2.textContent = "Test read";
-          if (pout) pout.innerHTML = '<div class="err">Read test failed — network error</div>';
+          if (pout) pout.innerHTML = '<div class="err">Last manual probe — read test failed — network error</div>';
         });
       });
       return;
@@ -1878,7 +1893,7 @@
       // part, so a bad pair was previously unfixable from the
       // portal). On success acLoadR2() re-renders this card into
       // its unconfigured paste-in state.
-      h += '<div class="ok" style="margin-top:8px">Configured ✓ — playback can run against ' + esc(d.bucket || "eh-realty-academy-videos") + ".</div>" +
+      h += '<div class="ok" style="margin-top:8px">Configured ✓ — an R2 key pair is stored for ' + esc(d.bucket || "eh-realty-academy-videos") + ". Stored credentials alone do not prove playback works (playback also uses the other serving legs) — use Test read below to check.</div>" +
         '<div style="margin-top:10px"><button type="button" class="ghost small" id="acR2Replace">Replace stored key</button></div>' +
         '<div class="hint">Wrong key stored? This clears the stored R2 key (both parts) so a fresh key can be pasted in. Playback of the newest lessons pauses until a new key is stored.</div>' +
         '<div style="margin-top:8px"><button type="button" class="ghost small" id="acR2Test">Test read</button></div>' +
@@ -1911,11 +1926,11 @@
           if (!pout) return;
           var pr = r && r.probe;
           if (!pr) { pout.innerHTML = '<div class="hint">Read test unavailable.</div>'; return; }
-          if (pr.ok) { pout.innerHTML = '<div class="ok">Read test: OK — the stored key can read the videos (status ' + esc(String(pr.status)) + ').</div>'; return; }
-          pout.innerHTML = '<div class="err">Read test failed: HTTP ' + esc(String(pr.status)) + " · " + esc(pr.code || "") + (pr.message ? " — " + esc(pr.message) : "") + "</div>";
+          if (pr.ok) { pout.innerHTML = '<div class="ok">Last manual probe: read test OK (status ' + esc(String(pr.status)) + ') — the stored key read ONE playlist file (media/m0-l1/en/master.m3u8). Segments, other lessons and the other serving legs were not tested.</div>'; return; }
+          pout.innerHTML = '<div class="err">Last manual probe — read test failed: HTTP ' + esc(String(pr.status)) + " · " + esc(pr.code || "") + (pr.message ? " — " + esc(pr.message) : "") + "</div>";
         }).catch(function(){
           tr2.disabled = false; tr2.textContent = "Test read";
-          if (pout) pout.innerHTML = '<div class="err">Read test failed — network error</div>';
+          if (pout) pout.innerHTML = '<div class="err">Last manual probe — read test failed — network error</div>';
         });
       });
       return;
@@ -2778,13 +2793,13 @@
     }).catch(function () { if (msg) msg.textContent = "Could not create."; });
   }
   function sdcDlCmaPdf(id) {
-    fetch(API_URL + "/api/admin/cma/" + encodeURIComponent(id) + "/pdf", { headers: { Authorization: "Bearer " + (token || "") } }).then(function (r) { return r.blob(); }).then(function (b) {
+    fetch(API_URL + "/api/admin/cma/" + encodeURIComponent(id) + "/pdf", { headers: { Authorization: "Bearer " + (token || "") } }).then(function (r) { if (!r.ok) return r.text().then(function (t) { var em = ""; try { em = (JSON.parse(t) || {}).error || ""; } catch (e) {} throw new Error("CMA PDF failed (" + r.status + ")" + (em ? ": " + em : "")); }); return r.blob(); }).then(function (b) {
       var u = URL.createObjectURL(b);
       var a = document.createElement("a");
       a.href = u; a.download = "cma-" + id + ".pdf";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-    }).catch(function () {});
+    }).catch(function (e) { toast((e && e.message) || "CMA PDF download failed", true); });
   }
   // ---------- wiring ----------
   $("dealBoard").addEventListener("click", function (ev) {
@@ -2867,7 +2882,6 @@
     if (page === "today") { puLoadToday(); loadTodayDeals(); }
     if (page === "brain") pbLoadBrain();
     if (page === "pipeline") puLoadPipeline();
-    if (page === "demand") puLoadDemand();
     if (page === "rules") puLoadRules();
     if (page === "reports") puLoadReports();
     if (page === "leads") renderLeads();
@@ -2959,9 +2973,9 @@
   function tfBlock(title, d){
     if (!d || !d.ok) return '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3><div class="empty">Could not load — try Refresh.</div></div>';
     var w = d.windows || {};
-    function tile(l, x){ x = x || { views: 0, uniques: 0 }; return '<div class="stat"><div class="n">' + num(x.views) + '</div><div class="l">' + l + ' views · ' + num(x.uniques) + ' visitors</div></div>'; }
+    function tile(l, x, summed){ x = x || { views: 0, uniques: 0 }; return '<div class="stat"><div class="n">' + num(x.views) + '</div><div class="l">' + l + ' views · ' + num(x.uniques) + (summed ? ' daily visitors summed' : ' visitors') + '</div></div>'; }
     var h = '<div style="margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3>';
-    h += '<div class="stats">' + tile("Today", w.d1) + tile("Last 7 days", w.d7) + tile("Last 30 days", w.d30) + '</div>';
+    h += '<div class="stats">' + tile("Today", w.d1) + tile("Last 7 days", w.d7, true) + tile("Last 30 days", w.d30, true) + '</div>';
     var src = (d.totals && d.totals.src) || {};
     var allTot = Object.keys(src).reduce(function(a, k){ return a + (src[k] || 0); }, 0);
     var rows = topRows(src, 8);
@@ -2979,7 +2993,7 @@
     var max = 1; ser.forEach(function(x){ if (x.views > max) max = x.views; });
     h += '<div style="display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:12px">' + ser.map(function(x){
       var bh = Math.max(2, Math.round(x.views / max * 100));
-      return '<div style="flex:1;background:var(--acc);border-radius:3px 3px 0 0;height:' + bh + '%" title="' + esc(x.day) + ': ' + x.views + ' views, ' + x.uniques + ' visitors"></div>';
+      return '<div style="flex:1;background:var(--acc);border-radius:3px 3px 0 0;height:' + bh + '%" title="' + esc(x.day) + ': ' + num(x.views) + ' views, ' + num(x.uniques) + ' visitors"></div>';
     }).join("") + '</div>';
     h += '<div class="mut" style="margin-top:4px">Daily page views — last 30 days</div></div>';
     return h;
@@ -3007,7 +3021,7 @@
     var max = rows[0][1] || 1;
     el.innerHTML = rows.map(function(r){
       var pct = Math.max(4, Math.round(r[1] / max * 100));
-      return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b></div>' +
+      return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>' + esc(r[0]) + '</span><b>' + num(r[1]) + '</b></div>' +
         '<div style="height:5px;background:var(--panel2);border-radius:3px;margin-top:3px"><div style="height:5px;width:' + pct + '%;background:var(--acc);border-radius:3px"></div></div></div>';
     }).join("");
   }
@@ -3027,16 +3041,16 @@
       (d.series || []).forEach(function(s){ if (s.views > max) max = s.views; });
       $("dayBars").innerHTML = (d.series || []).map(function(s){
         var h = Math.max(2, Math.round(s.views / max * 100));
-        return '<div style="flex:1;background:var(--acc);border-radius:4px 4px 0 0;height:' + h + '%;min-height:2px" title="' + esc(s.day) + ': ' + s.views + ' views, ' + s.uniques + ' visitors"></div>';
+        return '<div style="flex:1;background:var(--acc);border-radius:4px 4px 0 0;height:' + h + '%;min-height:2px" title="' + esc(s.day) + ': ' + num(s.views) + ' views, ' + num(s.uniques) + ' visitors"></div>';
       }).join("");
       $("dayLabels").innerHTML = (d.series || []).map(function(s){
-        return '<div style="flex:1;text-align:center;font-size:10px;color:var(--mut)">' + esc(s.day.slice(5)) + '<br><b style="color:var(--txt)">' + s.views + '</b></div>';
+        return '<div style="flex:1;text-align:center;font-size:10px;color:var(--mut)">' + esc(s.day.slice(5)) + '<br><b style="color:var(--txt)">' + num(s.views) + '</b></div>';
       }).join("");
       miniTable($("tblPages"), t.pv, "No page views yet.");
       miniTable($("tblListings"), t.li, "No listing views yet.");
       miniTable($("tblLang"), t.lang, "No data yet.");
       miniTable($("tblRef"), t.ref, "No referrers yet — most visits so far are direct.");
-    }).catch(function(){});
+    }).catch(function(){ toast("Traffic stats could not load — any numbers shown may be stale.", true); });
   }
 
   // ---------- listing performance (aggregate counters, feature build 2026-10-29) ----------
@@ -3772,7 +3786,7 @@
     var dc = e.target.closest("[data-wa-draft-discard]");
     if (dc) {
       phone = dc.getAttribute("data-wa-draft-discard");
-      api(API_URL, "/api/admin/whatsapp/draft/discard", { method: "POST", body: JSON.stringify({ phone: phone }) }).then(function(){ var box = $("waDraftBox"); if (box) box.innerHTML = ""; waDraftState = null; toast("Draft discarded"); }).catch(function(){});
+      api(API_URL, "/api/admin/whatsapp/draft/discard", { method: "POST", body: JSON.stringify({ phone: phone }) }).then(function(){ var box = $("waDraftBox"); if (box) box.innerHTML = ""; waDraftState = null; toast("Draft discarded"); }).catch(function(){ toast("Could not discard the draft — it is still there.", true); });
       return;
     }
   });
@@ -4103,7 +4117,6 @@
   var crmView = "people", crmOpen = null, crmMatchCtx = null;
   var crmShowN = 30;
   function fmt$(n){ return "$" + Number(n || 0).toLocaleString("en-CA"); }
-  function refreshContacts(){ if (!$("page-crm").hidden) loadCRM(); }
   function taskPatch(id, body){
     return api(API_URL, "/api/admin/tasks/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(body) });
   }
@@ -4179,6 +4192,8 @@
     if (a) {
       tiles.push(["🗂 Pipeline value", fmt$(a.pipeline)]);
       tiles.push(["🎯 Expected commission*", fmt$(a.commission)]);
+      if (a.pricedDeals != null && a.totalLeads != null) tiles.push(["🧾 Priced coverage", esc(String(a.pricedDeals)) + " of " + esc(String(a.totalLeads)) + " leads priced"]);
+      else if (a.pricedDeals != null) tiles.push(["🧾 Priced deals", esc(String(a.pricedDeals))]);
       tiles.push(["✅ Tasks overdue", a.tasksOverdue]);
       tiles.push(["✉️ New leads · 7d", a.leads7d]);
     }
@@ -4399,7 +4414,7 @@
     var briefRows = [["Budget", br.budget], ["Areas", br.areas], ["Timeline", br.timeline], ["Pre-approved", br.preApproved === true ? "Yes" : br.preApproved === false ? "No" : ""], ["Must-haves", br.mustHaves], ["Objections", br.objections]]
       .filter(function(r){ return r[1]; }).map(function(r){ return '<div class="kv"><b>' + r[0] + '</b>' + esc(r[1]) + '</div>'; }).join("");
     var notes = (c.notes || []).map(function(n){
-      return '<div class="kv">' + (n.kind === "call" ? "📞" : "📝") + ' ' + esc(n.text) + ' <span class="mut">' + esc(fmtDate(n.at)) + '</span> <button type="button" class="ghost small" data-note-del="' + esc(n.id) + '">✕</button></div>';
+      return '<div class="kv">' + (n.kind === "call" ? "📞" : "📝") + ' ' + esc(n.text) + ' <span class="mut">' + esc(fmtDate(n.at)) + '</span> <button type="button" class="ghost small" data-note-del="' + esc(n.id) + '" aria-label="Delete note">✕</button></div>';
     }).join("");
     var tk = "";
     (c.openTasks || []).forEach(function(t){
@@ -4950,7 +4965,7 @@
     rec = rec || { mls: "", street: "", city: "", postal: "", type: "condo", price: "", beds: 2, baths: 1, sqft: "", lot: "", year: "", parking: "", stalls: "", strata: "", tax: "", status: "active", listed: vanToday(), features: [], desc: { en: "", fa: "", hi: "", zh: "", es: "" }, photo: "" }; 
     var desc = rec.desc || {};
     var f = function(id, label, val, attrs){
-      return '<label class="lf"><span>' + label + '</span><input id="' + id + '" value="' + esc(val == null ? "" : String(val)) + '"' + (attrs || "") + '></label>';
+      return '<label class="lf" for="' + id + '"><span>' + label + '</span><input id="' + id + '" value="' + esc(val == null ? "" : String(val)) + '"' + (attrs || "") + '></label>';
     };
     var src = lstPhotoSrc(rec, !isNew && !(lstData && (lstData.listings || []).some(function(r){ return r.mls === rec.mls; })));
     $("lstEditor").innerHTML = '<div class="card">' +
@@ -4960,7 +4975,7 @@
       f("lf_street", "Street address", rec.street) +
       f("lf_city", "City", rec.city) +
       f("lf_postal", "Postal code", rec.postal) +
-      '<label class="lf"><span>Type</span><select id="lf_type">' + ["condo", "townhouse", "house", "duplex", "apartment", "land"].map(function(t){ return '<option value="' + t + '"' + (rec.type === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
+      '<label class="lf" for="lf_type"><span>Type</span><select id="lf_type">' + ["condo", "townhouse", "house", "duplex", "apartment", "land"].map(function(t){ return '<option value="' + t + '"' + (rec.type === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
       f("lf_price", "Price ($)", rec.price, ' type="number" min="0" step="1000"') +
       f("lf_beds", "Bedrooms", rec.beds, ' type="number" min="0" step="0.5"') +
       f("lf_baths", "Bathrooms", rec.baths, ' type="number" min="0" step="0.5"') +
@@ -4971,34 +4986,34 @@
       f("lf_stalls", "Parking stalls", rec.stalls, ' type="number" min="0"') +
       f("lf_strata", "Strata fee / month ($)", rec.strata, ' type="number" min="0"') +
       f("lf_tax", "Property tax / year ($)", rec.tax, ' type="number" min="0"') +
-      '<label class="lf"><span>Status</span><select id="lf_status">' + ["active", "pending", "sold"].map(function(t){ return '<option value="' + t + '"' + (rec.status === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
+      '<label class="lf" for="lf_status"><span>Status</span><select id="lf_status">' + ["active", "pending", "sold"].map(function(t){ return '<option value="' + t + '"' + (rec.status === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
       f("lf_listed", "Listed date", rec.listed, ' type="date"') +
       '</div>' +
       '<div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="lf_ispre" style="width:auto"' + (rec.pt === "presale" ? " checked" : "") + '> 🏗️ Presale / assignment</label>' +
       '<div id="lf_prewrap" style="display:' + (rec.pt === "presale" ? "block" : "none") + ';margin-top:8px">' +
       '<div class="lfrow">' +
-      '<label class="lf"><span>Project name</span><input id="lf_project" value="' + esc(rec.project || "") + '"></label>' +
-      '<label class="lf"><span>Developer</span><input id="lf_developer" value="' + esc(rec.developer || "") + '"></label>' +
-      '<label class="lf"><span>Completion (e.g. 2027-Q3)</span><input id="lf_completion" value="' + esc(rec.completion || "") + '"></label>' +
+      '<label class="lf" for="lf_project"><span>Project name</span><input id="lf_project" value="' + esc(rec.project || "") + '"></label>' +
+      '<label class="lf" for="lf_developer"><span>Developer</span><input id="lf_developer" value="' + esc(rec.developer || "") + '"></label>' +
+      '<label class="lf" for="lf_completion"><span>Completion (e.g. 2027-Q3)</span><input id="lf_completion" value="' + esc(rec.completion || "") + '"></label>' +
       '</div><div class="lfrow">' +
-      '<label class="lf"><span>Total deposit %</span><input id="lf_depositPct" type="number" min="0" max="100" step="0.5" value="' + esc(rec.depositPct == null ? "" : String(rec.depositPct)) + '"></label>' +
-      '<label class="lf"><span>Deposit structure</span><input id="lf_depositStruct" value="' + esc(rec.depositStruct || "") + '" placeholder="5/5/5/5"></label>' +
-      '<label class="lf"><span>Original contract price (assignments)</span><input id="lf_originalPrice" type="number" min="0" value="' + esc(rec.originalPrice == null ? "" : String(rec.originalPrice)) + '"></label>' +
+      '<label class="lf" for="lf_depositPct"><span>Total deposit %</span><input id="lf_depositPct" type="number" min="0" max="100" step="0.5" value="' + esc(rec.depositPct == null ? "" : String(rec.depositPct)) + '"></label>' +
+      '<label class="lf" for="lf_depositStruct"><span>Deposit structure</span><input id="lf_depositStruct" value="' + esc(rec.depositStruct || "") + '" placeholder="5/5/5/5"></label>' +
+      '<label class="lf" for="lf_originalPrice"><span>Original contract price (assignments)</span><input id="lf_originalPrice" type="number" min="0" value="' + esc(rec.originalPrice == null ? "" : String(rec.originalPrice)) + '"></label>' +
       '</div>' +
       '<label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:6px"><input type="checkbox" id="lf_assignment" style="width:auto"' + (rec.assignment ? " checked" : "") + '> Assignment allowed</label>' +
       '</div></div>' +
-      '<label class="lf" style="margin-top:10px"><span>Features (comma-separated)</span><input id="lf_features" value="' + esc((rec.features || []).join(", ")) + '"></label>' +
+      '<label class="lf" for="lf_features" style="margin-top:10px"><span>Features (comma-separated)</span><input id="lf_features" value="' + esc((rec.features || []).join(", ")) + '"></label>' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;align-items:flex-start">' +
         (src ? '<img id="lf_preview" referrerpolicy="no-referrer" src="' + esc(src) + '" alt="" style="width:180px;height:120px;object-fit:cover;border-radius:8px">' : '<div id="lf_preview" style="width:180px;height:120px;border-radius:8px;background:#e8e4da"></div>') +
         '<div style="flex:1 1 260px"><label class="lf"><span>Photo — upload a file</span><input type="file" id="lf_file" accept="image/*"></label>' +
-        '<label class="lf" style="margin-top:8px"><span>…or a photo URL (https://)</span><input id="lf_photoUrl" value="' + esc(rec.photo && rec.photo !== "upload" ? rec.photo : "") + '" placeholder="https://…"></label>' +
+        '<label class="lf" for="lf_photoUrl" style="margin-top:8px"><span>…or a photo URL (https://)</span><input id="lf_photoUrl" value="' + esc(rec.photo && rec.photo !== "upload" ? rec.photo : "") + '" placeholder="https://…"></label>' +
         '<label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="lf_photoRemove" style="width:auto"> Remove photo</label></div>' +
       '</div>' +
-      '<label class="lf" style="margin-top:12px"><span>Description (English)</span><textarea id="lf_desc_en" rows="3">' + esc(desc.en || "") + '</textarea></label>' +
-      '<label class="lf" style="margin-top:8px"><span>Description (فارسی — optional)</span><textarea id="lf_desc_fa" rows="2" dir="rtl">' + esc(desc.fa || "") + '</textarea></label>' +
-      '<label class="lf" style="margin-top:8px"><span>Description (हिन्दी — optional)</span><textarea id="lf_desc_hi" rows="2">' + esc(desc.hi || "") + '</textarea></label>' +
-      '<label class="lf" style="margin-top:8px"><span>Description (中文 — optional)</span><textarea id="lf_desc_zh" rows="2">' + esc(desc.zh || "") + '</textarea></label>' +
-      '<label class="lf" style="margin-top:8px"><span>Description (Español — optional)</span><textarea id="lf_desc_es" rows="2">' + esc(desc.es || "") + '</textarea></label>' +
+      '<label class="lf" for="lf_desc_en" style="margin-top:12px"><span>Description (English)</span><textarea id="lf_desc_en" rows="3">' + esc(desc.en || "") + '</textarea></label>' +
+      '<label class="lf" for="lf_desc_fa" style="margin-top:8px"><span>Description (فارسی — optional)</span><textarea id="lf_desc_fa" rows="2" dir="rtl">' + esc(desc.fa || "") + '</textarea></label>' +
+      '<label class="lf" for="lf_desc_hi" style="margin-top:8px"><span>Description (हिन्दी — optional)</span><textarea id="lf_desc_hi" rows="2">' + esc(desc.hi || "") + '</textarea></label>' +
+      '<label class="lf" for="lf_desc_zh" style="margin-top:8px"><span>Description (中文 — optional)</span><textarea id="lf_desc_zh" rows="2">' + esc(desc.zh || "") + '</textarea></label>' +
+      '<label class="lf" for="lf_desc_es" style="margin-top:8px"><span>Description (Español — optional)</span><textarea id="lf_desc_es" rows="2">' + esc(desc.es || "") + '</textarea></label>' +
       '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn-spruce" id="lf_save">Save listing — goes live immediately</button>' +
       '<button type="button" class="ghost" id="lf_cancel">Cancel</button></div>' +
       '<div class="mut" id="lf_err" style="color:#a33;margin-top:8px"></div>' +
@@ -5207,7 +5222,7 @@
     return '<div class="avrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eef0ee">' +
       '<input type="date" class="av-date" value="' + (d ? esc(d.date) : "") + '">' +
       '<span style="display:inline-flex;gap:10px;flex-wrap:wrap">' + checks + '</span>' +
-      '<button type="button" class="ghost small" data-act="delrow">✕</button></div>';
+      '<button type="button" class="ghost small" data-act="delrow" aria-label="Delete row">✕</button></div>';
   }
   function renderAvail(listings){
     if (!listings.length) { $("lstAvail").innerHTML = '<div class="empty">No listings.</div>'; return; }
@@ -5305,7 +5320,7 @@
     if (mu) {
       if (rep && rep.usage && typeof rep.usage.listsToday === "number") {
         var lun = rep.usage.listsToday;
-        mu.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="kv"><b>KV list ops today</b>' + lun + ' / 1,000 daily budget' + (lun >= 700 ? ' · <b style="color:#f87171">high — investigate before the wall</b>' : '') + '</div></div>';
+        mu.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="kv"><b>KV list ops today</b>' + num(lun) + ' / ≈1,000 daily budget (approx. — not in this payload)' + (lun >= 700 ? ' · <b style="color:#f87171">high — investigate before the wall</b>' : '') + '</div></div>';
       } else mu.innerHTML = "";
     }
     if (rep && rep.speed) {
@@ -5764,7 +5779,7 @@
       var sum = $("qaSummary"), gold = $("qaGolden"), pl = $("qaPlanted"), fi = $("qaFindings"), sh = $("qaShield");
       if (!d || !d.ok || !d.qa) { if (sum) sum.innerHTML = '<div class="empty">No nightly QA run stored yet — the first run lands with the nightly cron (or use “Run QA now”).</div>'; if (gold) gold.innerHTML = ""; if (pl) pl.innerHTML = ""; if (fi) fi.innerHTML = ""; if (sh) sh.innerHTML = ""; return; }
       var q = d.qa;
-      if (sum) sum.innerHTML = '<div style="font-size:13.5px">' + qaBadge(!q.failed) + ' <b>' + esc(q.vanDate || "") + '</b> <span class="mut">run at ' + esc(q.at || "") + ' · model calls spent: ' + esc(String(q.modelCalls != null ? q.modelCalls : "")) + ' (shared EB-5 cap 6/day)</span></div>'
+      if (sum) sum.innerHTML = '<div style="font-size:13.5px">' + qaBadge(!q.failed) + ' <b>' + esc(q.vanDate || "") + '</b> <span class="mut">run at ' + esc(q.at || "") + ' · model calls spent: ' + esc(String(q.modelCalls != null ? q.modelCalls : "")) + ' (shared EB-5 daily cap, approx. 6/day)</span></div>'
         + '<div style="margin-top:6px;font-size:13px">Golden: <b>' + esc(String((q.golden || {}).pass != null ? q.golden.pass : "?")) + ' passed / ' + esc(String((q.golden || {}).fail != null ? q.golden.fail : "?")) + ' failed</b> · Planted: <b>' + esc(String((q.planted || {}).caught != null ? q.planted.caught : "?")) + '/' + esc(String((q.planted || {}).total != null ? q.planted.total : "?")) + ' caught</b></div>';
       if (gold) { var det = (q.golden && q.golden.detail) || []; gold.innerHTML = det.length ? det.map(function(x){
         return '<div style="padding:5px 0;border-bottom:1px solid var(--line);font-size:13px">' + qaBadge(!!x.pass) + ' <b>' + esc(x.id || "") + '</b> <span style="background:#161513;color:#C9A24B;border:1px solid #C9A24B;border-radius:10px;padding:1px 7px;font-size:11px">' + esc(x.mode || "") + '</span>' + (x.failures && x.failures.length ? ' <span style="color:#e0655f">' + esc(x.failures.join(", ")) + '</span>' : '') + '</div>';
@@ -5814,7 +5829,7 @@
     }).catch(function(){ $("intelRadar").innerHTML = '<div class="empty">Unavailable.</div>'; });
     api(API_URL, "/api/admin/eb/insights").then(function(d){
       var ins = (d.insights && d.insights.insights) || [];
-      $("intelInsights").innerHTML = ins.length ? ins.map(function(i){ return '<div class="pu-row" style="display:block"><div>' + esc(i.claim) + '</div><div class="pu-mini">n=' + i.n + ' · ' + esc(i.label) + ' · ' + (i.sources || []).map(esc).join(' · ') + '</div></div>'; }).join("") : '<div class="empty">No weekly insights yet — they compute on Sundays.</div>';
+      $("intelInsights").innerHTML = ins.length ? ins.map(function(i){ return '<div class="pu-row" style="display:block"><div>' + esc(i.claim) + '</div><div class="pu-mini">n=' + num(i.n) + ' · ' + esc(i.label) + ' · ' + (i.sources || []).map(esc).join(' · ') + '</div></div>'; }).join("") : '<div class="empty">No weekly insights yet — they compute on Sundays.</div>';
     }).catch(function(){ $("intelInsights").innerHTML = '<div class="empty">Unavailable.</div>'; });
     api(API_URL, "/api/admin/eb/marketread").then(function(d){
       var mr = d.marketread;
@@ -5835,7 +5850,7 @@
       }).join("") : '<div class="empty">No privacy requests yet.</div>';
       var bind = function(attr, fn){ Array.prototype.forEach.call($("intelPrivacy").querySelectorAll("[" + attr + "]"), function(b){ b.addEventListener("click", function(){ fn(b.getAttribute(attr)); }); }); };
       bind("data-intel-pv-asm", function(id){ api(API_URL, "/api/admin/eb/privacy/act", { method: "POST", body: JSON.stringify({ id: id, action: "assemble" }) }).then(loadIntel).catch(loadIntel); });
-      bind("data-intel-pv-dl", function(id){ api(API_URL, "/api/admin/eb/privacy/export?id=" + encodeURIComponent(id)).then(function(d){ puModalOpen("🔐 Privacy export — " + id, '<pre style="white-space:pre-wrap;font-size:11px">' + esc(JSON.stringify(d.export || {}, null, 1).slice(0, 6000)) + '</pre>'); }).catch(function(){}); });
+      bind("data-intel-pv-dl", function(id){ api(API_URL, "/api/admin/eb/privacy/export?id=" + encodeURIComponent(id)).then(function(d){ puModalOpen("🔐 Privacy export — " + id, '<pre style="white-space:pre-wrap;font-size:11px">' + esc(JSON.stringify(d.export || {}, null, 1).slice(0, 6000)) + '</pre>'); }).catch(function(){ toast("Privacy export could not load", true); }); });
       bind("data-intel-pv-del", function(id){ var typed = prompt("Type the request id to confirm deletion:", ""); if (typed !== id) { toast("Confirmation did not match — nothing deleted", true); return; } api(API_URL, "/api/admin/eb/privacy/act", { method: "POST", body: JSON.stringify({ id: id, action: "execute-delete", confirm: typed }) }).then(loadIntel).catch(loadIntel); });
       bind("data-intel-pv-cancel", function(id){ api(API_URL, "/api/admin/eb/privacy/act", { method: "POST", body: JSON.stringify({ id: id, action: "cancel" }) }).then(loadIntel).catch(loadIntel); });
     }).catch(function(){ $("intelPrivacy").innerHTML = '<div class="empty">Unavailable.</div>'; });
@@ -5901,7 +5916,7 @@
       var l3 = d.level3 || {};
       if (st) st.innerHTML =
         itsRow("Surface scope", "<b>site</b> · academy + receptionist monitored") +
-        itsRow("EB-8 model calls today", esc(String((d.cap || {}).used != null ? d.cap.used : "?")) + " / " + esc(String((d.cap || {}).max || 40)) + ' <span class="mut">(own cap — separate from EB-4/EB-5)</span>') +
+        itsRow("EB-8 model calls today", esc(String((d.cap || {}).used != null ? d.cap.used : "?")) + " / " + esc(String((d.cap || {}).max != null ? (d.cap || {}).max : "≈40 (default)")) + ' <span class="mut">(own cap — separate from EB-4/EB-5)</span>') +
         itsRow("Level 3 Operator", l3.configured ? "cfg:itops present — Cloudflare " + (l3.cf ? "✓" : "✗") + " · Render " + (l3.render ? "✓" : "✗") + " · GitHub " + (l3.github ? "✓" : "✗") + " · Watchdog " + (l3.watchdog ? "✓" : "✗") : '<span style="color:#e0655f">OFF</span> <span class="mut">— cfg:itops not provisioned; Level 3 actions refuse</span>') +
         itsRow("Self-tests (today)", d.selftest ? itsBadge(!!d.selftest.ok) + " " + esc(String((d.selftest.journeys || []).filter(function(j){ return j.ok; }).length)) + "/" + esc(String((d.selftest.journeys || []).length)) + " journeys · " + esc(fmtDate(d.selftest.at)) : '<span class="mut">no round yet today</span>');
       if (he) { var h = d.health; he.innerHTML = h ?
@@ -5924,7 +5939,7 @@
     }).join("") : '<div class="empty">No proactive cards yet.</div>';
     Array.prototype.forEach.call(el.querySelectorAll("[data-itsack]"), function(b){
       b.addEventListener("click", function(){
-        itsPost("cards/ack", { cardId: b.getAttribute("data-itsack") }).then(function(){ loadIts(); }).catch(function(){});
+        itsPost("cards/ack", { cardId: b.getAttribute("data-itsack") }).then(function(){ loadIts(); }).catch(function(){ toast("Could not acknowledge the card — please retry.", true); });
       });
     });
   }
@@ -6029,7 +6044,7 @@
       }).catch(function(){ if (msg) msg.textContent = "Request failed."; });
     });
     $("itsRejectBtn").addEventListener("click", function(){
-      itsPost("fix/reject", { fixId: p.id }).then(function(){ itsRenderProposal(null); loadIts(); }).catch(function(){});
+      itsPost("fix/reject", { fixId: p.id }).then(function(){ itsRenderProposal(null); loadIts(); }).catch(function(){ var fm = $("itsFixMsg"); if (fm) fm.textContent = "Reject failed — please retry."; toast("Could not reject the fix", true); });
     });
   }
   function itsSend(){
@@ -6153,23 +6168,66 @@
   function loadMtAi(){
     api(API_URL, "/api/admin/ai-usage").then(function(d){
       var box = $("mtAi"); if (!box) return;
+      // P1-FIX (W-TRUTH Defect 5, portal half): a null/unreadable number
+      // renders as an em dash plus an unreadable note (the portal usage
+      // rows use the same dash for missing values) — never as the string
+      // for null, never NaN, and never num()'s misleading "0" fallback.
+      var aiNum = function(v){ if (v === null || v === undefined || v === "") return null; var n = Number(v); return isFinite(n) ? n : null; };
+      var aiFmt = function(v){ var n = aiNum(v); return n === null ? "—" : String(n); };
+      var ebRow = function(src){
+        if (!src || typeof src !== "object") return "";
+        if (src.unreadable || aiNum(src.totalCallsToday) === null) return '<div class="mut" style="margin-top:9px">🧠 Executive Brain: <b>— unreadable</b> — could not be read this time</div>';
+        var cons = "";
+        if (src.consumers && typeof src.consumers === "object") { var cks = Object.keys(src.consumers).sort(); if (cks.length) cons = " · " + cks.map(function(k){ var c = src.consumers[k] || {}; return esc(k) + ": " + aiFmt(c.callsToday); }).join(" · "); }
+        var pools = "";
+        if (src.pools && typeof src.pools === "object") { pools = " · primary pool " + (src.pools.primary && src.pools.primary.configured ? "configured" : "NOT configured"); if (src.pools.backup) pools += " · backup pool (failover for the same Executive Brain service — not an additional total) " + (src.pools.backup.configured ? "configured" : "NOT configured"); }
+        return '<div class="mut" style="margin-top:9px">🧠 Executive Brain: <b>' + aiFmt(src.totalCallsToday) + " calls today</b>" + cons + pools + "</div>";
+      };
+      var ebBackupRow = function(src){
+        if (!src || typeof src !== "object") return "";
+        var v = src.callsToday !== undefined ? src.callsToday : (src.totalCallsToday !== undefined ? src.totalCallsToday : src.used);
+        if (src.unreadable || aiNum(v) === null) return '<div class="mut" style="margin-top:9px">🧠 Executive Brain backup (failover for the same service — not an additional total): <b>— unreadable</b> — could not be read this time</div>';
+        return '<div class="mut" style="margin-top:9px">🧠 Executive Brain backup (failover for the same service — not an additional total): <b>' + aiFmt(v) + " calls today</b>" + (src.configured === false ? " · NOT configured" : src.configured ? " · configured" : "") + "</div>";
+      };
+      var tutorRow = function(src){
+        if (!src || typeof src !== "object") return "";
+        if (src.unreadable || aiNum(src.globalUsed) === null) return '<div class="mut" style="margin-top:9px">🎓 Academy tutor: <b>— unreadable</b> — could not be read this time</div>';
+        return '<div class="mut" style="margin-top:9px">🎓 Academy tutor: <b>' + aiFmt(src.globalUsed) + " of " + aiFmt(src.globalCap) + "</b> calls used today" + (src.configured === false ? " · NOT configured" : src.configured ? " · configured" : "") + (aiNum(src.perStudentCap) !== null ? " · per-student cap " + aiFmt(src.perStudentCap) : "") + "</div>";
+      };
+      var remoteRow = function(src){
+        if (!src || typeof src !== "object") return "";
+        if (aiNum(src.used) === null) return '<div class="mut" style="margin-top:4px">↳ Portal brain breakdown (ai-chat side): <b>— unreadable</b> — could not be read this time</div>';
+        return '<div class="mut" style="margin-top:4px">↳ Portal brain breakdown — ai-chat served <b>' + aiFmt(src.used) + "</b> brain calls today. This is a breakdown of the Portal brain total above, not an additional total — do not add the two together.</div>";
+      };
+      var extraRows = function(){ return ebRow(d.ebBrain) + ebBackupRow(d.ebBrainBackup || d.ebraidBackup) + tutorRow(d.tutor); };
       if (!d || !d.ok) {
         // Phase 2: never a bare "cannot read" — show what WAS read
-        
         var bl = d && d.brain;
-        box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut">🤖 Remaining AI usage — site assistant</div>' +
-          (bl ? '<div style="margin-top:6px">🧠 Portal brain (read directly from this worker): <b>' + bl.used + " of " + bl.cap + '</b> calls used today · channel ' + (bl.configured ? "configured" : "NOT configured") + "</div>" : "") +
+        var blHtml = "";
+        if (bl) {
+          if (bl.unreadable || aiNum(bl.used) === null || aiNum(bl.cap) === null) blHtml = '<div style="margin-top:6px">🧠 Portal brain (read directly from this worker): <b>— unreadable</b> — could not be read this time · channel ' + (bl.configured ? "configured" : "NOT configured") + "</div>";
+          else blHtml = '<div style="margin-top:6px">🧠 Portal brain (read directly from this worker): <b>' + aiFmt(bl.used) + " of " + aiFmt(bl.cap) + "</b> calls used today · channel " + (bl.configured ? "configured" : "NOT configured") + "</div>";
+        }
+        box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut">🤖 Remaining AI usage — site assistant</div>' + blHtml + (d ? extraRows() : "") +
           '<div class="mut" style="margin-top:6px">The site chat/search counters live in the ai-chat worker and could not be read this time' + (d && d.error ? " (" + esc(d.error) + ")" : "") + (d && d.error === "ai_not_configured" ? " — the internal AI connection is not configured yet." : ".") + '</div></div>';
         return;
       }
       var bar = function(label, u){
-        var pct = u.budget ? Math.max(0, Math.min(100, Math.round(u.left / u.budget * 100))) : 0;
+        // P1-FIX (P1-QC obs. 2): u.left/u.used/u.budget now pass through
+        // aiFmt (num()-family guard); a null/unreadable series renders
+        // the unreadable state instead of a bar over invented numbers.
+        if (!u || aiNum(u.used) === null || aiNum(u.left) === null || aiNum(u.budget) === null) return '<div style="flex:1 1 240px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + label + '</span><b>— unreadable</b></div><div class="mut" style="margin-top:4px">— of — used today · could not be read this time</div></div>';
+        var pct = Number(u.budget) ? Math.max(0, Math.min(100, Math.round(Number(u.left) / Number(u.budget) * 100))) : 0;
         var col = pct <= 10 ? "#ef4444" : pct <= 25 ? "#eab308" : "#22c55e";
-        return '<div style="flex:1 1 240px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + label + '</span><b style="color:' + col + '">' + u.left + ' left</b></div><div style="height:9px;background:rgba(127,127,127,.25);border-radius:5px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + pct + '%;background:' + col + '"></div></div><div class="mut" style="margin-top:3px">' + u.used + ' of ' + u.budget + ' used today (UTC day) · refills at midnight UTC</div></div>';
+        return '<div style="flex:1 1 240px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + label + '</span><b style="color:' + col + '">' + aiFmt(u.left) + ' left</b></div><div style="height:9px;background:rgba(127,127,127,.25);border-radius:5px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + pct + '%;background:' + col + '"></div></div><div class="mut" style="margin-top:3px">' + aiFmt(u.used) + ' of ' + aiFmt(u.budget) + ' used today (UTC day) · refills at midnight UTC</div></div>';
       };
       var last = d.lastChat ? '<div class="mut" style="margin-top:9px">Last answer by <b>' + esc(d.lastChat.provider) + '</b>' + (d.lastChat.isLastBackup ? ' — <b style="color:#ef4444">⚠️ this is the LAST backup provider</b>' : '') + ' · ' + esc(fmtDate(d.lastChat.at)) + '</div>' : '<div class="mut" style="margin-top:9px">No chat answered yet today.</div>';
-      var br = d.brain ? '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>' + d.brain.left + " left</b> of " + d.brain.cap + " calls today (soft daily cap)" + (d.remoteBrain ? " · ai-chat served " + d.remoteBrain.used + " brain calls today" : "") + "</div>" : "";
-      box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut" style="margin-bottom:8px">🤖 Remaining AI usage — site assistant</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + bar("💬 Chats", d.chat) + bar("🔎 Web searches", d.search) + '</div>' + last + br + '<div class="mut" style="margin-top:4px">If chats hit zero, the assistant replies with a polite fallback instead of answering — the nightly maintenance email also flags it below 70 left.</div></div>';
+      var br = "";
+      if (d.brain) {
+        if (d.brain.unreadable || aiNum(d.brain.left) === null || aiNum(d.brain.cap) === null) br = '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>— unreadable</b> — could not be read this time (soft daily cap ' + aiFmt(d.brain.cap) + ")</div>";
+        else br = '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>' + aiFmt(d.brain.left) + " left</b> of " + aiFmt(d.brain.cap) + " calls today (soft daily cap)</div>";
+      }
+      box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut" style="margin-bottom:8px">🤖 Remaining AI usage — site assistant</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + bar("💬 Chats", d.chat) + bar("🔎 Web searches", d.search) + '</div>' + last + br + remoteRow(d.remoteBrain) + extraRows() + '<div class="mut" style="margin-top:4px">If chats hit zero, the assistant replies with a polite fallback instead of answering — the nightly maintenance email also flags it below 70 left.</div></div>';
     }).catch(function(){});
   }
   
@@ -6255,6 +6313,7 @@
       }).join("");
       Array.prototype.forEach.call($("nlGroups").querySelectorAll("[data-nldel]"), function(b){
         b.addEventListener("click", function(){
+          if (!confirm("Remove subscriber " + b.getAttribute("data-nldel") + " from the newsletter? This cannot be undone.")) return;
           api(API_URL, "/api/admin/newsletter?email=" + encodeURIComponent(b.getAttribute("data-nldel")), { method: "DELETE" })
             .then(function(d){ if (d && d.ok) { toast("Subscriber removed"); loadNewsletter(); } else toast("Could not remove", true); }).catch(function(){ toast("Could not remove", true); });
         });
@@ -6875,7 +6934,13 @@
   });
   document.addEventListener("keydown", function(e){
     if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (token) gsOpen(); }
-    else if (e.key === "Escape" && !$("gsOverlay").hidden) gsClose();
+    else if (e.key === "Escape") {
+      if (!$("gsOverlay").hidden) gsClose();
+      else if ($("puModal") && $("puModal").style.display === "flex") puModalClose();
+      else if ($("detail") && $("detail").classList.contains("open")) $("detail").classList.remove("open");
+      else if ($("pvModal") && $("pvModal").classList.contains("open")) { $("pvModal").classList.remove("open"); if (pvViewer) { try { pvViewer.destroy(); } catch (e2) {} pvViewer = null; } $("pvPano").innerHTML = ""; }
+      else if ($("hsModal") && $("hsModal").classList.contains("open")) { var hc = $("hsCancel"); if (hc) hc.click(); }
+    }
   });
 
   // ================= portal upgrade (2026-11-01) =================
@@ -6996,7 +7061,7 @@
             else toast("Brief unavailable (" + pbErrText((d && d.error) || "ai") + ")", true);
           }).catch(function () { bb.disabled = false; bb.textContent = "🧠 Market brief"; toast("Brief unavailable", true); });
         });
-        api(API_URL, "/api/admin/brain/brief").then(function (d) { if (d && d.ok && d.brief) pbRenderBriefInto($("puBriefOut"), d.brief); }).catch(function () {});
+        api(API_URL, "/api/admin/brain/brief").then(function (d) { if (d && d.ok && d.brief) pbRenderBriefInto($("puBriefOut"), d.brief); }).catch(function () { var bo = $("puBriefOut"); if (bo && !bo.innerHTML) bo.innerHTML = '<div class="empty">Market brief could not load.</div>'; });
       } else {
         $("puTMarket").innerHTML = puSrcChip(S.marketPulse) + '<div class="empty">No market dataset yet — the monthly newsletter job seeds it.</div>';
       }
@@ -7061,7 +7126,7 @@
     }).catch(function () { $("puBoard").innerHTML = '<div class="empty">Could not load the pipeline.</div>'; });
   }
   function puLoadPredMap() {
-    api(API_URL, "/api/admin/brain/predictions/map").then(function (d) { if (d && d.ok) { window.__puPredMap = d.map || {}; puRenderBoard(); } }).catch(function () {});
+    api(API_URL, "/api/admin/brain/predictions/map").then(function (d) { if (d && d.ok) { window.__puPredMap = d.map || {}; puRenderBoard(); } }).catch(function () { toast("Predictions could not load — the board is shown without them.", true); });
   }
   function puRenderBoard() {
     if (!puPipeData) return;
@@ -7599,7 +7664,7 @@
     }
     box.innerHTML = propHtml + (rec.critic && rec.critic.status ? '<div class="pu-mini" style="margin-bottom:8px">Critic:' + puCriticBadge(rec.critic) + "</div>" : "") + Object.keys(rec.langs).map(function (lg) {
       var nm = lg; NL_LANGS.forEach(function (p) { if (p[0] === lg) nm = p[1]; });
-      return '<div style="margin-bottom:10px"><div class="pu-mini" style="margin-bottom:3px"><b>' + esc(nm) + "</b> · draft · " + esc(fmtDate(rec.at)) + (rec.via ? " · via " + esc(rec.via) : "") + '</div><textarea id="puCopy-' + lg + '" rows="5" style="width:100%">' + esc(rec.langs[lg]) + '</textarea><div style="margin-top:3px"><button class="ghost small" data-copy-save="' + lg + '">Save ' + esc(nm) + " draft</button></div></div>";
+      return '<div style="margin-bottom:10px"><div class="pu-mini" style="margin-bottom:3px"><b>' + esc(nm) + "</b> · draft · " + esc(fmtDate(rec.at)) + (rec.via ? " · via " + esc(rec.via) : "") + '</div><textarea id="puCopy-' + esc(lg) + '" rows="5" style="width:100%">' + esc(rec.langs[lg]) + '</textarea><div style="margin-top:3px"><button class="ghost small" data-copy-save="' + esc(lg) + '">Save ' + esc(nm) + " draft</button></div></div>";
     }).join("");
     var acc = $("puCopyAccept");
     if (acc) acc.addEventListener("click", function () {
@@ -7749,12 +7814,11 @@
         } else paEl.textContent = "";
       }
     }).catch(function () {});
-    api(API_URL, "/api/admin/brain/brief").then(function (d) { if (d && d.ok && d.brief) pbRenderBriefInto($("pbBrief"), d.brief); }).catch(function () {});
+    api(API_URL, "/api/admin/brain/brief").then(function (d) { if (d && d.ok && d.brief) pbRenderBriefInto($("pbBrief"), d.brief); }).catch(function () { var bo2 = $("pbBrief"); if (bo2 && !bo2.innerHTML) bo2.innerHTML = '<div class="empty">Brain brief could not load.</div>'; });
     pbLoadMemory();
   }
 
   
-  function pbCriticBadge(c) { return puCriticBadge(c); } 
   function pbLoadMemory() {
     if (!token) return;
     api(API_URL, "/api/admin/brain/memory").then(function (d) {
@@ -8074,12 +8138,19 @@
  
 (function () {
   var API = "https://api.ehrealtybc.com";
-  function tok() { try { return sessionStorage.getItem("admin_token") || sessionStorage.getItem("adv_token") || ""; } catch (e) { return ""; } }
+  function tok() { try { return sessionStorage.getItem("admin_token") || ""; } catch (e) { return ""; } }
   function api2(path, opts) {
     opts = opts || {};
     var h = { "Content-Type": "application/json" };
     var t = tok(); if (t) h["Authorization"] = "Bearer " + t;
-    return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) { return r.json(); });
+    var ctl = null, timer = null;
+    if (typeof AbortController !== "undefined") { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opts.timeoutMs || 30000); }
+    return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (r.status === 401) { try { sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); } catch (e) {} var av = document.getElementById("appView"); if (av) av.hidden = true; var lv = document.getElementById("loginView"); if (lv) lv.hidden = false; var le = document.getElementById("loginErr"); if (le) le.textContent = "Your session expired — sign in again."; throw new Error("signed out"); }
+      if (!r.ok) throw new Error("load failed (" + r.status + ")");
+      return r.json();
+    }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js").catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
@@ -8098,7 +8169,7 @@
     return _fetch.apply(null, arguments).then(function (res) {
       try {
         var at = res.headers.get("x-pu-cached-at");
-        if (at) showStale(parseInt(at, 10)); else if (navigator.onLine) hideStale();
+        if (at && (res.url || "").indexOf("/api/") !== -1) showStale(parseInt(at, 10)); else if (navigator.onLine) hideStale();
       } catch (e) {}
       return res;
     }, function (err) { showStale(null); throw err; });
