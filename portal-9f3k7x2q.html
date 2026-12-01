@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-qvQ/YnBxjVuljLKp8/KdECIh1vFao6BlUozIwRxCzPY=' 'sha256-sNdgfTpwSpD1WWNSehYQ0DSMDCUt9T/AN3wkgrsuCO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-esBOwCwwqx57xoULrUX7ISEmSYbfij5ph/P1T/njdAk=' 'sha256-kZGBXcloUIJG3EbB92EB7aj8mhmjORYCGwtyqo9tozM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5328,6 +5328,7 @@
   var mtSpeedLog = [];
   var mtBackup = null;
   var mtBackups = [];
+  var mtCoverage = null; // MAINT-FIX-1: was assigned in loadMaint but declared NOWHERE — in this strict-mode script that assignment threw ReferenceError on every load, killing renderMaint + the mailer card
   function ageTxt(ts){
     if (!ts || isNaN(Date.parse(ts))) return "";
     var hrs = Math.max(0, Math.round((Date.now() - Date.parse(ts)) / 3600000));
@@ -5390,9 +5391,14 @@
       ? log.map(function(l){ return '<div class="tourrow"><div>' + esc(String(l.ts || "").slice(0, 16).replace("T", " ")) + '</div><span class="mut">' + esc(l.checksOk + "/" + l.checksTotal + " checks ok · " + l.issues + " issues · " + l.repairs + " repairs") + '</span></div>'; }).join("")
       : '<div class="empty">No runs yet</div>';
   }
+  function paintMtQueueError(){
+    var mq = $("mtQueue"); if (!mq || mq.innerHTML) return; // never clobber a successful render
+    mq.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="empty">Could not load the maintenance report \u2014 check your connection, then reopen this page.</div></div>';
+  }
   function loadMaint(){
+    loadMtMail(); // MAINT-FIX-1: the mailer card loads FIRST and independently — it is never gated on the maintenance report fetch again
     api(API_URL, "/api/admin/maintenance").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { paintMtQueueError(); return; }
       mtSpeedLog = d.speedLog || [];
       mtBackup = d.backup || null;
       mtBackups = d.backups || [];
@@ -5400,8 +5406,7 @@
       renderMaint(d.last, d.log);
       loadMtAi();
       loadMtUsageSplit();
-      loadMtMail();
-    }).catch(function(){});
+    }).catch(function(){ paintMtQueueError(); });
   }
   
   // MAIL-PROVISION-UI (2026-12-01): the EB-5 mailer card. cfg:mail is
@@ -5418,10 +5423,11 @@
   }
   function loadMtMail(){
     var box = $("mtMail"); if (!box) return;
+    if (!box.innerHTML) box.innerHTML = '<div class="card" style="margin-bottom:12px"><h2>\u{1F4E7} Mailer (Resend)</h2><div class="empty">Loading mailer status\u2026</div></div>'; // MAINT-FIX-1: the card exists from the first paint, whatever the status read does
     api(API_URL, "/api/admin/mail/status", { fresh: true }).then(function(d){
-      if (!d || !d.ok) { box.innerHTML = '<div class="card" style="margin-bottom:12px"><h2>\u{1F4E7} Mailer (Resend)</h2><div class="empty">Could not load mailer status.</div></div>'; return; }
+      if (!d || !d.ok) { renderMtMail({ configured: false, statusError: true }); return; } // MAINT-FIX-1: honest error + the provision form, never a vanished card
       mtMailCfg = d; renderMtMail(d); paintMtMailState();
-    }).catch(function(){ var b = $("mtMail"); if (b) b.innerHTML = '<div class="card" style="margin-bottom:12px"><h2>\u{1F4E7} Mailer (Resend)</h2><div class="empty">Could not load mailer status.</div></div>'; });
+    }).catch(function(){ renderMtMail({ configured: false, statusError: true }); });
   }
   function renderMtMail(d){
     var box = $("mtMail"); if (!box) return;
@@ -5433,6 +5439,7 @@
         '<div class="pu-mini">Academy from: ' + esc(d.fromAcademy || "") + "</div>" +
         (d.provisionedAt ? '<div class="pu-mini">Provisioned: ' + esc(fmtDate(d.provisionedAt)) + "</div>" : "");
     } else {
+      if (d.statusError) h += '<div class="empty" style="margin-bottom:8px">Could not load mailer status \u2014 you can still paste the key and provision below; if the mailer is already active, the worker will say so instead of storing it twice.</div>';
       h += '<div class="mut">Outbound platform mail (news@ehrealtybc.com and academy@ehrealtybc.com) runs through EH Realty\u2019s own Resend account. Paste the Resend API key (the one named <b>eh-realty-mail</b>, sending access for ehrealtybc.com) once \u2014 it is stored on the worker only, can be stored only once, and is never displayed again. Provisioning sends nothing by itself: held mail still needs your per-item release.</div>' +
         '<form id="mtMailForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">' +
         '<label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="mut">Resend API key</span><input type="password" id="mtMailKey" autocomplete="off" placeholder="Paste the Resend API key"></label>' +
@@ -8298,7 +8305,7 @@
       return r.json();
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=aaf43f627071", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=7ac04ec02c30", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
