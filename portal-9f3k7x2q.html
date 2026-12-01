@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-ls2P8R2hDKCEXdQFKd9TpjT9ADZIQ52TXDLfwHfWtNM=' 'sha256-SngeZhOx5JV4qF5KIsRca5Cz882JwbfKzi0P16A/wgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-JpYgJ/ax06wgMrkrgP9HPG2h6+LnpQaIwgQVh7Nf6ww=' 'sha256-SngeZhOx5JV4qF5KIsRca5Cz882JwbfKzi0P16A/wgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -238,7 +238,11 @@
         <div class="stat"><div class="n" id="sViewPend">–</div><div class="l">Viewings to confirm</div></div>
         <div class="stat"><div class="n" id="sMailQ">–</div><div class="l">Emails queued (unsent)</div></div>
       </div>
-      <div class="card">
+<div class="card"><h2>📈 Traffic</h2>
+      <div class="mut" style="margin-bottom:10px">First-party counts only — no third-party analytics, no cookies. “Where visits came from” counts each visit once, from the page it started on; source history starts at launch. Visitor counts are daily and approximate — a person who visits on three different days counts on each of those days.</div>
+      <div id="trafficBody"><div class="empty">Loading traffic…</div></div>
+    </div>
+          <div class="card">
         <h2>🗓 Your desk today</h2>
         <div id="deskBody"><div class="empty">Loading…</div></div>
         <div id="deskRadar" style="margin-top:10px"></div>
@@ -2940,6 +2944,56 @@
     else setTimeout(warm, 1200);
   }
 
+  // ---------- overview traffic (PORTAL-ANALYTICS, 2026-11-30) ----------
+  function tfSourceLabel(key){
+    var p = String(key || "").split("|");
+    var cls = p[0], det = p[1] || "";
+    if (cls === "google") return "🔍 Google search";
+    if (cls === "search") return "🔎 Search — " + det;
+    if (cls === "direct") return "🔗 Direct / typed in";
+    if (cls === "social") return "📱 Social — " + det;
+    if (cls === "campaign") return "📣 Campaign — " + det;
+    if (cls === "referral") return "↗️ Referral — " + det;
+    return String(key || "");
+  }
+  function tfBlock(title, d){
+    if (!d || !d.ok) return '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3><div class="empty">Could not load — try Refresh.</div></div>';
+    var w = d.windows || {};
+    function tile(l, x){ x = x || { views: 0, uniques: 0 }; return '<div class="stat"><div class="n">' + num(x.views) + '</div><div class="l">' + l + ' views · ' + num(x.uniques) + ' visitors</div></div>'; }
+    var h = '<div style="margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3>';
+    h += '<div class="stats">' + tile("Today", w.d1) + tile("Last 7 days", w.d7) + tile("Last 30 days", w.d30) + '</div>';
+    var src = (d.totals && d.totals.src) || {};
+    var allTot = Object.keys(src).reduce(function(a, k){ return a + (src[k] || 0); }, 0);
+    var rows = topRows(src, 8);
+    h += '<div class="mut" style="margin:10px 0 4px">Where visits came from — last 30 days</div>';
+    if (!rows.length) h += '<div class="empty" style="padding:14px 0">No visits recorded yet — sources appear as people arrive.</div>';
+    else h += rows.map(function(r){
+      var pct = allTot ? Math.round(r[1] / allTot * 100) : 0;
+      return '<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span>' + esc(tfSourceLabel(r[0])) + '</span><span><b>' + num(r[1]) + '</b> <span class="mut">' + pct + '%</span></span></div>';
+    }).join("");
+    var pages = topRows((d.totals && d.totals.pv) || {}, 5);
+    if (pages.length) h += '<div class="mut" style="margin:10px 0 4px">Top pages — last 30 days</div>' + pages.map(function(r){
+      return '<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span>' + esc(r[0]) + '</span><b>' + num(r[1]) + '</b></div>';
+    }).join("");
+    var ser = d.series || [];
+    var max = 1; ser.forEach(function(x){ if (x.views > max) max = x.views; });
+    h += '<div style="display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:12px">' + ser.map(function(x){
+      var bh = Math.max(2, Math.round(x.views / max * 100));
+      return '<div style="flex:1;background:var(--acc);border-radius:3px 3px 0 0;height:' + bh + '%" title="' + esc(x.day) + ': ' + x.views + ' views, ' + x.uniques + ' visitors"></div>';
+    }).join("") + '</div>';
+    h += '<div class="mut" style="margin-top:4px">Daily page views — last 30 days</div></div>';
+    return h;
+  }
+  function loadTraffic(){
+    var el = $("trafficBody");
+    if (!el) return;
+    var siteP = api(API_URL, "/api/admin/stats?days=30", { fresh: true }).catch(function(){ return null; });
+    var acadP = api(ACADEMY_API_URL, "/api/admin/academy/stats?days=30", { fresh: true }).catch(function(){ return null; });
+    Promise.all([siteP, acadP]).then(function(rs){
+      el.innerHTML = tfBlock("🌐 Main site — ehrealtybc.com", rs[0]) + tfBlock("🎓 Academy — academy.ehrealtybc.com", rs[1]);
+    });
+  }
+
   // ---------- traffic stats ----------
   $("statsRefresh").addEventListener("click", function(){ cacheClear(); loadStats(); });
   function topRows(obj, limit){
@@ -4015,6 +4069,7 @@
       if (d && d.ok) $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length;
     }).catch(function(){});
     loadDesk();
+    loadTraffic();
   }
   function loadDesk(){
     api(API_URL, "/api/admin/desk").then(function(d){
