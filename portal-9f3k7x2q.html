@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-sripSI6+y+qkDKiOSO0woYXz81Q8b/Dgbag99zhTrzA=' 'sha256-YH5h90qBU+fr0z8rZvfPu/67+mB9O2cDrOqNOhfUpoM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-BeLKKUDFLmToJL6QKID2Nyyc7Xi+GTnBOBHaOReCPkM=' 'sha256-Em+WfFBWwhPqhGkbeWPqMT9EMhTKBWLU2e8zg3F8nHA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -146,6 +146,21 @@
     #navOthers .navbtn.sub { margin-left: 0; width: auto; }
   }
 
+  /* P2 RD-14/RD-15: tablet breakpoint + board fit + focus visibility */
+  @media (max-width: 1024px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    #page-academy [style*="repeat(4,1fr)"] { grid-template-columns: repeat(2, 1fr) !important; }
+    .pu-board { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
+    .pu-col { min-width: 0; }
+    .pu-col h3 { font-size: 12px; }
+  }
+  @media (max-width: 760px) {
+    .pu-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  #leadRows tr[data-id] { cursor: pointer; }
+  #leadRows tr[data-id]:focus { outline: 2px solid var(--acc); outline-offset: -2px; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
   /* portal upgrade (2026-11-01) */
   .pu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
   .pu-src { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #201D18; color: #A79E8C; }
@@ -155,8 +170,8 @@
   .pu-chip.hot { background: #C9A24B; color: #15130E; }
   .pu-chip.warm { background: #5c4a1f; color: #E6CB7E; }
   .pu-chip.cold { background: #201D18; color: #A79E8C; }
-  .pu-board { display: grid; grid-template-columns: repeat(6, minmax(215px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; width: 100%; max-width: 100%; box-sizing: border-box; }
-  .pu-col { background: #161513; border: 1px solid #2E2A23; border-radius: 12px; padding: 10px; min-height: 120px; min-width: 215px; }
+  .pu-board { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .pu-col { background: #161513; border: 1px solid #2E2A23; border-radius: 12px; padding: 10px; min-height: 120px; min-width: 150px; }
   .pu-col.over { border-color: #C9A24B; }
   .pu-col h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em; }
   .pu-card2 { background: #201D18; border: 1px solid #2E2A23; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; cursor: grab; }
@@ -553,6 +568,7 @@
         <div><h1>Site Traffic</h1><div class="mut">Last 14 days · counts only, no personal data stored</div></div>
         <button class="ghost small" id="statsRefresh">Refresh</button>
       </div>
+      <div id="statsNote"></div>
       <div class="stats">
         <div class="stat"><div class="n" id="tvToday">–</div><div class="l">Views today</div></div>
         <div class="stat"><div class="n" id="tuToday">–</div><div class="l">Visitors today (approx.)</div></div>
@@ -830,6 +846,7 @@
         <div class="card" style="margin:0"><div style="font-size:24px;font-weight:800" id="acStatExpiring">–</div><div class="mut" style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Expiring ≤ 14 days</div></div>
         <div class="card" style="margin:0"><div style="font-size:24px;font-weight:800" id="acStatBlocked">–</div><div class="mut" style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Blocked</div></div>
       </div>
+      <div id="acOvNote" class="mut" style="margin:-6px 0 12px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
         <input type="search" id="acQ" placeholder="Search email…" style="flex:1;min-width:200px">
         <select id="acStatus"><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option><option value="expired">Expired</option><option value="expiring">Expiring ≤ 14d</option></select>
@@ -911,6 +928,7 @@
         <button class="ghost small" id="sysRefresh">Refresh</button>
       </div>
       <div id="sysTick"></div>
+      <div id="sysDigest" hidden></div>
       <div id="sysGrid"><div class="empty">Loading…</div></div>
       <div class="card" style="margin-top:12px"><h2>Incidents (latest 20)</h2><div id="sysIncidents"><div class="empty">Loading…</div></div></div>
       <div class="card" style="margin-top:12px"><h2>Receptionist manifest</h2><div id="sysManifest"><div class="empty">Loading…</div></div></div>
@@ -1383,7 +1401,7 @@
   </main>
 </div>
 
-<div id="detail"><div class="card">
+<div id="detail" tabindex="-1"><div class="card" role="dialog" aria-modal="true" aria-label="Lead detail">
   <h1 id="dName" style="margin-bottom:12px"></h1>
   <div id="dBody"></div>
   <div class="kv"><b>Notes</b></div>
@@ -1404,7 +1422,7 @@
   <div class="err" id="dErr"></div>
 </div></div>
 
-<div id="hsModal">
+<div id="hsModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Hotspot editor">
   <div id="hsPano"></div>
   <div id="hsBar">
     <span id="hsMsg" class="mut">Click on the panorama where the doorway is…</span>
@@ -1414,12 +1432,12 @@
   </div>
 </div>
 
-<div id="pvModal">
+<div id="pvModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Panorama preview">
   <div id="pvPano"></div>
   <button id="pvClose" style="position:absolute;top:14px;right:14px;z-index:51">✕ Close</button>
 </div>
 
-<div id="puModal" style="position:fixed;inset:0;background:rgba(5,4,2,.72);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:26px 12px;overflow:auto">
+<div id="puModal" tabindex="-1" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(5,4,2,.72);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:26px 12px;overflow:auto">
   <div class="card" style="max-width:680px;width:100%;margin:0">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="puModalTitle" style="margin:0"></h2><button class="ghost small" id="puModalClose">✕ Close</button></div>
     <div id="puModalBody" style="margin-top:10px"></div>
@@ -1428,7 +1446,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="gsOverlay" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;padding:9vh 14px 14px">
+<div id="gsOverlay" tabindex="-1" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;padding:9vh 14px 14px">
   <div style="background:#161513;border:1px solid #2E2A23;border-radius:14px;max-width:640px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden">
     <input id="gsInput" type="search" aria-label="Quick search" placeholder="Search leads, people, listings, viewings…" autocomplete="off" style="width:100%;padding:14px 16px;font-size:16px;background:transparent;border:0;border-bottom:1px solid #2E2A23;color:#F5F1E8;outline:none">
     <div id="gsResults" style="max-height:56vh;overflow:auto;padding:8px"></div>
@@ -1509,6 +1527,7 @@
       opts = Object.assign({}, opts, { signal: ctl.signal });
       timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, opts.timeoutMs);
     }
+    var _tms = opts.timeoutMs; // P2 RC-10: the 401 retry must re-arm the caller timeout, not the 30 s default
     delete opts.timeoutMs;
     var done = function(){ if (timer) clearTimeout(timer); };
     return fetch(base + path, opts).then(function(r){
@@ -1519,7 +1538,7 @@
           // A-02: retry once ONLY for idempotent methods — a mutation
           // must never be replayed; it surfaces via sessionExpired().
           opts._sr = 1;
-          return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, opts); });
+          return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, Object.assign({}, opts, { timeoutMs: _tms })); });
         }
         sessionExpired();
         throw new Error("signed out");
@@ -1740,6 +1759,7 @@
 
   
   var acItems = [], acCursor = null, acDetail = null, acLoadedOnce = false;
+  var acMeta = { totalMatched: null, truncated: false, sourceStore: null, scanLimit: false }; // P2 RD-04
   var acListSeq = 0, acQTimer = null; 
   var acMailConfigured = null, acMailStatusP = null; 
   var AC_PROD = { exam_pass: "Exam Pass", exam_pass_shield: "Exam Pass + Rewrite Shield", math_track: "Math Track" };
@@ -1750,6 +1770,7 @@
       if (!d || !d.counts) return;
       $("acStatTotal").textContent = d.counts.total; $("acStatActive").textContent = d.counts.active;
       $("acStatExpiring").textContent = d.counts.expiring14; $("acStatBlocked").textContent = d.counts.blocked;
+      var aov = $("acOvNote"); if (aov) { var abits = []; if (d.sourceStore) abits.push("Source: " + esc(d.sourceStore)); if (d.truncated) abits.push("⚠️ Counts come from a truncated scan" + (typeof d.scannedKeys === "number" ? " (" + num(d.scannedKeys) + " keys scanned)" : "") + " — totals are a lower bound"); if (typeof d.studentsValidated === "number" && d.studentsValidated !== d.counts.total) abits.push(num(d.studentsValidated) + " profiles validated"); aov.innerHTML = abits.join(" · "); }
     }).catch(function(){});
   }
   
@@ -2237,7 +2258,7 @@
     };
     if (st === "expiring" && !more) {
       // Client-side filter => full coverage first (see acIsExpiring).
-      var all = [];
+      var all = []; acMeta.scanLimit = false;
       var page = function(cursor){
         var pp = params.concat(["limit=100"]);
         if (cursor) pp.push("cursor=" + encodeURIComponent(cursor));
@@ -2245,7 +2266,9 @@
           if (seq !== acListSeq) return;
           if (!d || !Array.isArray(d.students)) { fail(); return; }
           all = all.concat(d.students);
+          acMeta.truncated = !!d.truncated; acMeta.sourceStore = d.sourceStore || null; if (typeof d.totalMatched === "number") acMeta.totalMatched = d.totalMatched;
           if (d.nextCursor) return page(d.nextCursor);
+          acMeta.scanLimit = !!d.truncated; // P2 RD-04: a truncated scan ends paging at the cap — say so, never silently
           acItems = all.filter(acIsExpiring);
           acCursor = null;
           renderAcademy();
@@ -2260,6 +2283,7 @@
       if (!d || !Array.isArray(d.students)) { fail(); return; }
       acItems = more ? acItems.concat(d.students) : d.students;
       acCursor = d.nextCursor || null;
+      acMeta.truncated = !!d.truncated; acMeta.sourceStore = d.sourceStore || null; if (typeof d.totalMatched === "number") acMeta.totalMatched = d.totalMatched; acMeta.scanLimit = false;
       renderAcademy();
     }).catch(fail);
   }
@@ -2271,7 +2295,11 @@
   function renderAcademy(){
     var box = $("acBody"); if (!box) return;
     var moreBox = $("acMore");
-    if (!acItems.length) { box.innerHTML = '<div class="empty">No Academy students match. Activate the first profile with “+ Add student” — the student signs in with this email once the Academy opens.</div>'; if (moreBox) moreBox.innerHTML = ""; return; }
+    var acNote = "";
+    if (acMeta.scanLimit) acNote = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Scan limit reached — the student scan was truncated, so this filtered list may be incomplete. Refine the search or status filter and try again.</div>';
+    else if (acMeta.truncated || (acMeta.totalMatched !== null && acMeta.totalMatched > acItems.length)) acNote = '<div class="mut" style="margin-bottom:8px">Showing first ' + acItems.length + (acMeta.totalMatched !== null ? " of " + acMeta.totalMatched : "") + " students" + (acMeta.sourceStore ? " · source: " + esc(acMeta.sourceStore) : "") + (acMeta.truncated ? " · ⚠️ scan truncated" : "") + "</div>";
+    else if (acMeta.sourceStore) acNote = '<div class="mut" style="margin-bottom:8px">Source: ' + esc(acMeta.sourceStore) + "</div>";
+    if (!acItems.length) { box.innerHTML = acNote + '<div class="empty">No Academy students match. Activate the first profile with “+ Add student” — the student signs in with this email once the Academy opens.</div>'; if (moreBox) moreBox.innerHTML = ""; return; }
     var rows = acItems.map(function(s){
       var win = esc(fmtDate(s.activatedAt || "")) + " → " + esc(fmtDate(s.expiresAt || ""));
       var acts = '<button class="ghost small" data-ac-open="' + esc(s.email) + '">Details</button> ' +
@@ -2280,7 +2308,7 @@
         '<button class="ghost small" data-ac-invite="' + esc(s.email) + '">Copy invite link</button>';
       return "<tr><td><b>" + esc(s.email) + "</b>" + (s.name ? '<br><span class="mut">' + esc(s.name) + "</span>" : "") + "</td><td>" + esc(AC_PROD[s.product] || s.product || "") + "</td><td>" + acPill(s) + "</td><td>" + win + "</td><td>" + (s.progressPct === null || s.progressPct === undefined ? "—" : s.progressPct + "%") + "</td><td>" + (s.readiness === null || s.readiness === undefined ? "—" : s.readiness) + "</td><td>" + (s.mistakeCount === null || s.mistakeCount === undefined ? "—" : s.mistakeCount) + "</td><td>" + (s.lastActiveAt ? esc(fmtDate(s.lastActiveAt)) : "—") + '</td><td style="white-space:normal">' + acts + "</td></tr>";
     }).join("");
-    box.innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Product</th><th>Status</th><th>Access window</th><th>Progress</th><th>Readiness</th><th>Mistakes</th><th>Last active</th><th>Actions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+    box.innerHTML = acNote + '<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Product</th><th>Status</th><th>Access window</th><th>Progress</th><th>Readiness</th><th>Mistakes</th><th>Last active</th><th>Actions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     if (moreBox) moreBox.innerHTML = acCursor ? '<button class="ghost small" id="acLoadMore">Load more</button>' : "";
     var lm = $("acLoadMore"); if (lm) lm.addEventListener("click", function(){ loadAcademyList(true); }); 
   }
@@ -2906,7 +2934,7 @@
     if (page === "deals") { loadDeals(); }
     if (page === "mailq") loadMailq();
     if (page === "pastclients") loadPastClients();
-    if (page === "academy") { if (acLoadedOnce) cacheClear(); acLoadedOnce = true; loadAcademy(); }
+    if (page === "academy") { acLoadedOnce = true; loadAcademy(); } // P2 RD-12: no cacheClear on re-entry — session GET cache + each loader's fresh flags govern; the Academy Refresh button (acRefresh -> loadAcademy) is the manual refresh
     wsSync(page);
   }
   Array.prototype.forEach.call(document.querySelectorAll(".navbtn[data-nav]"), function(b){
@@ -2971,10 +2999,11 @@
     return String(key || "");
   }
   function tfBlock(title, d){
-    if (!d || !d.ok) return '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3><div class="empty">Could not load — try Refresh.</div></div>';
+    if (!d || !d.ok) return '<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3><div class="empty">' + (d && d.error === "stats_unavailable" ? "⚠️ Stats unavailable right now — the counter store could not be read, so no numbers are shown rather than stale ones." : "Could not load — try Refresh.") + '</div></div>';
     var w = d.windows || {};
     function tile(l, x, summed){ x = x || { views: 0, uniques: 0 }; return '<div class="stat"><div class="n">' + num(x.views) + '</div><div class="l">' + l + ' views · ' + num(x.uniques) + (summed ? ' daily visitors summed' : ' visitors') + '</div></div>'; }
     var h = '<div style="margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:15px">' + title + '</h3>';
+    if (d.stale || d.truncated || d.deltaErrors) h += '<div class="mut" style="margin-bottom:6px">' + (d.stale ? "🕒 These numbers may be stale. " : "") + (d.truncated ? "Series truncated — totals are a lower bound. " : "") + (d.deltaErrors ? num(d.deltaErrors) + " day(s) had counter errors and may be undercounted." : "") + "</div>";
     h += '<div class="stats">' + tile("Today", w.d1) + tile("Last 7 days", w.d7, true) + tile("Last 30 days", w.d30, true) + '</div>';
     var src = (d.totals && d.totals.src) || {};
     var allTot = Object.keys(src).reduce(function(a, k){ return a + (src[k] || 0); }, 0);
@@ -3027,7 +3056,9 @@
   }
   function loadStats(){
     api(API_URL, "/api/admin/stats?days=14").then(function(d){
-      if (!d || !d.ok) return;
+      var sNote = $("statsNote");
+      if (!d || !d.ok) { if (sNote) sNote.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Traffic stats are unavailable right now' + (d && d.error ? " (" + esc(d.error) + ")" : "") + ' — the numbers below were cleared rather than left showing older figures. Try Refresh.</div>'; ["tvToday", "tuToday", "tv14", "tu14", "tListing", "tTour", "tChat", "tLeads"].forEach(function(id){ var n = $(id); if (n) n.textContent = "—"; }); return; }
+      if (sNote) { var sf = []; if (d.stale) sf.push("🕒 These numbers may be stale."); if (d.truncated) sf.push("The series was truncated — totals are a lower bound."); if (d.deltaErrors) sf.push(num(d.deltaErrors) + " day(s) had counter errors and may be undercounted."); sNote.innerHTML = sf.length ? '<div class="empty" role="status" style="margin-bottom:10px">' + sf.join(" ") + "</div>" : ""; }
       var t = d.totals || {}, ev = t.ev || {};
       $("tvToday").textContent = d.today ? d.today.views : 0;
       $("tuToday").textContent = d.today ? d.today.uniques : 0;
@@ -3187,7 +3218,8 @@
         ? '<div class="card" style="margin-bottom:12px">📞 Business number <b>' + esc(d.number) + '</b> (' + esc(d.provider) + ') — every call is logged here and on the caller\'s profile.</div>'
         : '<div class="card" style="margin-bottom:12px">📞 <b>Business number not connected yet</b> — it activates with the domain in December. The logging pipeline is built and tested; calls will land here and on each person\'s profile automatically.</div>';
       renderCallGuardian(d.guardian);
-      $("callCount").textContent = d.calls.length + " call" + (d.calls.length === 1 ? "" : "s");
+      var cTot = (typeof d.total === "number") ? d.total : d.calls.length;
+      $("callCount").textContent = (d.truncated && typeof d.total !== "number" ? "≥ " : "") + cTot + " call" + (cTot === 1 ? "" : "s") + (d.truncated ? (typeof d.total === "number" ? " — showing first " + d.calls.length + " of " + cTot : " — list truncated") : "");
       renderSmsThreads();
       renderWaThreads();
       $("callList").innerHTML = d.calls.length ? d.calls.map(function(c){
@@ -4075,9 +4107,9 @@
     $("ovLeads").innerHTML = latest.length ? latest.map(function(l){
       return '<div class="tourrow"><div><b>' + esc(l.name) + '</b> <span class="mut">' + esc(l.intent) + (l.city ? " · " + esc(l.city) : "") + '</span></div><span class="stage s-' + esc(l.stage) + '">' + esc(l.stage) + '</span></div>';
     }).join("") : '<div class="empty">No leads yet — they appear here as soon as someone sends the contact form.</div>';
-    api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) $("sUsers").textContent = d.count; }).catch(function(){});
-    api(API_URL, "/api/admin/viewings").then(function(d){
-      if (d && d.ok) $("sViewPend").textContent = (d.viewings || []).filter(function(v){ return v.status === "new"; }).length;
+    api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) { var uTot = (typeof d.total === "number") ? d.total : d.count; $("sUsers").textContent = uTot; if (d.truncated || (typeof d.indexTotal === "number" && d.indexTotal > uTot)) { var uL = $("sUsers").parentNode && $("sUsers").parentNode.querySelector(".l"); if (uL) uL.textContent = "Registered visitors — showing first " + num(d.count) + " of " + num(typeof d.indexTotal === "number" ? d.indexTotal : uTot) + " (truncated)"; } } }).catch(function(){});
+    api(API_URL, "/api/admin/viewings?status=new&limit=1000").then(function(d){
+      if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — first page only (truncated)"; $("sViewPend").title = "Count covers the first page — the full list was truncated"; } }
     }).catch(function(){});
     api(API_URL, "/api/admin/mailq").then(function(d){
       if (d && d.ok) $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length;
@@ -4098,6 +4130,8 @@
         h += '<div class="tourrow"><div>↳ ' + esc(f.name || f.email) + ' <span class="mut">(' + esc(f.kind) + ')</span></div><span class="mut">waiting ' + f.hours + 'h · score ' + f.score + '</span></div>';
       });
       h += '<div class="tourrow"><div>🆕 <b>' + d.newLeads24h + '</b> new lead' + (d.newLeads24h === 1 ? "" : "s") + ' in the last 24h</div><span class="mut">' + d.usersTotal + ' registered users</span></div>';
+      if (d.viewingsTruncated) h += '<div class="tourrow"><span class="mut">⚠️ Viewings list truncated — showing first ' + num(d.viewingsLoaded || (d.upcomingViewings || []).length) + " of " + num(d.viewingsTotal || 0) + " viewings.</span></div>";
+      if (typeof d.usersIndexTotal === "number" && typeof d.usersTotal === "number" && d.usersIndexTotal > d.usersTotal) h += '<div class="tourrow"><span class="mut">Registered-user index holds ' + num(d.usersIndexTotal) + " ids; " + num(d.usersTotal) + " validated profiles shown.</span></div>";
       if ((d.tasksDue || []).length) {
         h += '<div class="tourrow"><div>✅ <b>' + d.tasksDueCount + '</b> task' + (d.tasksDueCount === 1 ? "" : "s") + ' due</div><span class="mut">today & overdue</span></div>';
         d.tasksDue.forEach(function(t){
@@ -4135,6 +4169,7 @@
     ]).then(function(rs){
       if (seq !== crmLoadSeq) return;
       if (rs[0] && rs[0].ok) crmData.contacts = rs[0].contacts || []; else if (!crmData.contacts.length) toast("Could not load contacts", true);
+      if (rs[0] && rs[0].ok && rs[0].truncated) { var ccEl = $("crmCount"); if (ccEl) ccEl.textContent += " — showing first " + (rs[0].contacts || []).length + " of " + (typeof rs[0].total === "number" ? rs[0].total : "?") + " contacts (truncated)"; }
       crmData.analytics = (rs[1] && rs[1].analytics) || null;
       if (rs[2] && rs[2].ok) crmData.matches = rs[2].matches || [];
       crmData.leads = (rs[3] && rs[3].leads) || [];
@@ -5199,7 +5234,7 @@
         var sl = d.settings && slotsFromSettings(d.settings.slots);
         if (sl) AV_SLOTS = sl;
         loadSiteSettings();
-      } else if (d && d.error === "stale") { $("stErr").textContent = "These settings changed in another window since you opened this page — reload the page to see the latest, then re-apply your edit."; }
+      } else if (d && d.error === "stale") { if (d.rev) stRev = d.rev; $("stErr").textContent = "Settings changed elsewhere — your edits are kept and the latest version is now the base. Review your edits and press Save again."; } // P2 RC-09: adopt the 409 rev so a second Save can succeed without a reload
       else { $("stErr").textContent = "Could not save" + (d && d.field ? " — check the " + d.field + " field." : "."); }
     }).catch(function(){ $("stSave").disabled = false; $("stErr").textContent = "Could not save — connection problem."; });
   });
@@ -5309,8 +5344,12 @@
       var mailLine = '<b>📧 Mail queue</b>' + (typeof cnt.mailUnsent === "number" ? cnt.mailUnsent + ' unsent' + (cnt.mailUnsent && cnt.mailOldest ? ' · oldest ' + esc(ageTxt(cnt.mailOldest)) : '') + (cnt.mailUnsent ? ' <span class="mut">(sending activates with the domain email in December)</span>' : '') : '<span class="mut">run maintenance to measure</span>');
       var bkList = "";
       var bsrc = (mtBackups && mtBackups.length) ? mtBackups : ((rep && rep.backups) || []);
-      if (bsrc && bsrc.length) bkList = '<div class="kv"><b>🗄 Auto backups</b><span class="mut">nightly from Dec 1 · newest 30 kept · 100% of site data</span></div>' + bsrc.slice(0, 30).map(function(b){ return '<div class="kv"><span>' + esc(b.day || String(b.at || "").slice(0, 10)) + '</span><span class="mut">' + (b.ok ? '✓ ' + esc(String(b.keys || 0)) + ' keys · ' + Math.max(1, Math.round((b.bytes || 0) / 1024)) + ' KB' : '✗ FAILED' + (b.error ? ' · ' + esc(b.error) : '')) + '</span></div>'; }).join("");
-      var bkLine = '<b>💾 Last KV backup</b>' + (mtBackup ? esc(fmtDate(mtBackup.at)) + ' · ' + esc(ageTxt(mtBackup.at)) + (mtBackup.keys ? ' · ' + esc(String(mtBackup.keys)) + ' keys' : '') : '<span class="mut">none recorded yet — nightly auto backups start Dec 1; the weekly snapshot also stamps here</span>');
+      if (bsrc && bsrc.length) bkList = '<div class="kv"><b>🗄 Auto backups</b><span class="mut">nightly from Dec 1 · newest 30 kept' + (mtCoverage ? ' · Covers: ' + esc((mtCoverage.includes || []).join(", ")) + ' · Excludes: ' + esc((mtCoverage.excludes || []).join(", ")) + (mtCoverage.note ? ' — ' + esc(mtCoverage.note) : '') : ' · coverage details were not in this payload') + '</span></div>' + bsrc.slice(0, 30).map(function(b){ return '<div class="kv"><span>' + esc(b.day || String(b.at || "").slice(0, 10)) + '</span><span class="mut">' + (b.ok ? '✓ ' + esc(String(b.keys || 0)) + ' keys · ' + Math.max(1, Math.round((b.bytes || 0) / 1024)) + ' KB' : '✗ FAILED' + (b.error ? ' · ' + esc(b.error) : '')) + '</span></div>'; }).join("");
+      var bkLine = '<b>💾 Last KV backup</b>' + (!mtBackup || mtBackup.present === false
+        ? '<span style="color:#f87171">⚠️ No backup stamp recorded</span> <span class="mut">— no completed backup has stamped itself yet, so the backup state is unknown' + (mtBackup && mtBackup.stale ? ' · <b style="color:#f87171">STALE</b>' : '') + '</span>'
+        : esc(fmtDate(mtBackup.at)) + ' · ' + esc(ageTxt(mtBackup.at)) + (mtBackup.keys ? ' · ' + esc(String(mtBackup.keys)) + ' keys' : '')
+          + (mtBackup.stale ? ' · <b style="color:#f87171">⚠️ STALE' + (typeof mtBackup.ageSeconds === "number" ? ' (' + Math.floor(mtBackup.ageSeconds / 3600) + 'h old)' : '') + '</b>' : '')
+          + ((mtBackup.unverified || mtBackup.verifiedAgainstLog === false) ? ' · <b style="color:#eab308">⚠️ UNVERIFIED — not checked against the backup log</b>' : ''));
       var gcalLine = '<b>📅 Calendar bridge</b>' + (rep && rep.gcal ? (rep.gcal.ok ? ' last event OK · ' + esc(fmtDate(rep.gcal.at)) + ' · ' + esc(ageTxt(rep.gcal.at)) : ' <b style="color:#f87171">last attempt FAILED</b> · ' + esc(fmtDate(rep.gcal.at)) + ' · ' + esc(ageTxt(rep.gcal.at)) + (rep.gcal.error ? ' · ' + esc(rep.gcal.error) : '')) : '<span class="mut">no calendar event recorded yet</span>');
       var canaryLine = '<b>🧪 Canary</b>' + (rep && rep.canary ? ' lead ' + (rep.canary.leadOk ? '✓' : '✗') + ' · chat ' + (rep.canary.chatOk ? '✓' : '✗') + (rep.canary.at ? ' · ' + esc(fmtDate(rep.canary.at)) + ' · ' + esc(ageTxt(rep.canary.at)) : '') : '<span class="mut">not run yet — runs with nightly maintenance</span>');
       parts.push('<div class="kv">' + mailLine + '</div><div class="kv">' + bkLine + '</div>' + bkList + '<div class="kv">' + gcalLine + '</div><div class="kv">' + canaryLine + '</div>');
@@ -5355,6 +5394,7 @@
       mtSpeedLog = d.speedLog || [];
       mtBackup = d.backup || null;
       mtBackups = d.backups || [];
+      mtCoverage = d.backupCoverage || null; // P2 RD-01
       renderMaint(d.last, d.log);
       loadMtAi();
       loadMtUsageSplit();
@@ -5363,8 +5403,20 @@
   
   // the platform bands (green/amber/red/dormant); the EB tick age is
   // shown first — a stale tick means a cron chain has stopped.
+  function loadSysDigest(){
+    var box = $("sysDigest"); if (!box) return;
+    api(API_URL, "/api/admin/eb/digest").then(function(d){
+      if (!d || !d.ok || (!d.generatedAt && !d.digest)) { box.hidden = true; box.innerHTML = ""; return; }
+      var cnt = (d.digest && d.digest.counts) || {};
+      var inc = (typeof cnt.incidentsTotal === "number") ? cnt.incidentsTotal : (typeof cnt.incidents === "number" ? cnt.incidents : null);
+      var age = (typeof d.ageSeconds === "number") ? (d.ageSeconds < 3600 ? Math.floor(d.ageSeconds / 60) + " min old" : d.ageSeconds < 86400 ? Math.floor(d.ageSeconds / 3600) + "h old" : Math.floor(d.ageSeconds / 86400) + "d old") : "";
+      box.hidden = false;
+      box.innerHTML = '<div class="card" style="margin-bottom:12px"><b>📰 EB digest:</b> ' + (d.generatedAt ? "generated " + esc(fmtDate(d.generatedAt)) + (age ? " · " + age : "") : "no digest generated yet") + (d.stale ? ' · <b style="color:#ef4444">STALE</b>' : "") + (inc !== null ? " · incidents in window: <b>" + num(inc) + "</b>" + (cnt.incidentsCapped ? " (list capped)" : "") : "") + ((d.digest && d.digest.headline) ? '<div style="margin-top:4px">' + esc(d.digest.headline) + "</div>" : "") + "</div>";
+    }).catch(function(){ var b = $("sysDigest"); if (b) { b.hidden = true; b.innerHTML = ""; } });
+  }
   function loadSystems(){
     loadSysManifest();
+    loadSysDigest(); // P2 RD-06
     api(API_URL, "/api/admin/eb/board").then(function(d){
       var tickBox = $("sysTick"), grid = $("sysGrid"), inc = $("sysIncidents");
       if (!tickBox || !grid || !inc) return;
@@ -6185,6 +6237,10 @@
       };
       var ebBackupRow = function(src){
         if (!src || typeof src !== "object") return "";
+        // P2 RD-05: the worker nests the backup pool at ebBrain.pools.backup with NO per-pool
+        // call count (its calls are counted in the EB total) — render its configured state
+        // truthfully instead of falling into the unreadable branch.
+        if (src.callsToday === undefined && src.totalCallsToday === undefined && src.used === undefined && (src.configured !== undefined || src.note)) return '<div class="mut" style="margin-top:9px">🧠 Executive Brain backup pool (failover for the same service — not an additional total): <b>' + (src.configured ? "configured" : "NOT configured") + "</b>" + (src.note ? " · " + esc(src.note) : " · its calls are counted in the Executive Brain total above") + "</div>";
         var v = src.callsToday !== undefined ? src.callsToday : (src.totalCallsToday !== undefined ? src.totalCallsToday : src.used);
         if (src.unreadable || aiNum(v) === null) return '<div class="mut" style="margin-top:9px">🧠 Executive Brain backup (failover for the same service — not an additional total): <b>— unreadable</b> — could not be read this time</div>';
         return '<div class="mut" style="margin-top:9px">🧠 Executive Brain backup (failover for the same service — not an additional total): <b>' + aiFmt(v) + " calls today</b>" + (src.configured === false ? " · NOT configured" : src.configured ? " · configured" : "") + "</div>";
@@ -6199,7 +6255,7 @@
         if (aiNum(src.used) === null) return '<div class="mut" style="margin-top:4px">↳ Portal brain breakdown (ai-chat side): <b>— unreadable</b> — could not be read this time</div>';
         return '<div class="mut" style="margin-top:4px">↳ Portal brain breakdown — ai-chat served <b>' + aiFmt(src.used) + "</b> brain calls today. This is a breakdown of the Portal brain total above, not an additional total — do not add the two together.</div>";
       };
-      var extraRows = function(){ return ebRow(d.ebBrain) + ebBackupRow(d.ebBrainBackup || d.ebraidBackup) + tutorRow(d.tutor); };
+      var extraRows = function(){ /* P2 RD-05: primary source is ebBrain.pools.backup; the dead top-level read stays only as a defensive fallback */ return ebRow(d.ebBrain) + ebBackupRow((d.ebBrain && d.ebBrain.pools && d.ebBrain.pools.backup) || d.ebBrainBackup || d.ebraidBackup) + tutorRow(d.tutor); };
       if (!d || !d.ok) {
         // Phase 2: never a bare "cannot read" — show what WAS read
         var bl = d && d.brain;
@@ -6225,7 +6281,7 @@
       var br = "";
       if (d.brain) {
         if (d.brain.unreadable || aiNum(d.brain.left) === null || aiNum(d.brain.cap) === null) br = '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>— unreadable</b> — could not be read this time (soft daily cap ' + aiFmt(d.brain.cap) + ")</div>";
-        else br = '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>' + aiFmt(d.brain.left) + " left</b> of " + aiFmt(d.brain.cap) + " calls today (soft daily cap)</div>";
+        else br = '<div class="mut" style="margin-top:9px">🧠 Portal brain: <b>' + aiFmt(d.brain.left) + " left</b> of " + aiFmt(d.brain.cap) + " calls today (soft daily cap" + (d.brain.dayKind === "vancouver-day" || d.brain.timezone === "America/Vancouver" ? " · America/Vancouver day" : (d.timezone ? " · " + esc(d.timezone) + " day" : "")) + ")</div>";
       }
       box.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="mut" style="margin-bottom:8px">🤖 Remaining AI usage — site assistant</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + bar("💬 Chats", d.chat) + bar("🔎 Web searches", d.search) + '</div>' + last + br + remoteRow(d.remoteBrain) + extraRows() + '<div class="mut" style="margin-top:4px">If chats hit zero, the assistant replies with a polite fallback instead of answering — the nightly maintenance email also flags it below 70 left.</div></div>';
     }).catch(function(){});
@@ -6264,6 +6320,12 @@
       if (m.key === "kv_backup" && m.extra.at) ex = "Stamped " + puVanTs(m.extra.at) + " · " + Number(m.extra.keys || 0).toLocaleString("en-CA") + " keys. ";
       if (m.key === "canary" && m.extra.at) ex = "Last run " + puVanTs(m.extra.at) + ". ";
       if (m.key === "r2_storage") ex = Number(m.extra.objects || 0).toLocaleString("en-CA") + " objects. ";
+      if (m.extra.truncated) ex += "List truncated — figures are a lower bound. ";
+      if (m.extra.definition) ex += esc(m.extra.definition) + " ";
+      if (m.extra.sourceStore) ex += "Source: " + esc(m.extra.sourceStore) + ". ";
+      if (m.key === "kv_backup" && m.extra.verifiedAgainstLog === false) ex += "⚠️ Stamp NOT verified against the backup log — treat its keys/bytes as unconfirmed. ";
+      else if (m.key === "kv_backup" && m.extra.verifiedAgainstLog === true) ex += "Stamp verified against the backup log. ";
+      if (m.key === "kv_backup" && m.extra.unverified) ex += "⚠️ Marked unverified. ";
       if (m.key === "tutor_credits" && m.extra.perProvider) ex = "Groq " + (m.extra.perProvider.groq || 0) + " · Gemini " + (m.extra.perProvider.gemini || 0) + " · Workers AI " + (m.extra.perProvider["workers-ai"] || 0) + ". ";
     }
     return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span>' + esc(m.label) + '</span><b>' + right + '</b></div>' + bar +
@@ -6296,7 +6358,8 @@
   function loadNewsletter(){
     api(API_URL, "/api/admin/newsletter").then(function(d){
       if (!d || !d.ok) return;
-      $("nlTotal").textContent = d.count;
+      $("nlTotal").textContent = (typeof d.total === "number") ? d.total : d.count;
+      if (d.truncated) { var nL = $("nlTotal").parentNode && $("nlTotal").parentNode.querySelector(".l"); if (nL) nL.textContent = "Total subscribers — list truncated"; }
       $("nlEn").textContent = (d.byLang || {}).en || 0;
       $("nlFa").textContent = (d.byLang || {}).fa || 0;
       $("nlHi").textContent = (d.byLang || {}).hi || 0;
@@ -6328,7 +6391,8 @@
     api(API_URL, "/api/admin/viewings").then(function(d){
       if (!d || !d.ok) return;
       var list = d.viewings || [];
-      $("vwList").innerHTML = list.length ? list.map(function(v){
+      var vwNote = (d.truncated || (typeof d.total === "number" && d.total > list.length)) ? '<div class="empty" style="margin-bottom:10px">Showing first ' + list.length + " of " + (typeof d.total === "number" ? d.total : list.length) + " viewings — list truncated.</div>" : "";
+      $("vwList").innerHTML = vwNote + (list.length ? list.map(function(v){
         var home = v.listingId ? ('<div class="mut">' + esc(v.listingId) + (v.gcalEventId ? ' · 📆 on your calendar' : '') + '</div>') : "";
         var VW_LABEL = { new: "↩ Reopen", confirmed: "✓ Confirm", done: "✓ Mark done", cancelled: "✕ Cancel" };
         var btns = VW_ST.filter(function(s){ return s !== v.status; }).map(function(s){
@@ -6337,7 +6401,7 @@
         return '<div class="lead"><div class="lead-top"><b>' + esc(v.name) + '</b><span class="stage s-' + (v.status === "new" ? "new" : v.status === "confirmed" ? "contacted" : v.status === "done" ? "closed" : "dropped") + '">' + esc(v.status) + '</span></div>' +
           '<div class="mut">📅 ' + esc(v.date) + ' · ' + esc(v.time) + ' · ' + esc(v.email) + (v.phone ? ' · ' + esc(v.phone) : '') + '</div>' + home +
           '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' + btns + ' <button class="ghost small" data-vmemo="' + esc(v.id) + '" data-vemail="' + esc(v.email || "") + '" title="Record a voice memo about this viewing — the brain transcribes it and proposes a note, follow-ups and a stage change for your approval">🎤 Voice memo</button></div></div>';
-      }).join("") : '<div class="empty">No viewing requests yet.</div>';
+      }).join("") : '<div class="empty">No viewing requests yet.</div>');
       Array.prototype.forEach.call($("vwList").querySelectorAll("[data-vw]"), function(b){
         b.addEventListener("click", function(){
           api(API_URL, "/api/admin/viewings/" + encodeURIComponent(b.getAttribute("data-vw")), { method: "PATCH", body: JSON.stringify({ status: b.getAttribute("data-st") }) })
@@ -6406,9 +6470,10 @@
   $("intentFilter").addEventListener("change", function(){ leadPage = 1; leadSel = {}; renderLeads(); });
   $("leadSearch").addEventListener("input", function(){ leadPage = 1; leadSel = {}; renderLeads(); });
 
+  var leadsTotal = null, leadsTruncated = false; // P2 RD-02
   function loadLeads(){
     api(API_URL, "/api/leads", { fresh: true }).then(function(d){
-      if (d && d.ok) leads = d.leads || []; else if (!leads.length) toast("Could not load leads", true);
+      if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; } else if (!leads.length) toast("Could not load leads", true);
       renderLeads(); loadOverview();
     }).catch(function(){ if (!leads.length) toast("Could not load leads", true); });
   }
@@ -6437,16 +6502,17 @@
       if (q && (String(l.name) + " " + String(l.email || "") + " " + String(l.city || "")).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
-    $("leadCount").textContent = rows.length + " of " + leads.length + " lead" + (leads.length === 1 ? "" : "s");
+    $("leadCount").textContent = rows.length + " of " + leads.length + " lead" + (leads.length === 1 ? "" : "s") + (leadsTruncated ? " — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "");
     $("emptyMsg").hidden = rows.length > 0;
     var pages = Math.max(1, Math.ceil(rows.length / LEAD_PP));
     if (leadPage > pages) leadPage = pages;
     var pageRows = rows.slice((leadPage - 1) * LEAD_PP, leadPage * LEAD_PP);
     $("leadRows").innerHTML = pageRows.map(function(l){
-      return '<tr data-id="' + esc(l.id) + '"><td><input type="checkbox" class="leadSelBox" data-sel="' + esc(l.id) + '"' + (leadSel[l.id] ? " checked" : "") + '></td><td><b>' + esc(l.name) + '</b></td><td>' + esc(l.intent) + '</td><td>' + esc(l.city || "—") + '</td><td>' + esc(l.budget || "—") + '</td><td><span class="stage s-' + esc(l.stage) + '">' + esc(l.stage) + '</span></td><td>' + esc(fmtDate(l.created_at)) + '</td></tr>';
+      return '<tr data-id="' + esc(l.id) + '" tabindex="0" title="Press Enter to open"><td><input type="checkbox" class="leadSelBox" data-sel="' + esc(l.id) + '"' + (leadSel[l.id] ? " checked" : "") + '></td><td><b>' + esc(l.name) + '</b></td><td>' + esc(l.intent) + '</td><td>' + esc(l.city || "—") + '</td><td>' + esc(l.budget || "—") + '</td><td><span class="stage s-' + esc(l.stage) + '">' + esc(l.stage) + '</span></td><td>' + esc(fmtDate(l.created_at)) + '</td></tr>';
     }).join("");
     Array.prototype.forEach.call($("leadRows").querySelectorAll("tr"), function(tr){
       tr.addEventListener("click", function(e){ if (e.target && e.target.tagName === "INPUT") return; openDetail(tr.getAttribute("data-id")); });
+      tr.addEventListener("keydown", function(e){ if ((e.key === "Enter" || e.key === " ") && !(e.target && e.target.tagName === "INPUT")) { e.preventDefault(); openDetail(tr.getAttribute("data-id")); } }); // P2 RD-15
     });
     Array.prototype.forEach.call($("leadRows").querySelectorAll(".leadSelBox"), function(box){
       box.addEventListener("change", function(){
@@ -6941,6 +7007,32 @@
       else if ($("pvModal") && $("pvModal").classList.contains("open")) { $("pvModal").classList.remove("open"); if (pvViewer) { try { pvViewer.destroy(); } catch (e2) {} pvViewer = null; } $("pvPano").innerHTML = ""; }
       else if ($("hsModal") && $("hsModal").classList.contains("open")) { var hc = $("hsCancel"); if (hc) hc.click(); }
     }
+  });
+  // P2 RD-15: basic focus trap + focus-first-control for the main overlay set
+  // (Escape handling above is unchanged).
+  function _ovVisible(el){ if (!el) return false; if (el.id === "gsOverlay") return !el.hidden; if (el.id === "puModal") return el.style.display === "flex"; return el.classList.contains("open"); }
+  function _ovFocusables(el){ return Array.prototype.filter.call(el.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"), function(n){ return !n.disabled && n.offsetParent !== null; }); }
+  function _ovTop(){ var ids = ["gsOverlay", "puModal", "hsModal", "pvModal", "detail"]; for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (_ovVisible(el)) return el; } return null; }
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Tab") return;
+    var ov = _ovTop(); if (!ov) return;
+    var f = _ovFocusables(ov);
+    if (!f.length) { // P2-fix D-2: an open modal with NO focusable children must still trap —
+      // Tab is swallowed and focus is held on the (tabindex="-1") container itself
+      // instead of escaping into the page behind the aria-modal overlay.
+      e.preventDefault();
+      if (ov.getAttribute("tabindex") !== "-1") ov.setAttribute("tabindex", "-1");
+      if (document.activeElement !== ov) ov.focus();
+      return;
+    }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  });
+  ["detail", "hsModal", "pvModal", "puModal", "gsOverlay"].forEach(function(id){
+    var el = $(id); if (!el || !window.MutationObserver) return;
+    new MutationObserver(function(){ if (_ovVisible(el)) { var f = _ovFocusables(el); if (f.length) { if (!el.contains(document.activeElement)) f[0].focus(); } else if (document.activeElement !== el) { if (el.getAttribute("tabindex") !== "-1") el.setAttribute("tabindex", "-1"); el.focus(); } } }).observe(el, { attributes: true, attributeFilter: ["class", "style", "hidden"] }); // P2-fix D-2: empty modal — focus lands on the container itself
   });
 
   // ================= portal upgrade (2026-11-01) =================
@@ -8152,7 +8244,7 @@
       return r.json();
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js").catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=05e2ca2940c5", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");

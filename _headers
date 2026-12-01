@@ -10,7 +10,7 @@
   X-Robots-Tag: noindex, nofollow
 
 /portal-sw.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, no-store, must-revalidate
 
 /portal-9f3k7x2q*
   Cache-Control: private, max-age=60, must-revalidate

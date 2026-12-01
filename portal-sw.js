@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (tag = sha256 of the canonical rename map + pre-bump portal-sw + _headers, first 12 hex — the SMALL-ASSET-VERSIONING formula) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-8788d2bc4439'; // P1 (ADMIN-PORTAL-AUDIT R1): bumped for A-01/A-10/A-11 — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-8788d2bc4439'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-9ca95a5982ca'; // P1 (ADMIN-PORTAL-AUDIT R1): bumped for A-01/A-10/A-11 — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-9ca95a5982ca'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
@@ -45,6 +45,7 @@ self.addEventListener('activate', function (e) {
    deleted, never served. */
 var ADMIN_TTL_MS = 3600000;
 var PORTAL_DOC_TTL_MS = 900000; // P1 A-01: a cached portal document older than 15 min is network-first, not stale-while-revalidate; it remains only as the offline fallback.
+var PORTAL_OFFLINE_MAX_MS = 86400000; // P2 RD-09: the OFFLINE document fallback is age-capped at 24 h — older shells are never served.
 var ADMIN_CACHEABLE = [
   /^\/api\/admin\/academy\/(b2|r2|stripe|tutor|video)-status$/,
   /^\/api\/admin\/academy\/security-flags$/,
@@ -65,7 +66,7 @@ async function adminCacheKey(req) {
     var dg = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(a));
     var hx = Array.from(new Uint8Array(dg)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('').slice(0, 16);
     return new Request(req.url + (req.url.indexOf('?') >= 0 ? '&' : '?') + '__auth=' + hx, { method: 'GET' });
-  } catch (err) { return req; }
+  } catch (err) { return null; } // P2 RD-09: NO unkeyed fallback — if the auth hash cannot be computed, the status response is not cached at all (an unkeyed entry could be served to a different token)
 }
 
 self.addEventListener('fetch', function (e) {
@@ -74,6 +75,20 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return; // network default
   if (!PORTAL_PATH) { try { portalPath(); } catch (err) {} } // Fix SB-0: warm the learned portal path
   var isPortalDoc = url.pathname === PORTAL_PATH;
+  // P2 RD-08 + P2-fix D-1: the portal-document exclusion must NOT depend on
+  // the learned path (empty on a cold first-ever visit — the R1 guard only
+  // bit from the second visit). A portal DOCUMENT path is recognised
+  // unconditionally, routed to the portal branch (PU_CACHE only, never
+  // SITE_CACHE) and learned immediately. ONLY the document qualifies: the
+  // slug segment excludes dots ([^\/\.]+), so the only matching shapes are
+  // /portal-<slug> and /portal-<slug>.html — /portal-sw.js,
+  // /portal-icon-*.png and /portal-manifest.*.webmanifest can NOT match
+  // (the pre-fix [^\/]+ consumed their dots and corrupted PORTAL_PATH).
+  // Belt and braces: the match is also gated on a navigation request —
+  // real document loads are always navigations, so a subresource fetch of
+  // even a document-shaped URL can neither learn nor route as the document.
+  var isPortalLike = e.request.mode === 'navigate' && /^\/portal-[^\/\.]+(?:\.html)?$/.test(url.pathname);
+  if (isPortalLike && !isPortalDoc) { isPortalDoc = true; PORTAL_PATH = url.pathname; try { learnPortalPath(url.pathname); } catch (err) {} }
   var isAsset = url.pathname === '/portal-manifest.8cddc16b.webmanifest' || url.pathname.indexOf('/portal-icon-') === 0;
   var isAdminGet = url.pathname.indexOf('/api/admin/') === 0;
   if (isPortalDoc) {
@@ -113,7 +128,11 @@ self.addEventListener('fetch', function (e) {
         return res;
       } catch (err) {
         var hit2 = await pcache.match(e.request);
-        if (hit2) return hit2;
+        if (hit2) {
+          var hAt = Number(hit2.headers.get('x-pu-cached-at') || 0);
+          if (hAt && (Date.now() - hAt) <= PORTAL_OFFLINE_MAX_MS) return hit2; // P2 RD-09: within the 24 h cap
+          return new Response('<!doctype html><meta charset="utf-8"><title>Offline</title><body style="font-family:system-ui;background:#0B0B0B;color:#F5F1E8;padding:24px"><h1>You are offline</h1><p>The saved copy of this page is over 24 hours old, so it was not shown. Reconnect and reload to get the current portal.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        }
         throw err;
       }
     })());
@@ -122,6 +141,7 @@ self.addEventListener('fetch', function (e) {
   if (isAsset || (isAdminGet && adminCacheable(url.pathname))) {
     e.respondWith((async function () {
       var akey = isAdminGet ? await adminCacheKey(e.request) : e.request;
+      if (isAdminGet && !akey) return fetch(e.request); // P2 RD-09: unkeyable — network-only, never cached
       try {
         var res = await fetch(e.request);
         if (res && res.ok && isAdminGet) {
