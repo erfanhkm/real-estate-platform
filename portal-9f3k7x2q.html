@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-sOwGrCf86C+GsC2vPLW7PN9tuJhpbchVH9877zeS96U=' 'sha256-1EoY6DiK72cpoMhJQZUeIMVdF9zW3GXNieIZTys9W2s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-O6BWHMZj6ULRVACNCTN2T02qg6N1z5XnMztdmCPHD2Y=' 'sha256-pMCKshDnwNEpGul3uP9LODhFs0bQbTG9PY3kdpnO33g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -267,6 +267,7 @@
         <div class="stat"><div class="n" id="sViewPend">–</div><div class="l">Viewings to confirm</div></div>
         <div class="stat"><div class="n" id="sMailQ">–</div><div class="l">Emails queued (unsent)</div></div>
       </div>
+      <div id="ovSubNote" class="mut" role="status"></div>
 <div class="card"><h2>📈 Traffic</h2>
       <div class="mut" style="margin-bottom:10px">First-party counts only — no third-party analytics, no cookies. “Where visits came from” is counted from session-entry beacons — a visit that later lands with campaign (UTM) tags can be counted again under that campaign, so source shares are shares of beacons, not of distinct sessions; source history starts at launch. Visitor counts are daily and approximate — a person who visits on three different days counts on each of those days.</div>
       <div id="trafficBody"><div class="empty">Loading traffic…</div></div>
@@ -624,6 +625,7 @@
         <div><h1>Viewing bookings</h1><div class="mut">Requested from listing pages — confirming queues the visitor a confirmation email; cancelling also removes the calendar event</div></div>
         <button class="ghost small" id="vwRefresh">Refresh</button>
       </div>
+      <div id="vwNote"></div>
       <div id="vwList"></div>
     </section>
 
@@ -789,6 +791,7 @@
         <div class="stat"><div class="n" id="nlHi">–</div><div class="l">हिन्दी (Hindi)</div></div>
         <div class="stat"><div class="n" id="nlZh">–</div><div class="l">中文 (Chinese)</div></div>
       </div>
+      <div id="nlNote" class="mut" role="status"></div>
       <div id="nlGroups"></div>
     </section>
 
@@ -1416,7 +1419,7 @@
   </main>
 </div>
 
-<div id="detail" tabindex="-1"><div class="card" role="dialog" aria-modal="true" aria-label="Lead detail">
+<div id="detail" tabindex="-1" role="dialog" aria-modal="true" aria-label="Lead detail"><div class="card">
   <h1 id="dName" style="margin-bottom:12px"></h1>
   <div id="dBody"></div>
   <div class="kv"><b>Notes</b></div>
@@ -1452,7 +1455,7 @@
   <button id="pvClose" style="position:absolute;top:14px;right:14px;z-index:51">✕ Close</button>
 </div>
 
-<div id="puModal" tabindex="-1" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(5,4,2,.72);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:26px 12px;overflow:auto">
+<div id="puModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="puModalTitle" style="position:fixed;inset:0;background:rgba(5,4,2,.72);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:26px 12px;overflow:auto">
   <div class="card" style="max-width:680px;width:100%;margin:0">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="puModalTitle" style="margin:0"></h2><button class="ghost small" id="puModalClose">✕ Close</button></div>
     <div id="puModalBody" style="margin-top:10px"></div>
@@ -1529,6 +1532,7 @@
     }
     signOut();
   }
+  window.__ehSessionExpired = sessionExpired; // R5-P1-P08: bridge so the boot script's api2 can delegate 401s to the one session-expired flow (sessionExpired itself is closure-private to this IIFE)
   function rawFetch(base, path, opts){
     opts = opts || {};
     opts.headers = Object.assign({}, opts.headers || {});
@@ -1808,11 +1812,11 @@
   function acAddMonths(iso, months){ var d = new Date(iso); var day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + months); var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.toISOString(); }
   function acLoadOverview(){
     api(ACADEMY_API_URL, "/api/admin/academy/overview").then(function(d){
-      if (!d || !d.counts) return;
+      if (!d || !d.counts) { var aovF = $("acOvNote"); if (aovF) aovF.innerHTML = "⚠️ Academy overview could not load — the numbers shown are from an earlier load and may be stale. Try Refresh."; return; } // R5-P1-P07: stale note in the surface's own note element, tiles keep prior values
       $("acStatTotal").textContent = d.counts.total; $("acStatActive").textContent = d.counts.active;
       $("acStatExpiring").textContent = d.counts.expiring14; $("acStatBlocked").textContent = d.counts.blocked;
       var aov = $("acOvNote"); if (aov) { var abits = []; if (d.sourceStore) abits.push("Source: " + esc(d.sourceStore)); if (d.truncated) abits.push("⚠️ Counts come from a truncated scan" + (typeof d.scannedKeys === "number" ? " (" + num(d.scannedKeys) + " keys scanned)" : "") + " — totals are a lower bound"); if (typeof d.studentsValidated === "number" && d.studentsValidated !== d.counts.total) abits.push(num(d.studentsValidated) + " profiles validated"); aov.innerHTML = abits.join(" · "); }
-    }).catch(function(){});
+    }).catch(function(){ var aovF = $("acOvNote"); if (aovF) aovF.innerHTML = "⚠️ Academy overview could not load — the numbers shown are from an earlier load and may be stale. Try Refresh."; }); // R5-P1-P07
   }
   
   
@@ -2494,8 +2498,8 @@
         else if (d && d.ok) toast("Invite sent ✓");
         else if (d && d.error === "not_configured") { acMailConfigured = false; toast("Mail is not configured yet — provision it first", true); }
         else toast("Could not resend the invite" + (d && d.error ? " — " + d.error : ""), true);
-        di.textContent = "Resend invite"; acPaintInvite();
-      }).catch(function(){ toast("Could not resend the invite — network error", true); di.textContent = "Resend invite"; acPaintInvite(); });
+        di.disabled = false; di.textContent = "Resend invite"; acPaintInvite(); /* R5-P1-P09: explicit re-enable on settle; the paint that follows re-disables when blocked / mail not configured */
+      }).catch(function(){ toast("Could not resend the invite — network error", true); di.disabled = false; di.textContent = "Resend invite"; acPaintInvite(); /* R5-P1-P09: explicit re-enable on settle; the paint that follows re-disables when blocked / mail not configured */ });
     }); acLoadMailStatus(); acPaintInvite(); }
     var ddel = $("acDDelete"); if (ddel) ddel.addEventListener("click", function(){
       if (!confirm("Delete the Academy profile for " + s.email + " permanently? Enrolment is removed; progress is kept unless you also purge it.")) return;
@@ -2561,10 +2565,11 @@
     return '<div class="pu-mini"' + st + ">⏰ " + esc(dl.label) + " — " + esc(dl.date) + (dl.weekendOrHoliday ? " ⚠ weekend/holiday" : "") + "</div>";
   }
   function loadDeals() {
-    api(API_URL, "/api/admin/deals", { fresh: true }).then(function (d) {
+    var _dp = api(API_URL, "/api/admin/deals", { fresh: true }).then(function (d) { // R5-P1-P11: the promise is returned so the per-deal chain can await the settle reload
       if (d && d.ok) { sdcDeals = d.deals || []; renderDeals(); if (sdcOpenId) renderDealDetail(); }
     }).catch(function () { var b = $("dealBoard"); if (b) b.innerHTML = '<div class="empty">Could not load deals.</div>'; });
     loadCmaList();
+    return _dp;
   }
   function sdcCheckProgress(d) {
     var items = d.checklistItems || [], done = 0;
@@ -2644,15 +2649,14 @@
     });
     $("sdcCondAdd").addEventListener("click", function () {
       var label = $("sdcCondLabel").value.trim(); if (!label) return;
-      var conds = (d.conditions || []).slice();
-      conds.push({ key: "", label: label, due: $("sdcCondDue").value || "", done: false });
-      sdcPatch(d.id, { conditions: conds });
+      var due = $("sdcCondDue").value || ""; // R5-P1-P11: intended values captured at click time; the array itself is read from the latest settled state inside the builder
+      sdcPatchBuild(d.id, function (latest) { var conds = (latest.conditions || []).slice(); conds.push({ key: "", label: label, due: due, done: false }); return { conditions: conds }; });
     });
     box.querySelectorAll("[data-cond]").forEach(function (cb) {
       cb.addEventListener("change", function () {
-        var conds = (d.conditions || []).slice();
         var i = Number(cb.getAttribute("data-cond"));
-        if (conds[i]) { conds[i] = Object.assign({}, conds[i], { done: cb.checked }); sdcPatch(d.id, { conditions: conds }); }
+        var checked = cb.checked; // R5-P1-P11: capture the intended value at click time — the checkbox may be re-rendered from settled state before the queued builder runs
+        sdcPatchBuild(d.id, function (latest) { var conds = (latest.conditions || []).slice(); if (!conds[i]) return null; conds[i] = Object.assign({}, conds[i], { done: checked }); return { conditions: conds }; });
       });
     });
     box.querySelectorAll("[data-check]").forEach(function (cb) {
@@ -2662,11 +2666,21 @@
       });
     });
   }
-  function sdcPatch(id, body) {
-    return api(API_URL, "/api/admin/deals/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(body) }).then(function (r) {
-      if (r && r.ok) { loadDeals(); } else { /* keep the desk calm; a reload shows server truth */ loadDeals(); }
-      return r;
-    }).catch(function () { loadDeals(); });
+  var _sdcChain = {}; // R5-P1-P11: per-deal serialisation chain — patches for one deal run strictly in click order, each building its body from the latest settled sdcDeals state after the previous patch's reload; chains are keyed by deal id, so cross-deal parallelism is untouched
+  function sdcPatch(id, body) { return sdcPatchBuild(id, function () { return body; }); } // plain patches (stage, checklistSet) route through the same per-deal chain with a constant builder
+  function sdcPatchBuild(id, build) {
+    var prev = _sdcChain[id] || Promise.resolve();
+    var run = prev.then(function () {
+      var latest = null; sdcDeals.forEach(function (x) { if (x.id === id) latest = x; });
+      if (!latest) return null; // the deal is gone from the settled state — send nothing
+      var body = build(latest);
+      if (!body) return null;
+      return api(API_URL, "/api/admin/deals/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(body) }).then(function (r) {
+        return loadDeals().then(function () { return r; }, function () { return r; }); // a reload shows server truth, awaited so the next chain link builds from settled state
+      }, function () { return loadDeals().then(function () { return null; }, function () { return null; }); });
+    });
+    _sdcChain[id] = run.then(function () {}, function () {}); // settle-both-ways link: a failed patch can never wedge the chain
+    return run;
   }
   function sdcLoadListings(cb) {
     if (sdcListings) { cb(sdcListings); return; }
@@ -2735,15 +2749,18 @@
   }
 
   // ---------- CMA ----------
+  var _cmaStale = false; // R5-P1-P07
   function loadCmaList() {
     api(API_URL, "/api/admin/cma", { fresh: true }).then(function (d) {
-      if (d && d.ok) { sdcCmaReports = d.reports || []; renderCmaList(); }
-    }).catch(function () {});
+      if (d && d.ok) { _cmaStale = false; sdcCmaReports = d.reports || []; renderCmaList(); } else cmaFail();
+    }).catch(function () { cmaFail(); });
+    function cmaFail() { _cmaStale = true; if (sdcCmaReports.length) renderCmaList(); else { var b = $("cmaList"); if (b) b.innerHTML = '<div class="empty">Could not load CMA reports.</div>'; } }
   }
   function renderCmaList() {
     var box = $("cmaList"); if (!box) return;
     if (!sdcCmaReports.length) { box.innerHTML = '<div class="empty">No CMA reports yet.</div>'; return; }
     var h = "";
+    if (_cmaStale) h += '<div class="empty" role="status" style="margin-bottom:10px">⚠️ CMA reports could not load — the list shown is from an earlier load and may be stale. Try Refresh.</div>'; // R5-P1-P07: prior list stays visible under the note
     sdcCmaReports.forEach(function (r) {
       h += '<div class="card" style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap">' +
         "<div><b>" + esc((r.subject && r.subject.address) || "-") + '</b> <span class="mut">' + esc((r.subject && r.subject.city) || "") + " · " + r.compCount + " comp(s) · " + esc(String(r.created_at || "").slice(0, 10)) + (r.sampleData ? ' · <span style="color:#9a6a00;font-weight:600">SAMPLE DATA</span>' : "") + '</span><div class="pu-mini">Indicated range: ' + sdcMoney(r.indicated && r.indicated.low) + " – " + sdcMoney(r.indicated && r.indicated.high) + (r.indicated && r.indicated.indicated != null ? " · indication " + sdcMoney(r.indicated.indicated) : "") + "</div></div>" +
@@ -3667,9 +3684,13 @@
     if (dv.state === "sending") return " · sending…";
     return " · queued";
   }
+  function smsStale(){ // R5-P1-P07: prior threads stay visible; the surface's own count line carries the stale note
+    if (smsCache && smsCache.length) { var c = $("smsCount"); if (c && c.textContent.indexOf("⚠️") === -1) c.textContent += " · ⚠️ could not refresh — showing earlier messages"; }
+    else { var t = $("smsThreads"); if (t) t.innerHTML = '<div class="empty">Could not load messages.</div>'; }
+  }
   function renderSmsThreads(){
     api(API_URL, "/api/admin/sms?limit=300").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { smsStale(); return; } // R5-P1-P07
       smsCache = d.messages || [];
       var threads = {}, order = [];
       smsCache.forEach(function(m){
@@ -3688,7 +3709,7 @@
         return '<div class="tourrow" data-sms-open="' + esc(k) + '" style="cursor:pointer"><div>' + (t.unread ? '<b style="color:#f87171">● </b>' : '') + '<b>' + esc(t.name || k) + '</b> <span class="mut">' + esc(k) + '</span><div class="mut" style="margin-top:2px">' + (last.direction === "in" ? "📥 " : "📤 ") + esc(String(last.body || "").slice(0, 90)) + '</div></div><span class="mut">' + esc(fmtDate(last.at)) + (t.unread ? ' · <b>' + t.unread + ' new</b>' : '') + '</span></div>';
       }).join("") : '<div class="empty">No messages yet — texts to the business number will appear here.</div>';
       if (smsOpenPhone && threads[smsOpenPhone]) openSmsThread(smsOpenPhone, true);
-    }).catch(function(){});
+    }).catch(function(){ smsStale(); }); // R5-P1-P07
   }
   function openSmsThread(phone, keepScroll){
     var prevReplyEl = $("smsReplyText"); var prevReply = prevReplyEl ? prevReplyEl.value : "";
@@ -3709,10 +3730,10 @@
   }
   function renderSmsThreadsSoft(){
     api(API_URL, "/api/admin/sms?limit=300").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { smsStale(); return; } // R5-P1-P07: same treatment as renderSmsThreads (smsStale de-dupes its own note)
       var totalUnread = d.unread || 0;
       Array.prototype.forEach.call(document.querySelectorAll("[data-wslens=\"calls\"]"), function(b){ b.textContent = "📞 Calls" + (totalUnread ? " • " + totalUnread : ""); });
-    }).catch(function(){});
+    }).catch(function(){ smsStale(); }); // R5-P1-P07
   }
   $("smsThreads").addEventListener("click", function(e){
     var row = e.target.closest("[data-sms-open]");
@@ -3735,9 +3756,13 @@
   var waOpenPhone = null, waCache = [], waThreadsMeta = {}, waTemplatesCache = [], waDraftState = null;
   function waOther(m){ return m.direction === "in" ? m.from : m.to; }
   function waLast10(v){ return String(v || "").replace(/\D/g, "").slice(-10); }
+  function waStale(){ // R5-P1-P07
+    if (waCache && waCache.length) { var c = $("waCount"); if (c && c.textContent.indexOf("⚠️") === -1) c.textContent += " · ⚠️ could not refresh — showing earlier messages"; }
+    else { var t = $("waThreads"); if (t) t.innerHTML = '<div class="empty">Could not load messages.</div>'; }
+  }
   function renderWaThreads(){
     api(API_URL, "/api/admin/whatsapp?limit=300").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { waStale(); return; } // R5-P1-P07
       waCache = d.messages || [];
       waThreadsMeta = d.threads || {};
       waTemplatesCache = d.templates || [];
@@ -3757,7 +3782,7 @@
         return '<div class="tourrow" data-wa-open="' + esc(k) + '" style="cursor:pointer"><div>' + (t.unread ? '<b style="color:#f87171">● </b>' : '') + '<b>' + esc(t.name || k) + '</b> <span class="mut">' + esc(k) + '</span> ' + win + '<div class="mut" style="margin-top:2px">' + (last.direction === "in" ? "📥 " : "📤 ") + esc(String(last.body || "").slice(0, 90)) + '</div></div><span class="mut">' + esc(fmtDate(last.at)) + (t.unread ? ' · <b>' + t.unread + ' new</b>' : '') + '</span></div>';
       }).join("") : '<div class="empty">No WhatsApp conversations yet — messages to the business number will appear here.</div>';
       if (waOpenPhone && threads[waOpenPhone]) openWaThread(waOpenPhone, true);
-    }).catch(function(){});
+    }).catch(function(){ waStale(); }); // R5-P1-P07
   }
   function openWaThread(phone, keepScroll){
     var prevEl = $("waReplyText"); var prevReply = prevEl ? prevEl.value : "";
@@ -3997,14 +4022,19 @@
     $("radarToggleLabel").textContent = on ? "On" : "Off";
     $("radarState").textContent = on ? "On — a delta scan runs every 3 hours across all of BC and a full deep drain runs daily; only matched pairs are stored and shown here." : "Off — no scans run at all. Turn it on when you want the 3-hourly deep scan.";
   }
+  var _radarSeq = 0; // R5-P1-P03: response-sequence guard — a stale response can never desync the switch
   $("radarToggle").addEventListener("change", function(){
     var on = $("radarToggle").checked;
+    var seq = ++_radarSeq;
+    $("radarToggle").disabled = true; // mirrors the Today-page toggle: inert for one round-trip, so clicks cannot interleave
     api(API_URL, "/api/radar-settings", { method: "PUT", body: JSON.stringify({ enabled: on }) })
       .then(function(d){
-        if (d && d.ok){ syncRadarState(d.enabled); loadRadarCoverage(); toast(d.enabled ? "Market scan ON — deep scan every 3 hours ✓" : "Market scan OFF"); } 
+        if (seq !== _radarSeq) return; // a newer click superseded this response
+        if (d && d.ok){ $("radarToggle").checked = !!d.enabled; syncRadarState(d.enabled); loadRadarCoverage(); toast(d.enabled ? "Market scan ON — deep scan every 3 hours ✓" : "Market scan OFF"); }
         else { $("radarToggle").checked = !on; toast("Could not save the switch", true); }
       })
-      .catch(function(){ $("radarToggle").checked = !on; toast("Could not save the switch", true); });
+      .catch(function(){ if (seq !== _radarSeq) return; $("radarToggle").checked = !on; toast("Could not save the switch", true); })
+      .then(function(){ if (seq === _radarSeq) $("radarToggle").disabled = false; });
   });
   function kindLabel(k){
     return k === "seller" ? "🏷️ Seller (FSBO)" : k === "pair" ? "🔗 Matched pair" : "🛒 Buyer looking";
@@ -4154,19 +4184,27 @@
     $("ovLeads").innerHTML = latest.length ? latest.map(function(l){
       return '<div class="tourrow"><div><b>' + esc(l.name) + '</b> <span class="mut">' + esc(l.intent) + (l.city ? " · " + esc(l.city) : "") + '</span></div><span class="stage s-' + esc(l.stage) + '">' + esc(l.stage) + '</span></div>';
     }).join("") : '<div class="empty">No leads yet — they appear here as soon as someone sends the contact form.</div>';
-    api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) { var uTot = (typeof d.total === "number") ? d.total : d.count; $("sUsers").textContent = uTot; if (d.truncated || (typeof d.indexTotal === "number" && d.indexTotal > uTot)) { var uL = $("sUsers").parentNode && $("sUsers").parentNode.querySelector(".l"); if (uL) uL.textContent = "Registered visitors — showing first " + num(d.count) + " of " + num(typeof d.indexTotal === "number" ? d.indexTotal : uTot) + " (truncated)"; } } }).catch(function(){});
+    var subFailed = [], subPending = 3; // R5-P1-P07: one combined stale note under the stats grid for the three sub-fetches
+    function subDone(){ if (--subPending) return; var n = $("ovSubNote"); if (n) n.innerHTML = subFailed.length ? '<div class="empty" role="status" style="margin-bottom:10px">⚠️ ' + subFailed.join(", ") + ' could not load — the tiles shown are from an earlier load and may be stale. Try Refresh.</div>' : ""; }
+    api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) { var uTot = (typeof d.total === "number") ? d.total : d.count; $("sUsers").textContent = uTot; if (d.truncated || (typeof d.indexTotal === "number" && d.indexTotal > uTot)) { var uL = $("sUsers").parentNode && $("sUsers").parentNode.querySelector(".l"); if (uL) uL.textContent = "Registered visitors — showing first " + num(d.count) + " of " + num(typeof d.indexTotal === "number" ? d.indexTotal : uTot) + " (truncated)"; } } else { subFailed.push("Registered visitors"); } subDone(); }).catch(function(){ subFailed.push("Registered visitors"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/viewings?status=new&limit=1000").then(function(d){
       if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — first page only (truncated)"; $("sViewPend").title = "Count covers the first page — the full list was truncated"; } }
-    }).catch(function(){});
+ else { subFailed.push("Viewings to confirm"); } subDone(); }).catch(function(){ subFailed.push("Viewings to confirm"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/mailq").then(function(d){
-      if (d && d.ok) $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length;
-    }).catch(function(){});
+      if (d && d.ok) $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length; else subFailed.push("Emails queued"); subDone();
+    }).catch(function(){ subFailed.push("Emails queued"); subDone(); }); // R5-P1-P07
     loadDesk();
     loadTraffic();
   }
+  var _deskHasData = false; // R5-P1-P07: set once a desk summary has rendered, so failures annotate it instead of destroying it
+  function deskFail(){
+    var b = $("deskBody"); if (!b) return;
+    if (_deskHasData) { if (!document.getElementById("deskStaleNote")) { var dv = document.createElement("div"); dv.id = "deskStaleNote"; dv.className = "empty"; dv.setAttribute("role", "status"); dv.textContent = "⚠️ Desk summary could not load — the summary shown is from an earlier load and may be stale. Try Refresh."; b.insertBefore(dv, b.firstChild); } }
+    else b.innerHTML = '<div class="empty">Could not load the desk summary.</div>';
+  }
   function loadDesk(){
     api(API_URL, "/api/admin/desk").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { deskFail(); return; } // R5-P1-P07: was a silent return that left "Loading…" / a prior summary standing with no signal
       var h = "";
       h += '<div class="tourrow"><div>📅 <b>' + d.viewingsToday + '</b> showing' + (d.viewingsToday === 1 ? "" : "s") + ' today · <b>' + (d.upcomingViewings || []).length + '</b> upcoming</div><span class="mut">' + esc(d.today) + '</span></div>';
       (d.upcomingViewings || []).slice(0, 3).forEach(function(v){
@@ -4185,9 +4223,9 @@
           h += '<div class="tourrow"><div>☐ ' + esc(t.text) + ' <span class="mut">— ' + esc(t.name) + '</span></div><span class="mut">' + (t.overdue ? '<b style="color:#f87171">overdue · ' : '') + esc(t.due) + (t.overdue ? '</b>' : '') + '</span><button type="button" class="ghost small" data-desk-task-done="' + esc(t.id) + '">✓ Done</button></div>';
         });
       }
-      $("deskBody").innerHTML = h;
+      _deskHasData = true; $("deskBody").innerHTML = h; // R5-P1-P07
       renderDeskRadar();
-    }).catch(function(){ $("deskBody").innerHTML = '<div class="empty">Could not load the desk summary.</div>'; });
+    }).catch(function(){ deskFail(); }); // R5-P1-P07: a transport failure annotates a good prior summary instead of destroying it
   }
 
   // ---------- CRM (unified people desk) ----------
@@ -6461,9 +6499,15 @@
   }
   $("mtRun").addEventListener("click", runMaint);
 
+  function nlFail(){ // R5-P1-P07
+    var g = $("nlGroups");
+    if (g && g.innerHTML) { var n = $("nlNote"); if (n) n.innerHTML = '<div class="empty" role="status">⚠️ Newsletter subscribers could not load — the numbers shown are from an earlier load and may be stale. Try Refresh.</div>'; }
+    else if (g) g.innerHTML = '<div class="empty">Could not load subscribers.</div>';
+  }
   function loadNewsletter(){
     api(API_URL, "/api/admin/newsletter").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { nlFail(); return; } // R5-P1-P07
+      var nn = $("nlNote"); if (nn) nn.innerHTML = ""; // R5-P1-P07: success clears the stale note
       $("nlTotal").textContent = (typeof d.total === "number") ? d.total : d.count;
       if (d.truncated) { var nL = $("nlTotal").parentNode && $("nlTotal").parentNode.querySelector(".l"); if (nL) nL.textContent = "Total subscribers — list truncated"; }
       $("nlEn").textContent = (d.byLang || {}).en || 0;
@@ -6487,19 +6531,25 @@
             .then(function(d){ if (d && d.ok) { toast("Subscriber removed"); loadNewsletter(); } else toast("Could not remove", true); }).catch(function(){ toast("Could not remove", true); });
         });
       });
-    }).catch(function(){});
+    }).catch(function(){ nlFail(); }); // R5-P1-P07
   }
 
   // ---------- viewings ----------
   $("vwRefresh").addEventListener("click", loadViewings);
   var VW_ST = ["new", "confirmed", "done", "cancelled"];
   var vwConfirmBusy = {}; // R4-P1-3: per-viewing in-flight guard for the Confirm action only — confirming queues the visitor a confirmation email
+  function vwFail(){ // R5-P1-P07
+    var list = $("vwList"); if (!list) return;
+    if (list.children.length) { var n = $("vwNote"); if (n) n.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Viewing bookings could not load — the list shown is from an earlier load and may be stale. Try Refresh.</div>'; }
+    else list.innerHTML = '<div class="empty">Could not load viewing bookings — try Refresh.</div>';
+  }
   function loadViewings(){
     api(API_URL, "/api/admin/viewings").then(function(d){
-      if (!d || !d.ok) return;
+      if (!d || !d.ok) { vwFail(); return; } // R5-P1-P07
+      var vwN = $("vwNote"); if (vwN) vwN.innerHTML = ""; // R5-P1-P07: success clears the stale note
       var list = d.viewings || [];
-      var vwNote = (d.truncated || (typeof d.total === "number" && d.total > list.length)) ? '<div class="empty" style="margin-bottom:10px">Showing first ' + list.length + " of " + (typeof d.total === "number" ? d.total : list.length) + " viewings — list truncated.</div>" : "";
-      $("vwList").innerHTML = vwNote + (list.length ? list.map(function(v){
+      var vwTrunc = (d.truncated || (typeof d.total === "number" && d.total > list.length)) ? '<div class="empty" style="margin-bottom:10px">Showing first ' + list.length + " of " + (typeof d.total === "number" ? d.total : list.length) + " viewings — list truncated.</div>" : "";
+      $("vwList").innerHTML = vwTrunc + (list.length ? list.map(function(v){
         var home = v.listingId ? ('<div class="mut">' + esc(v.listingId) + (v.gcalEventId ? ' · 📆 on your calendar' : '') + '</div>') : "";
         var VW_LABEL = { new: "↩ Reopen", confirmed: "✓ Confirm", done: "✓ Mark done", cancelled: "✕ Cancel" };
         var btns = VW_ST.filter(function(s){ return s !== v.status; }).map(function(s){
@@ -6518,7 +6568,7 @@
             .then(function(){ if (vwConf) { delete vwConfirmBusy[vwId]; b.disabled = false; } }); // R4-P1-3: guard and button restored on settle (success or failure)
         });
       });
-    }).catch(function(){});
+    }).catch(function(){ vwFail(); }); // R5-P1-P07
   }
 
   // ---------- leads ----------
@@ -6581,11 +6631,12 @@
   $("leadSearch").addEventListener("input", function(){ leadPage = 1; leadSel = {}; renderLeads(); });
 
   var leadsTotal = null, leadsTruncated = false; // P2 RD-02
+  var _leadsStale = false; // R5-P1-P07: set by a failed refresh with a prior list; renderLeads annotates #leadCount until the next success
   function loadLeads(){
     api(API_URL, "/api/leads", { fresh: true }).then(function(d){
-      if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; } else if (!leads.length) toast("Could not load leads", true);
+      if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; _leadsStale = false; } else if (!leads.length) toast("Could not load leads", true); else _leadsStale = true; // R5-P1-P07: ok:false with a prior list — annotate it, still re-render
       renderLeads(); loadOverview();
-    }).catch(function(){ if (!leads.length) toast("Could not load leads", true); });
+    }).catch(function(){ if (!leads.length) toast("Could not load leads", true); else { _leadsStale = true; renderLeads(); loadOverview(); } }); // R5-P1-P07: a rejected refresh also re-renders with the stale annotation (was: nothing re-rendered at all)
   }
   function renderLeadSources(){
     var el = $("leadSourcesBody"); if (!el) return;
@@ -6612,7 +6663,7 @@
       if (q && (String(l.name) + " " + String(l.email || "") + " " + String(l.city || "")).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
-    $("leadCount").textContent = rows.length + " of " + leads.length + " lead" + (leads.length === 1 ? "" : "s") + (leadsTruncated ? " — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "");
+    $("leadCount").textContent = rows.length + " of " + leads.length + " lead" + (leads.length === 1 ? "" : "s") + (leadsTruncated ? " — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "") + (_leadsStale ? " — ⚠️ refresh failed; showing the earlier list" : ""); // R5-P1-P07
     $("emptyMsg").hidden = rows.length > 0;
     var pages = Math.max(1, Math.ceil(rows.length / LEAD_PP));
     if (leadPage > pages) leadPage = pages;
@@ -6678,10 +6729,13 @@
       loadLeads(); loadFollowups();
     });
   });
+  var _bulkDelBusy = false; // R5-P1-P12(i): re-entry guard — a second confirmed click must not start an interleaved chain over the same selection
   $("bulkDel").addEventListener("click", function(){
+    if (_bulkDelBusy) return;
     var sel = selectedLeads();
     if (!sel.length) return;
     if (!confirm("Delete " + sel.length + " lead" + (sel.length === 1 ? "" : "s") + " permanently?")) return;
+    _bulkDelBusy = true; var bdBtn = $("bulkDel"); if (bdBtn) bdBtn.disabled = true;
     var chain = Promise.resolve(), failed = 0;
     sel.forEach(function(l){
       chain = chain.then(function(){
@@ -6690,6 +6744,7 @@
       });
     });
     chain.then(function(){
+      _bulkDelBusy = false; var bdBtn2 = $("bulkDel"); if (bdBtn2) bdBtn2.disabled = false; // R5-P1-P12(i): restored on settle
       leadSel = {};
       toast(failed ? ("Deleted with " + failed + " failure(s)") : (sel.length + " lead" + (sel.length === 1 ? "" : "s") + " deleted ✓"), !!failed);
       loadLeads();
@@ -6838,8 +6893,11 @@
       var o = document.createElement("option"); o.value = r.id; o.textContent = r.name || r.id; sel.appendChild(o);
     });
   }
+  var _upBusy = false; // R5-P1-P12(ii): one upload batch at a time — interleaved batches race the shared tour.rooms, #upOk/#upErr and the final render
   function uploadFiles(files){
+    if (_upBusy) { toast("An upload is already in progress — wait for it to finish", true); return; }
     if (!files || !files.length || !edListingId) return;
+    _upBusy = true;
     var lid = edListingId;
     $("upErr").textContent = ""; $("upOk").textContent = "Uploading " + files.length + " photo(s)…";
     var chain = Promise.resolve(), done = 0;
@@ -6856,8 +6914,8 @@
           });
       });
     });
-    chain.then(function(){ $("fileInput").value = ""; renderRooms(); renderHs(); })
-      .catch(function(){ $("upErr").textContent = "Upload failed. Try again."; });
+    chain.then(function(){ _upBusy = false; $("fileInput").value = ""; renderRooms(); renderHs(); }) // R5-P1-P12(ii): latch cleared on settle, both branches
+      .catch(function(){ _upBusy = false; $("upErr").textContent = "Upload failed. Try again."; });
   }
   $("dropZone").addEventListener("click", function(){ $("fileInput").click(); });
   $("fileInput").addEventListener("change", function(){ uploadFiles($("fileInput").files); });
@@ -8365,12 +8423,11 @@
     if (typeof AbortController !== "undefined") { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opts.timeoutMs || 30000); }
     return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctl ? ctl.signal : undefined }).then(function (r) {
       if (timer) clearTimeout(timer);
-      if (r.status === 401) { try { sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); } catch (e) {} var av = document.getElementById("appView"); if (av) av.hidden = true; var lv = document.getElementById("loginView"); if (lv) lv.hidden = false; var le = document.getElementById("loginErr"); if (le) le.textContent = "Your session expired — sign in again."; throw new Error("signed out"); }
-      if (!r.ok) throw new Error("load failed (" + r.status + ")");
-      return r.json();
+      if (r.status === 401) { if (window.__ehSessionExpired) { window.__ehSessionExpired(); } else { try { sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); } catch (e) {} var av = document.getElementById("appView"); if (av) av.hidden = true; var lv = document.getElementById("loginView"); if (lv) lv.hidden = false; var le = document.getElementById("loginErr"); if (le) le.textContent = "Your session expired — sign in again."; } throw new Error("signed out"); } // R5-P1-P08: delegate to the main script's one session-expired flow via its bridge; the manual path stays verbatim as a defensive fallback
+      return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=b0ec06ac27fc", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=3ba0561cc663", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");

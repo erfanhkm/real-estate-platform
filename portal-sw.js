@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (tag = sha256 of the canonical rename map + pre-bump portal-sw + _headers, first 12 hex — the SMALL-ASSET-VERSIONING formula) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-01692ab0513c'; // R4-P1 (2026-12-01): bumped for the Round-4 portal fix pack R4-P1 items 1-6 (supersedes the R3-P1 bump) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-01692ab0513c'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-caeebc95d32b'; // R5-P1 (2026-12-01): bumped for the Round-5 portal fix pack R5-P1 (P-03, P-07, P-08, P-09, P-10, P-11, P-12(i)/(ii)) (supersedes the R4-P1 bump) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-caeebc95d32b'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
