@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-esBOwCwwqx57xoULrUX7ISEmSYbfij5ph/P1T/njdAk=' 'sha256-kZGBXcloUIJG3EbB92EB7aj8mhmjORYCGwtyqo9tozM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-2SNb7YKuAmesVLpipvukSWO7gG8FnA2rf2VR2aaPzDM=' 'sha256-boOpHyNKYwYJbxD/nwZPkupTrx4MlVoOYxm33oIUtNc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -147,12 +147,26 @@
   }
 
   /* P2 RD-14/RD-15: tablet breakpoint + board fit + focus visibility */
-  @media (max-width: 1024px) {
+  @media (min-width: 761px) and (max-width: 1024px) {
     .stats { grid-template-columns: repeat(3, 1fr); }
     #page-academy [style*="repeat(4,1fr)"] { grid-template-columns: repeat(2, 1fr) !important; }
     .pu-board { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
     .pu-col { min-width: 0; }
     .pu-col h3 { font-size: 12px; }
+    /* R3-P-07: sidebar, non-.kv tables and .lfgrid listing-form grids get tablet
+       treatment in this band too (adapted from the ≤760px rules: the sidebar
+       stays a narrower column instead of becoming a top row, and .lfgrid
+       drops to 2 columns instead of 1). */
+    #side { width: 168px; flex: 0 0 168px; padding: 14px 8px; }
+    .navbtn { padding: 10px 9px; font-size: 13.5px; }
+    .navbtn.sub { margin-left: 8px; width: calc(100% - 8px); }
+    #main table:not(.kv) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    #main table:not(.kv) th, #main table:not(.kv) td { white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+    #main table.kv { width: 100%; }
+    #main table.kv td { word-break: break-word; }
+    #detail table:not(.kv), #puModal table:not(.kv) { display: block; overflow-x: auto; max-width: 100%; }
+    #detail table.kv td, #puModal table.kv td { word-break: break-word; }
+    .lfgrid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 760px) {
     .pu-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1447,7 +1461,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="gsOverlay" tabindex="-1" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;padding:9vh 14px 14px">
+<div id="gsOverlay" tabindex="-1" role="dialog" aria-modal="true" aria-label="Quick search" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;padding:9vh 14px 14px">
   <div style="background:#161513;border:1px solid #2E2A23;border-radius:14px;max-width:640px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden">
     <input id="gsInput" type="search" aria-label="Quick search" placeholder="Search leads, people, listings, viewings…" autocomplete="off" style="width:100%;padding:14px 16px;font-size:16px;background:transparent;border:0;border-bottom:1px solid #2E2A23;color:#F5F1E8;outline:none">
     <div id="gsResults" style="max-height:56vh;overflow:auto;padding:8px"></div>
@@ -1489,9 +1503,9 @@
   
   // this cache — loadMailq and loadListings no longer force a fresh fetch on
   
-  // repeats; a RE-entry to the Academy tab cacheClear()s first (acLoadedOnce)
+  // repeats; a RE-entry to the Academy tab uses this same cache (R3-P-01)
   
-  var _pcache = {}, _reval = {}, currentPage = "today", _cacheGen = 0;
+  var _pcache = {}, _reval = {}, _inflight = {}, currentPage = "today", _cacheGen = 0; // R3-P-03: _inflight holds pending GET promises for in-flight coalescing
   (function(){ try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} })();
   function cacheStore(key, d){ _pcache[key] = { t: Date.now(), d: d }; }
   function cacheClear(){ _pcache = {}; _cacheGen++; try { gsItems = null; } catch(e){} try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} }
@@ -1552,7 +1566,7 @@
     var method = (opts.method || "GET").toUpperCase();
     if (method !== "GET") return rawFetch(base, path, opts).then(function(d){ cacheClear(); return d; }, function(e){ cacheClear(); throw e; });
     var key = base + path;
-    if (opts.fresh) delete _pcache[key];
+    if (opts.fresh) { delete _pcache[key]; delete _inflight[key]; } // R3-P-03: a fresh call never joins an older in-flight request
     var gen = _cacheGen;
     var hit = _pcache[key];
     if (hit) {
@@ -1565,7 +1579,10 @@
       }
       return Promise.resolve(clone(hit.d));
     }
-    return rawFetch(base, path, opts).then(function(d){ if (gen === _cacheGen && d && d.ok) cacheStore(key, d); return d; });
+    if (_inflight[key]) return _inflight[key].then(function(d){ return clone(d); }); // R3-P-03: an identical GET is already in flight — share its one network call
+    var _p = rawFetch(base, path, opts).then(function(d){ if (_inflight[key] === _p) delete _inflight[key]; if (gen === _cacheGen && d && d.ok) cacheStore(key, d); return d; }, function(e){ if (_inflight[key] === _p) delete _inflight[key]; throw e; });
+    _inflight[key] = _p;
+    return _p.then(function(d){ return clone(d); });
   }
   function fmtDate(iso){ try { var d = new Date(iso); if (isNaN(d.getTime())) return ""; return d.toLocaleDateString() + " " + d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); } catch(e){ return ""; } }
 
@@ -1582,6 +1599,7 @@
   // PMV2), discard, and the manual mark-sent. Mark-sent stays manual:
   // nothing in the portal ever transmits mail by itself.
   var mqItems = [];
+  var mqReleaseBusy = {}; // R3-P-04: per-record in-flight guard for the mailq Release button
   function mqBodyText(rec){ return rec.aiText || rec.body || ""; }
   function mqGateLine(rec){
     var g = rec.agentEmail && rec.agentEmail.gates;
@@ -1736,7 +1754,9 @@
     if (!t) return;
     var sentId = t.getAttribute("data-mq-sent"), disId = t.getAttribute("data-mq-discard"), relId = t.getAttribute("data-mq-release");
     if (relId) {
+      if (mqReleaseBusy[relId]) return; // R3-P-04: a release for this record is already in flight — a second click is a no-op
       if (!confirm("Send this email now via EH Realty mail? It is re-checked (do-not-contact, ban, gates) at send time.")) return;
+      mqReleaseBusy[relId] = 1; t.disabled = true;
       api(API_URL, "/api/admin/mailq/" + encodeURIComponent(relId) + "/release", { method: "POST", body: "{}" }).then(function(d){
         if (d && d.sent) toast("Sent ✅");
         else if (d && d.deduped) toast("Already sent — not sent again");
@@ -1745,7 +1765,7 @@
         else if (d && d.error === "send_failed") toast("Send failed (" + (d.errorClass || "provider") + ") — record kept, Release retries", true);
         else toast("Release result unknown — refreshing", true);
         loadMailq();
-      }).catch(function(){ toast("Release failed — check the record state", true); loadMailq(); });
+      }).catch(function(){ toast("Release failed — check the record state", true); loadMailq(); }).then(function(){ delete mqReleaseBusy[relId]; t.disabled = false; }); // R3-P-04: guard and button restored on settle (success or failure)
       return;
     }
     if (sentId) {
@@ -1759,7 +1779,7 @@
   var mqRefBtn = $("mqRefresh"); if (mqRefBtn) mqRefBtn.addEventListener("click", loadMailq);
 
   
-  var acItems = [], acCursor = null, acDetail = null, acLoadedOnce = false;
+  var acItems = [], acCursor = null, acDetail = null; // R3-P-01: the former first-entry flag here was removed — it was set on Academy entry but never read (dead)
   var acMeta = { totalMatched: null, truncated: false, sourceStore: null, scanLimit: false }; // P2 RD-04
   var acListSeq = 0, acQTimer = null; 
   var acMailConfigured = null, acMailStatusP = null; 
@@ -1767,7 +1787,7 @@
   var AC_DEFAULT_MONTHS = { exam_pass: 6, exam_pass_shield: 6, math_track: 4 };
   function acAddMonths(iso, months){ var d = new Date(iso); var day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + months); var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.toISOString(); }
   function acLoadOverview(){
-    api(ACADEMY_API_URL, "/api/admin/academy/overview", { fresh: true }).then(function(d){
+    api(ACADEMY_API_URL, "/api/admin/academy/overview").then(function(d){
       if (!d || !d.counts) return;
       $("acStatTotal").textContent = d.counts.total; $("acStatActive").textContent = d.counts.active;
       $("acStatExpiring").textContent = d.counts.expiring14; $("acStatBlocked").textContent = d.counts.blocked;
@@ -1785,7 +1805,7 @@
   // there; once a part is stored its field disappears (per-part one-shot).
   function acLoadB2(){
     var box = $("acB2Body"); if (!box) return;
-    api(ACADEMY_API_URL, "/api/admin/academy/b2-status", { fresh: true }).then(function(d){
+    api(ACADEMY_API_URL, "/api/admin/academy/b2-status").then(function(d){
       if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; return; }
       renderAcB2(d);
     }).catch(function(){ box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; });
@@ -1899,7 +1919,7 @@
   // to the personal bucket (the worker only reads).
   function acLoadR2(){
     var box = $("acR2Body"); if (!box) return;
-    api(ACADEMY_API_URL, "/api/admin/academy/r2-status", { fresh: true }).then(function(d){
+    api(ACADEMY_API_URL, "/api/admin/academy/r2-status").then(function(d){
       if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; return; }
       renderAcR2(d);
     }).catch(function(){ box.innerHTML = '<div class="empty">Could not load video storage status.</div>'; });
@@ -2010,7 +2030,7 @@
   // in this page. Once configured the card is status-only.
   function acLoadVideo(){
     var box = $("acVideoBody"); if (!box) return;
-    api(ACADEMY_API_URL, "/api/admin/academy/video-status", { fresh: true }).then(function(d){
+    api(ACADEMY_API_URL, "/api/admin/academy/video-status").then(function(d){
       if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load video playback status.</div>'; return; }
       renderAcVideo(d);
     }).catch(function(){ box.innerHTML = '<div class="empty">Could not load video playback status.</div>'; });
@@ -2044,7 +2064,7 @@
   // worker's coalesced acsec counters — owner-only route, today only.
   function acLoadSecFlags(){
     var box = $("acSecFlagsBody"); if (!box) return;
-    api(ACADEMY_API_URL, "/api/admin/academy/security-flags", { fresh: true }).then(function(r){
+    api(ACADEMY_API_URL, "/api/admin/academy/security-flags").then(function(r){
       if (!r || !r.ok || !Array.isArray(r.flags)) { box.innerHTML = '<div class="empty">Could not load security flags.</div>'; return; }
       if (!r.flags.length) { box.innerHTML = '<div class="empty">No flags today — no student crossed a harvest threshold.</div>'; return; }
       box.innerHTML = r.flags.map(function(f){
@@ -2055,8 +2075,8 @@
   function acLoadTutor(){
     var box = $("acTutorBody"); if (!box) return;
     Promise.all([
-      api(ACADEMY_API_URL, "/api/admin/academy/tutor-status", { fresh: true }).catch(function(){ return null; }),
-      api(ACADEMY_API_URL, "/api/admin/academy/tutor-insights", { fresh: true }).catch(function(){ return null; })
+      api(ACADEMY_API_URL, "/api/admin/academy/tutor-status").catch(function(){ return null; }),
+      api(ACADEMY_API_URL, "/api/admin/academy/tutor-insights").catch(function(){ return null; })
     ]).then(function(rs){
       if (!rs[0] || !rs[0].ok) { box.innerHTML = '<div class="empty">Could not load tutor status.</div>'; return; }
       renderAcTutor(rs[0], rs[1]);
@@ -2172,7 +2192,7 @@
   // logged or kept anywhere in this page afterwards.
   function acLoadStripe(){
     var box = $("acStripeBody"); if (!box) return;
-    api(ACADEMY_API_URL, "/api/admin/academy/stripe-status", { fresh: true }).then(function(d){
+    api(ACADEMY_API_URL, "/api/admin/academy/stripe-status").then(function(d){
       if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load payment status.</div>'; return; }
       renderAcStripe(d);
     }).catch(function(){ box.innerHTML = '<div class="empty">Could not load payment status.</div>'; });
@@ -2935,7 +2955,7 @@
     if (page === "deals") { loadDeals(); }
     if (page === "mailq") loadMailq();
     if (page === "pastclients") loadPastClients();
-    if (page === "academy") { acLoadedOnce = true; loadAcademy(); } // P2 RD-12: no cacheClear on re-entry — session GET cache + each loader's fresh flags govern; the Academy Refresh button (acRefresh -> loadAcademy) is the manual refresh
+    if (page === "academy") { loadAcademy(); } // R3-P-01 (was P2 RD-12): no cacheClear and no fresh flags on re-entry — the session GET cache governs like every other tab; the Academy Refresh button (acRefresh -> loadAcademy) is the manual refresh
     wsSync(page);
   }
   Array.prototype.forEach.call(document.querySelectorAll(".navbtn[data-nav]"), function(b){
@@ -3068,7 +3088,8 @@
       $("tListing").textContent = ev.listing_view || 0;
       $("tTour").textContent = ev.tour_view || 0;
       $("tChat").textContent = ev.chat_open || 0;
-      $("tLeads").textContent = leads.length;
+      $("tLeads").textContent = (leadsTotal !== null) ? leadsTotal : leads.length; // R3-P-02: the server total captured by loadLeads, not the loaded page length
+      var tLL = $("tLeads").parentNode && $("tLeads").parentNode.querySelector(".l"); if (tLL) tLL.textContent = leadsTruncated ? "Leads received (all time) — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "Leads received (all time)"; $("tLeads").title = leadsTruncated ? "The lead list was truncated — this tile shows the server total" : "";
       var max = 1;
       (d.series || []).forEach(function(s){ if (s.views > max) max = s.views; });
       $("dayBars").innerHTML = (d.series || []).map(function(s){
@@ -3082,7 +3103,7 @@
       miniTable($("tblListings"), t.li, "No listing views yet.");
       miniTable($("tblLang"), t.lang, "No data yet.");
       miniTable($("tblRef"), t.ref, "No referrers yet — most visits so far are direct.");
-    }).catch(function(){ toast("Traffic stats could not load — any numbers shown may be stale.", true); });
+    }).catch(function(){ var sNote = $("statsNote"); if (sNote) sNote.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Traffic stats could not load — the numbers below are from an earlier load and may be stale. Try Refresh.</div>'; toast("Traffic stats could not load — any numbers shown may be stale.", true); }); // R3-P-05: stale warning in-page (mirrors the ok:false branch), not toast-only
   }
 
   // ---------- listing performance (aggregate counters, feature build 2026-10-29) ----------
@@ -4098,7 +4119,8 @@
   function loadOverview(){
     var byStage = { new:0, contacted:0, viewing:0, offer:0, closed:0, dropped:0 };
     leads.forEach(function(l){ if (byStage[l.stage] != null) byStage[l.stage]++; });
-    $("stTotal").textContent = leads.length;
+    $("stTotal").textContent = (leadsTotal !== null) ? leadsTotal : leads.length; // R3-P-02: the server total captured by loadLeads, not the loaded page length
+    var stTL = $("stTotal").parentNode && $("stTotal").parentNode.querySelector(".l"); if (stTL) stTL.textContent = leadsTruncated ? "Total leads — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "Total leads"; $("stTotal").title = leadsTruncated ? "The lead list was truncated — this tile shows the server total; the per-stage counts below cover the loaded page only" : "";
     $("stNew").textContent = byStage.new;
     $("stProg").textContent = byStage.contacted + byStage.viewing + byStage.offer;
     $("stClosed").textContent = byStage.closed;
@@ -5927,6 +5949,13 @@
       h += intelRow("Latest insights", ins ? esc(ins.week || '') + ' · ' + (ins.insights || []).map(function(i){ return esc(i.id) + ' (' + esc(i.label) + ')'; }).join(' · ') : '—');
       h += intelRow("Quota weather", q && q.at ? esc(q.at) : '—');
       $("intelTwin").innerHTML = h;
+      // R3-P-03: the Radar and Insights panels render from these same two
+      // responses — the old standalone duplicate fetches are gone.
+      // A null entry means that fetch failed (its .catch returned null).
+      if (!rs[2]) { $("intelRadar").innerHTML = '<div class="empty">Unavailable.</div>'; }
+      else { var rItems = (rad && rad.items) || []; $("intelRadar").innerHTML = (rItems.length ? rItems.map(function(i){ return intelRow(esc(i.kind), esc(i.detail || '') + ' <span class="pu-mini">' + esc(i.ref || i.mls || i.leadId || '') + '</span>'); }).join("") : '<div class="empty">No radar items today.</div>') + '<div class="pu-mini" style="margin-top:6px">' + esc((rad && rad.mlsAdapter) || '') + '</div>'; }
+      if (!rs[1]) { $("intelInsights").innerHTML = '<div class="empty">Unavailable.</div>'; }
+      else { var iItems = (ins && ins.insights) || []; $("intelInsights").innerHTML = iItems.length ? iItems.map(function(i){ return '<div class="pu-row" style="display:block"><div>' + esc(i.claim) + '</div><div class="pu-mini">n=' + num(i.n) + ' · ' + esc(i.label) + ' · ' + (i.sources || []).map(esc).join(' · ') + '</div></div>'; }).join("") : '<div class="empty">No weekly insights yet — they compute on Sundays.</div>'; }
     });
     api(API_URL, "/api/admin/eb/identity").then(function(d){
       var cs = d.clusters || [];
@@ -5936,14 +5965,6 @@
       Array.prototype.forEach.call($("intelIdentity").querySelectorAll("[data-intel-link]"), function(b){ b.addEventListener("click", function(){ api(API_URL, "/api/admin/eb/identity/link", { method: "POST", body: JSON.stringify({ key: b.getAttribute("data-intel-link"), canonicalRef: b.getAttribute("data-intel-canon") }) }).then(loadIntel).catch(loadIntel); }); });
       Array.prototype.forEach.call($("intelIdentity").querySelectorAll("[data-intel-unlink]"), function(b){ b.addEventListener("click", function(){ api(API_URL, "/api/admin/eb/identity/link", { method: "POST", body: JSON.stringify({ action: "unlink", key: b.getAttribute("data-intel-unlink") }) }).then(loadIntel).catch(loadIntel); }); });
     }).catch(function(){ $("intelIdentity").innerHTML = '<div class="empty">Unavailable.</div>'; });
-    api(API_URL, "/api/admin/eb/radar").then(function(d){
-      var items = (d.radar && d.radar.items) || [];
-      $("intelRadar").innerHTML = (items.length ? items.map(function(i){ return intelRow(esc(i.kind), esc(i.detail || '') + ' <span class="pu-mini">' + esc(i.ref || i.mls || i.leadId || '') + '</span>'); }).join("") : '<div class="empty">No radar items today.</div>') + '<div class="pu-mini" style="margin-top:6px">' + esc((d.radar && d.radar.mlsAdapter) || '') + '</div>';
-    }).catch(function(){ $("intelRadar").innerHTML = '<div class="empty">Unavailable.</div>'; });
-    api(API_URL, "/api/admin/eb/insights").then(function(d){
-      var ins = (d.insights && d.insights.insights) || [];
-      $("intelInsights").innerHTML = ins.length ? ins.map(function(i){ return '<div class="pu-row" style="display:block"><div>' + esc(i.claim) + '</div><div class="pu-mini">n=' + num(i.n) + ' · ' + esc(i.label) + ' · ' + (i.sources || []).map(esc).join(' · ') + '</div></div>'; }).join("") : '<div class="empty">No weekly insights yet — they compute on Sundays.</div>';
-    }).catch(function(){ $("intelInsights").innerHTML = '<div class="empty">Unavailable.</div>'; });
     api(API_URL, "/api/admin/eb/marketread").then(function(d){
       var mr = d.marketread;
       $("intelMarket").innerHTML = mr ? '<div class="pu-row" style="display:block"><div><b>Week ' + esc(mr.week) + '</b> · month ' + esc(mr.latestMonth || '—') + ' · observed ' + esc(mr.observedDate || '—') + '</div><div class="pu-mini">' + esc(mr.dataNature || '') + '</div>' + (mr.prose ? '<div style="margin-top:6px">' + esc(mr.prose) + '</div>' : '') + '<div class="pu-mini" style="margin-top:6px">Facts: ' + (mr.facts || []).length + ' · Claims labelled: ' + (mr.claims || []).length + ' · Price drops: ' + ((mr.catalogDelta && mr.catalogDelta.drops) || []).length + '</div></div>' : '<div class="empty">No market read stored yet — generate one or wait for Sunday.</div>';
@@ -7090,6 +7111,21 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     else if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  });
+  // R3-P-08: focus restoration — when a trapped overlay becomes visible,
+  // remember the element that had focus (its opener); when it hides again,
+  // return focus to that element. Every close path (Escape, close buttons,
+  // backdrop clicks, save/delete success) hides the overlay, so watching
+  // the same class/style/hidden transitions covers them all. Registered
+  // BEFORE the focus-first observers below, so the opener is captured
+  // before focus is moved into the overlay.
+  var _ovOpeners = {};
+  ["detail", "hsModal", "pvModal", "puModal", "gsOverlay"].forEach(function(id){
+    var el = $(id); if (!el || !window.MutationObserver) return;
+    new MutationObserver(function(){
+      if (_ovVisible(el)) { if (!_ovOpeners[id] && document.activeElement && document.activeElement !== el && !el.contains(document.activeElement)) _ovOpeners[id] = document.activeElement; }
+      else if (_ovOpeners[id]) { var op = _ovOpeners[id]; delete _ovOpeners[id]; if (op && document.contains(op)) { try { op.focus(); } catch(e){} } }
+    }).observe(el, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
   });
   ["detail", "hsModal", "pvModal", "puModal", "gsOverlay"].forEach(function(id){
     var el = $(id); if (!el || !window.MutationObserver) return;
@@ -8305,7 +8341,7 @@
       return r.json();
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=7ac04ec02c30", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=d9235bed82ae", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");

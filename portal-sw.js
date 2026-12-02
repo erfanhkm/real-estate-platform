@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (tag = sha256 of the canonical rename map + pre-bump portal-sw + _headers, first 12 hex — the SMALL-ASSET-VERSIONING formula) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-132a97b343b2'; // MAINT-FIX-1 (2026-12-01): bumped for the loadMaint strict-mode ReferenceError fix (undeclared mtCoverage) + decoupled, never-vanishing mailer card — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-132a97b343b2'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-a142eeb65b4e'; // R3-P1 (2026-12-01): bumped for the Round-3 portal fix pack R3-P-01…R3-P-08 (supersedes the MAINT-FIX-1 bump) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-a142eeb65b4e'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
@@ -144,7 +144,7 @@ self.addEventListener('fetch', function (e) {
       if (isAdminGet && !akey) return fetch(e.request); // P2 RD-09: unkeyable — network-only, never cached
       try {
         var res = await fetch(e.request);
-        if (res && res.ok && isAdminGet) {
+        if (res && res.ok) { // R3-P-06: assets (portal manifest + icons) are cached too — previously this put was gated on isAdminGet, so manifest/icons were fetched and dropped on every cold load and failed outright offline
           try {
             var cache = await caches.open(PU_CACHE);
             var h = new Headers(res.headers);
