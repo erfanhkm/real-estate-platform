@@ -1,76 +1,26 @@
-    function monthlyCost(l){
-      // Self-contained on purpose: paymentFor() lives in the calculator module,
-      // which is not present on every page this card/dialog code ships to.
-      var principal = l.price * 0.8;
-      var rate = parseFloat(window.__portalRate); if (!(rate > 0 && rate < 25)) rate = 4.79;
-      var r = Math.pow(1 + rate / 200, 2 / 12) - 1, n = 25 * 12;
-      var mort = principal * r / (1 - Math.pow(1 + r, -n));
-      var strata = l.strata || 0;
-      var tax = (l.tax || 0) / 12;
-      var heat = { condo: 75, townhouse: 120, house: 240 }[l.type] || 100;
-      return { mort: mort, strata: strata, tax: tax, heat: heat, total: mort + strata + tax + heat };
-    }
-    function descTeaser(s){ // FIX-C1 #9 (Campaign 1): card teasers end at a word boundary with an ellipsis \u2014 the raw CSS line-clamp cut them mid-word; the detail modal always shows the full text
-      s = String(s || "");
-      if (s.length <= 110) return s;
-      var cut = s.slice(0, 110), sp = cut.lastIndexOf(" ");
-      if (sp > 60) cut = cut.slice(0, sp);
-      return cut + "\u2026";
-    }
-    function cardHTML(l, why){
-      var t = T();
-      var specs = "<span><b>"+esc(l.beds)+"</b> "+t.beds+"</span><span><b>"+esc(l.baths)+"</b> "+t.baths+"</span>" +
-        (l.sqft ? "<span><b>"+Number(l.sqft).toLocaleString(numLoc())+"</b> "+t.sqft+"</span>" : "") +
-        (l.strata ? "<span><b>"+fmt(l.strata)+"</b> "+t.strata_mo+"</span>" : "");
-      var preHTML = "";
-      if (l.pt === "presale"){
-        var pbits = [];
-        if (l.project) pbits.push(esc(l.project));
-        if (l.developer) pbits.push(esc(l.developer));
-        if (l.completion) pbits.push(esc(t.completion) + " " + esc(l.completion));
-        if (l.depositPct) pbits.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
-        preHTML = '<div style="margin-top:6px;font-size:13.5px;color:#96762f">' + pbits.join(" · ") + "</div>" +
-          ((l.assignment && l.originalPrice && l.price < l.originalPrice) ? '<div style="font-size:13.5px;color:#0e7a4f;font-weight:600">💎 ' + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig) + "</div>" : (l.assignment ? '<div class="mut" style="font-size:13px">' + esc(t.assignment_ok) + "</div>" : ""));
-      }
-      var whyHTML = why ? '<div class="why">'+why.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+"</div>" : "";
-      var cmpBtn = "";
-      if (typeof cmpSel !== "undefined" && typeof renderCompare === "function"){
-        var cOn = cmpSel.indexOf(l.mls) !== -1;
-        var cMax = !cOn && cmpSel.length >= 4;
-        cmpBtn = '<button type="button" class="btn '+(cOn ? "btn-line" : "btn-spruce")+' cmp-card-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(cOn ? "true" : "false")+'" style="padding:8px 15px;font-size:14.5px"'+(cMax ? " disabled" : "")+">"+esc(cOn ? t.cmp_remove : t.cmp_add)+"</button>";
-      }
-      return '<article class="card"><div class="ph"><img src="'+esc(l.photo)+'" alt="'+esc(t["type_"+l.type] || l.type)+" — "+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
-        '<span class="badge'+(statusKey(l)==="active"?"":" "+statusKey(l))+'">'+(l.pt==="presale" ? "🏗️ "+esc(t.presale) : esc(t[statusKey(l)]))+'</span><button type="button" class="save-btn" data-save="'+esc(l.mls)+'" aria-pressed="false" aria-label="Save this home">♡</button></div>' +
-        '<div class="body"><div class="price">'+fmt(l.price)+'</div><div class="mo" style="color:#96762f;font-size:14px;margin-top:1px">≈ '+fmt(Math.round(monthlyCost(l).total))+' '+esc(t.est_mo)+'</div><div class="addr">'+esc(l.street)+'</div><div class="city">'+esc(t.cities[l.city] || l.city)+", BC · "+esc(l.postal)+"</div>" +
-        '<div class="specs">'+specs+'</div>'+preHTML+'<p class="desc">'+esc(descTeaser(l.desc[lang]||l.desc.en))+"</p>"+whyHTML +
-        '<div class="foot"><span class="mls">MLS® '+esc(l.mls)+" · "+esc(domOf(l))+" "+t.dom+'</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" style="padding:8px 15px;font-size:14.5px" data-open-listing="'+esc(l.mls)+'">'+esc(t.view)+"</button>"+cmpBtn+"</span></div></div></article>";
-    }
-    /* ---------- match assistant ---------- */
-    function buildMatchSelects(){
-      keep($("mBudget"), function(sel){ opt(sel, "", T().any_price); PRICES.concat([2000000]).forEach(function(p){ opt(sel, String(p), fmt(p)); }); });
-      keep($("mBeds"), function(sel){ buildBedsSelect(sel); });
-      keep($("mCity"), function(sel){ buildCitySelect(sel, true); });
-      keep($("mType"), function(sel){ buildTypeSelect(sel); });
-    }
-    $("matchForm").addEventListener("submit", function(e){
-      e.preventDefault(); var t = T();
-      var budget = $("mBudget").value ? parseInt($("mBudget").value, 10) : Infinity,
-          beds = parseInt($("mBeds").value || "0", 10), city = $("mCity").value, type = $("mType").value;
-      var hits = LISTINGS.filter(function(l){
-        return l.price <= budget && l.beds >= beds && (!city || l.city === city) && (!type || l.type === type);
-      });
-      $("matchLine").style.display = ""; $("matchCount").textContent = fill(t.m_matches, {n: hits.length});
-      $("matchGrid").innerHTML = hits.length ? hits.map(function(l){
-        var why = [];
-        if (isFinite(budget)) why.push(fill(t.why_under, {x: fmt(budget - l.price)}));
-        why.push(fill(t.why_beds, {n: l.beds})); why.push(fill(t.why_city, {city: t.cities[l.city] || l.city}));
-        if (l.strata && l.strata <= 350) why.push(fill(t.why_strata, {x: fmt(l.strata)}));
-        try { return cardHTML(l, why); } catch(e){ return ""; }
-      }).join("") : '<div class="empty">'+esc(t.m_none)+"</div>";
-      $("matchGrid").scrollIntoView({behavior:"smooth", block:"nearest"});
-    });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
+    /* ---------- affordability (GDS / TDS) ---------- */
+    function affordCalc(){
+      var t = T();
+      var income = numVal("afIncome", 120000), debts = numVal("afDebts", 450), taxYr = numVal("afTax", 4200),
+          heat = numVal("afHeat", 120), strata = numVal("afStrata", 0), rate = numVal("afRate", 4.79),
+          amort = Math.max(1, numVal("afAmort", 25)), downPct = numVal("afDown", 20);
+      var gds = EH_RULES.gdsMax * income / 12, tdsRoom = EH_RULES.tdsMax * income / 12 - debts;
+      var isGds = gds <= tdsRoom;
+      var housingCap = Math.max(0, Math.min(gds, tdsRoom));
+      var payBudget = Math.max(0, housingCap - taxYr / 12 - heat - strata / 2);
+      var qualRate = Math.max(rate + 2, EH_RULES.stressBenchmarkPct); /* stress test: contract rate + 2% or the 5.25% minimum qualifying rate, whichever is higher */
+      var r = Math.pow(1 + qualRate / 200, 2 / 12) - 1, n = amort * 12;
+      var maxMort = r > 0 ? payBudget * (1 - Math.pow(1 + r, -n)) / r : payBudget * n;
+      var maxPrice = downPct >= 100 ? 0 : (downPct <= 0 ? maxMort : maxMort / (1 - downPct / 100));
+      $("afMaxPrice").textContent = fmt(maxPrice);
+      $("afMaxMort").textContent = fmt(maxMort);
+      $("afBudget").textContent = fmt(payBudget);
+      $("afGds").textContent = fmt(gds);
+      $("afTds").textContent = fmt(Math.max(0, tdsRoom));
+      $("afLimit").textContent = isGds ? t.af_limit_gds : t.af_limit_tds;
+    }
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -1066,13 +1016,12 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
-      buildMatchSelects();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      renderAssistantLang();
-      $("matchGrid").innerHTML = ""; $("matchLine").style.display = "none";
+      affordCalc(); renderAssistantLang();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
+    ["afIncome","afDebts","afTax","afHeat","afStrata","afRate","afAmort","afDown"].forEach(function(id){ $(id).addEventListener("input", affordCalc); $(id).addEventListener("change", affordCalc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1160,7 +1109,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });

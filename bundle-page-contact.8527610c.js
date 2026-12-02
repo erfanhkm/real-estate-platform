@@ -1,151 +1,102 @@
-    /* ---------- mortgage calculator ---------- */
-    function buildCalcSelects(){
-      keep($("cDown"), function(sel){ [5,10,15,20,25,35].forEach(function(p){ opt(sel, String(p), p + "%"); }); }, "20");
-      keep($("cAmort"), function(sel){ [5,10,15,20,25,30].forEach(function(y){ opt(sel, String(y), String(y)); }); }, "25");
-      keep($("cFreq"), function(sel){ [["monthly","freq_monthly"],["biweekly","freq_biweekly"],["weekly","freq_weekly"]].forEach(function(p){ opt(sel, p[0], T()[p[1]]); }); });
+    /* ---------- lead form + CRM ---------- */
+    function buildLeadSelects(){
+      keep($("lIntent"), function(sel){ ["buyer","seller","investor","renter"].forEach(function(k){ opt(sel, k, T()["intent_"+k]); }); });
+      keep($("lCity"), function(sel){ buildCitySelect(sel, true); });
+      keep($("lBudget"), function(sel){ ["b0","b1","b2","b3","b4","b5"].forEach(function(k){ opt(sel, k, T()[k]); }); });
     }
-    function paymentFor(principal, annualPct, years, perYear){
-      var r = Math.pow(1 + annualPct/200, 2/perYear) - 1, n = years * perYear;
-      if (r <= 0) return principal / n;
-      return principal * r / (1 - Math.pow(1 + r, -n));
+    function leadTsToken(){
+      var tok = "";
+      var r = document.querySelector('#leadForm input[name="cf-turnstile-response"]');
+      if (r) tok = r.value || "";
+      if (!tok && window.turnstile && turnstile.getResponse) { try { tok = turnstile.getResponse() || ""; } catch(e){} }
+      return tok;
     }
-    function calc(){
-      var price = parseFloat($("cPrice").value) || 0, downPct = parseFloat($("cDown").value) || 20,
-          rate = parseFloat($("cRate").value) || 0, years = parseInt($("cAmort").value, 10) || 25,
-          freq = $("cFreq").value, perYear = freq === "weekly" ? 52 : freq === "biweekly" ? 26 : 12, t = T();
-      var down = price * downPct / 100, base = price - down, ltv = 100 - downPct, premRate = 0;
-      if (price >= EH_RULES.insureCeiling) premRate = 0; /* insured mortgages are not available at $1.5M or more */
-      else if (ltv > 80 && ltv <= 85) premRate = EH_RULES.cmhcPremiumLtv85; else if (ltv > 85 && ltv <= 90) premRate = EH_RULES.cmhcPremiumLtv90; else if (ltv > 90) premRate = EH_RULES.cmhcPremiumLtv95;
-      if (premRate > 0 && years > 25) premRate += EH_RULES.cmhcAmortSurcharge; /* CMHC adds 0.20 pts when amortization exceeds 25 years */
-      var premium = base * premRate, principal = base + premium;
-      var pay = paymentFor(principal, rate, years, perYear), total = pay * years * perYear;
-      $("payLabel").textContent = t["pay_" + freq];
-      $("oPay").textContent = fmt(pay); $("oMort").textContent = fmt(principal);
-      $("cmhcRow").style.display = premium > 0 ? "" : "none"; $("oCmhc").textContent = fmt(premium);
-      $("oInt").textContent = fmt(total - principal); $("oTotal").textContent = fmt(total);
-      var qual = paymentFor(principal, Math.max(rate + 2, EH_RULES.stressBenchmarkPct), years, 12); /* qualifying rate: contract + 2% or the 5.25% federal benchmark, whichever is higher */
-      $("stressNote").textContent = fill(t.stress, {x: fmt(qual)});
-      var cw = $("calcWarn");
-      if (cw) {
-        var minDown = price <= EH_RULES.downTier1 ? price * 0.05 : price < EH_RULES.insureCeiling ? 25000 + (price - EH_RULES.downTier1) * 0.10 : price * 0.20;
-        if (price > 0 && price >= EH_RULES.insureCeiling && downPct < 20) { cw.textContent = t.calc_warn_insure; cw.style.display = ""; }
-        else if (price > 0 && down < minDown - 0.01) { cw.textContent = fill(t.calc_warn_min, {x: fmt(minDown)}); cw.style.display = ""; }
-        else cw.style.display = "none";
+    function tsResetIn(formSel){
+      if (!(window.turnstile && turnstile.reset)) return;
+      var el = document.querySelector(formSel + " .cf-turnstile");
+      try { if (el) turnstile.reset(el); } catch(e){}
+    }
+    $("leadForm").addEventListener("submit", function(e){
+      e.preventDefault(); var t = T();
+      var name = $("lName").value.trim(), email = $("lEmail").value.trim(), phone = $("lPhone").value.trim(),
+          intent = $("lIntent").value, city = $("lCity").value, budget = $("lBudget").value,
+          msg = $("lMsg").value.trim(), plang = $("lLang").value;
+      var langNames = {en:"English", fa:"فارسی", hi:"हिन्दी", zh:"中文（简体）", es:"Español"};
+      var toast = $("leadToast");
+      function showToast(text){ toast.textContent = text; toast.className = "toast show"; toast.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+      function mailtoFallback(){
+        var body = fill(t.mail_body, {name: name, email: email, phone: phone || "—", intent: t["intent_"+intent],
+          city: city ? (t.cities[city] || city) : "—", budget: t[budget], lang: langNames[plang], msg: msg || "—"});
+        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(fill(t.mail_subject, {name: name})) + "&body=" + encodeURIComponent(body.length > 1600 ? body.slice(0, 1600) + "…" : body);
+        showToast(t.l_fallback);
       }
-    }
+      var btn = $("lSubmitBtn"), btnLabel = btn.textContent;
+      btn.disabled = true; btn.textContent = t.l_sending;
+      var payload = {
+        name: name, email: email, phone: phone || "\u2014",
+        intent: t["intent_"+intent], city: city ? (t.cities[city] || city) : "\u2014", budget: t[budget],
+        message: msg || "\u2014", preferred_reply_language: langNames[plang], page_language: lang,
+        _subject: "New lead \u2014 EH REALTY website",
+        _template: "table", _captcha: "false",
+        _honey: $("lHoney").value
+      };
+      /* FIX-C1 #1 (Campaign 1 + portal sweep 2026-11-15): the advisor API
+         is the PRIMARY delivery path and its result decides what the
+         visitor is told. The sweep proved the old flow DID capture the
+         lead server-side while the visitor was shown a failure: the API
+         call was fire-and-forget and the visible outcome was gated on
+         the secondary FormSubmit leg. Now: API ok -> confirmation; API
+         captcha error -> a distinct retry message (the form contents are
+         kept and the widget resets so the visitor can re-verify); any
+         other API failure -> one FormSubmit attempt, then the honest
+         mailto fallback. A per-fill submitId makes retries safe: the
+         worker dedupes a repeated submitId instead of storing a
+         second lead for the same submission. */
+      if (!window.__leadSubmitId) window.__leadSubmitId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      var submitId = window.__leadSubmitId, finished = false;
+      function finish(ok){
+        if (finished) return; finished = true;
+        if (ok) window.__leadSubmitId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        tsResetIn("#leadForm");
+        btn.disabled = false; btn.textContent = btnLabel;
+      }
+      function timedFetch(url, opts){
+        var ctl = (window.AbortController ? new AbortController() : null), timer = null;
+        var o = {}; for (var k in opts) o[k] = opts[k];
+        if (ctl) { o.signal = ctl.signal; timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 15000); }
+        return fetch(url, o).then(function(r){ if (timer) clearTimeout(timer); return r; }, function(err){ if (timer) clearTimeout(timer); throw err; });
+      }
+      function tryFormSubmit(){
+        timedFetch("https://formsubmit.co/ajax/" + EMAIL, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "Accept": "application/json"},
+          body: JSON.stringify(payload)
+        }).then(function(res){
+          if (!res.ok) throw new Error("FormSubmit send failed");
+          return res.json();
+        }).then(function(data){
+          if (data && String(data.success) === "false") throw new Error("FormSubmit reported failure");
+          showToast(t.l_success); finish(true);
+        }).catch(function(){
+          mailtoFallback(); finish(false);
+        });
+      }
+      timedFetch("https://api.ehrealtybc.com/api/lead", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name, intent: intent, city: city, budget: budget, email: email, phone: phone, message: msg, source: "site-form", lang: plang || lang, turnstileToken: leadTsToken(), hp: $("lHoney").value, submitId: submitId})
+      }).then(function(res){
+        return res.json().catch(function(){ return {}; });
+      }).then(function(data){
+        if (data && data.ok) { showToast(t.l_success); finish(true); return; }
+        if (data && data.error === "captcha") { showToast(t.l_captcha || t.l_fallback); finish(false); return; }
+        tryFormSubmit();
+      }).catch(function(){
+        tryFormSubmit();
+      });
+    });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
-    /* ---------- investor analysis ---------- */
-    function investCalc(){
-      var price = numVal("ivPrice", 650000), downPct = numVal("ivDown", 20), rate = numVal("ivRate", 4.79),
-          amort = Math.max(1, numVal("ivAmort", 25)), rent = numVal("ivRent", 2400), tax = numVal("ivTax", 300),
-          strata = numVal("ivStrata", 320), ins = numVal("ivIns", 90), maint = numVal("ivMaint", 100), vac = numVal("ivVac", 5);
-      var down = price * downPct / 100, L = Math.max(0, price - down);
-      var P = L > 0 ? paymentFor(L, rate, amort, 12) : 0;
-      var effRent = rent * (1 - vac / 100), opex = tax + strata + ins + maint;
-      var noiYr = (effRent - opex) * 12, cf = effRent - opex - P;
-      var cap = price > 0 ? noiYr / price * 100 : 0, coc = down > 0 ? cf * 12 / down * 100 : 0;
-      var cfEl = $("ivCf"); cfEl.textContent = fmt(cf); cfEl.className = cf < 0 ? "neg" : "";
-      $("ivNoi").textContent = fmt(noiYr);
-      $("ivCap").textContent = cap.toFixed(2) + "%";
-      var cocEl = $("ivCoc"); cocEl.textContent = coc.toFixed(2) + "%"; cocEl.className = coc < 0 ? "neg" : "";
-      $("ivCashIn").textContent = fmt(down);
-    }
-    /* ---------- investor report export (print view + downloadable HTML) ---------- */
-    var RP_LOCALES = {en:"en-CA", fa:"fa-IR-u-ca-gregory", hi:"hi-IN", zh:"zh-CN", es:"es"};
-    var RP_LANGNAMES = {en:"English", fa:"فارسی", hi:"हिन्दी", zh:"中文（简体）", es:"Español"};
-    var RP_CSS = "body{margin:0;padding:36px 20px;background:#fff;color:#15130e;font-family:'Source Sans 3',system-ui,'Segoe UI',Tahoma,sans-serif;line-height:1.55}"
-      + "html[lang='fa'] body{font-family:'Vazirmatn',Tahoma,sans-serif}"
-      + "html[lang='hi'] body{font-family:'Noto Sans Devanagari',system-ui,sans-serif}"
-      + "html[lang='zh-CN'] body{font-family:'Noto Sans SC',system-ui,sans-serif}"
-      + "h1,h2{font-family:Georgia,serif}"
-      + "html[lang='fa'] h1,html[lang='fa'] h2{font-family:'Vazirmatn',sans-serif}"
-      + "html[lang='hi'] h1,html[lang='hi'] h2{font-family:'Noto Sans Devanagari',sans-serif}"
-      + "html[lang='zh-CN'] h1,html[lang='zh-CN'] h2{font-family:'Noto Serif SC',serif}"
-      + ".rp-wrap{max-width:720px;margin:0 auto;color:#15130e}"
-      + ".rp-brand{font-size:20px;font-weight:800;color:#0b0b0b}"
-      + ".rp-brandsub{color:#6e685b;font-size:13.5px;margin-top:2px}"
-      + ".rp-title{font-size:27px;margin:16px 0 4px;color:#0b0b0b}"
-      + ".rp-meta{color:#6e685b;font-size:14px;margin:0 0 6px}"
-      + ".rp-h{font-size:18px;margin:22px 0 8px;color:#0b0b0b}"
-      + ".rp-table{width:100%;border-collapse:collapse;font-size:15px}"
-      + ".rp-table th{text-align:start;font-weight:600;color:#3a362c;padding:8px 10px;border-bottom:1px solid #e4dfd3}"
-      + ".rp-table td{text-align:end;font-weight:700;padding:8px 10px;border-bottom:1px solid #e4dfd3}"
-      + ".rp-disc{margin-top:22px;font-size:13.5px;color:#6e685b;border:1px solid #e4dfd3;border-radius:9px;padding:12px 14px}"
-      + ".rp-foot{margin-top:16px;font-size:14.5px}"
-      + ".rp-foot a{color:#0b0b0b;font-weight:700}";
-    function reportData(){
-      var t = T();
-      try { investCalc(); } catch(e){}
-      var price = numVal("ivPrice", 650000), downPct = numVal("ivDown", 20), rate = numVal("ivRate", 4.79),
-          amort = Math.max(1, numVal("ivAmort", 25)), rent = numVal("ivRent", 2400), tax = numVal("ivTax", 300),
-          strata = numVal("ivStrata", 320), ins = numVal("ivIns", 90), maint = numVal("ivMaint", 100), vac = numVal("ivVac", 5);
-      var down = price * downPct / 100, L = Math.max(0, price - down);
-      var P = L > 0 ? paymentFor(L, rate, amort, 12) : 0; /* same payment investCalc uses internally */
-      return {
-        inputs: [
-          [t.iv_price, fmt(price)],
-          [t.iv_down, downPct + "%"],
-          [t.iv_rate, rate + "%"],
-          [t.iv_amort, amort + " " + t.rp_years],
-          [t.iv_rent, fmt(rent)],
-          [t.iv_tax, fmt(tax)],
-          [t.iv_strata, fmt(strata)],
-          [t.iv_ins, fmt(ins)],
-          [t.iv_maint, fmt(maint)],
-          [t.iv_vac, vac + "%"]
-        ],
-        outputs: [
-          [t.rp_pay, fmt(P)],
-          [t.iv_cf, $("ivCf").textContent],
-          [t.iv_noi, $("ivNoi").textContent],
-          [t.iv_cap, $("ivCap").textContent],
-          [t.iv_coc, $("ivCoc").textContent],
-          [t.iv_cashin, $("ivCashIn").textContent]
-        ]
-      };
-    }
-    function rpTable(rows){
-      return '<table class="rp-table"><tbody>' + rows.map(function(r){
-        return '<tr><th scope="row">' + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
-      }).join("") + "</tbody></table>";
-    }
-    function reportHTML(){
-      var t = T(), d = reportData();
-      var dateStr = new Date().toLocaleDateString(RP_LOCALES[lang] || "en-CA", {year:"numeric", month:"long", day:"numeric"});
-      return '<div class="rp-wrap">'
-        + '<div class="rp-brand">EH REALTY</div>'
-        + '<div class="rp-brandsub">' + esc(t.brand_sub) + "</div>"
-        + '<h1 class="rp-title">' + esc(t.rp_title) + "</h1>"
-        + '<p class="rp-meta">' + esc(t.rp_date) + ": " + esc(dateStr) + " · " + esc(t.rp_language) + ": " + esc(RP_LANGNAMES[lang] || lang) + "</p>"
-        + '<h2 class="rp-h">' + esc(t.rp_inputs) + "</h2>" + rpTable(d.inputs)
-        + '<h2 class="rp-h">' + esc(t.rp_outputs) + "</h2>" + rpTable(d.outputs)
-        + '<p class="rp-disc">' + esc(t.rp_disclaimer) + "</p>"
-        + '<p class="rp-foot">' + esc(t.rp_contact) + ' <a href="mailto:' + EMAIL + '">' + EMAIL + "</a></p>"
-        + "</div>";
-    }
-    function buildReport(){
-      var root = $("ivReport");
-      root.setAttribute("dir", lang === "fa" ? "rtl" : "ltr");
-      root.setAttribute("lang", lang === "zh" ? "zh-CN" : lang);
-      root.innerHTML = reportHTML();
-    }
-    function downloadReport(){
-      var dir = lang === "fa" ? "rtl" : "ltr", htmlLang = lang === "zh" ? "zh-CN" : lang;
-      var doc = "<!doctype html>\n<html lang=\"" + htmlLang + "\" dir=\"" + dir + "\"><head><meta charset=\"utf-8\" />"
-        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />"
-        + "<title>" + esc(T().rp_title) + " — EH REALTY</title>"
-        + "<style>" + RP_CSS + "</style></head><body>" + reportHTML() + "</body></html>";
-      var blob = new Blob([doc], {type:"text/html;charset=utf-8"});
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = "investment-analysis-report-" + lang + ".html";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-    }
-    $("ivPrintBtn").addEventListener("click", function(){ buildReport(); window.print(); });
-    $("ivDownloadBtn").addEventListener("click", downloadReport);
-    window.addEventListener("beforeprint", buildReport);
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -1141,12 +1092,13 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
+      buildLeadSelects();
+      $("lLang").value = lang;
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      investCalc(); renderAssistantLang(); buildReport();
+      renderAssistantLang();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
-    ["ivPrice","ivDown","ivRate","ivAmort","ivRent","ivTax","ivStrata","ivIns","ivMaint","ivVac"].forEach(function(id){ $(id).addEventListener("input", investCalc); $(id).addEventListener("change", investCalc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1234,7 +1186,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });

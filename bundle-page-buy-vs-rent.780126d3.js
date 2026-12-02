@@ -1,393 +1,83 @@
-    /* ---------- city market reports (System A, 2026-11-12) ----------
-       Renders the board statistics on the city market pages
-       (market-<city>.html) and the hub (markets.html) from
-       GET /api/market/stats — the same dataset as Market Pulse.
-       HONESTY: the figures are BOARD-level; every render names the
-       board, the source and the "as of" month. A field the payload
-       does not carry is not rendered (GVR types carry no
-       days-on-market, so no DOM column appears). A failed or absent
-       fetch leaves the baked no-figures state and shows the
-       load-fail note — never invented or stale numbers. The full
-       report (by-type table, month-by-month trend, rate snapshot)
-       unlocks after the capture form posts to
-       /api/market/report-request, which records a CRM lead
-       (source 'leadmagnet', magnet 'leadmagnet:neighbourhood:<city>')
-       through the worker's standard lead path.
-       renderKnowledge() is defined here because the shared language
-       handler (below) calls it on every language change — it
-       re-renders this module in the newly selected language. */
-    var CM_API = "https://api.ehrealtybc.com";
-    var CM_BOARD = { gvr: "Greater Vancouver REALTORS® (GVR)", fvreb: "Fraser Valley Real Estate Board (FVREB)", none: "Chilliwack and District Real Estate Board (CADREB)" };
-    var CM_STR = {
- "en": {
-  "regionNote": "Board-region figures — {board}",
-  "asOf": "Statistics as of {month}",
-  "sourceLine": "Source: {source}",
-  "tBenchmark": "Benchmark price",
-  "tSales": "Home sales",
-  "tActive": "Active listings",
-  "tRatio": "Sales-to-active ratio",
-  "tNew": "New listings",
-  "tYoy": "vs a year earlier",
-  "tMom": "vs previous month",
-  "typesTitle": "By home type",
-  "colType": "Home type",
-  "colPrice": "Benchmark price",
-  "colYoy": "Year over year",
-  "colDom": "Days on market",
-  "colSales": "Sales",
-  "typeDetached": "Detached",
-  "typeTownhouse": "Townhouse",
-  "typeApartment": "Apartment",
-  "trendMom": "Benchmark vs previous month",
-  "trendYoy": "Benchmark vs same month last year",
-  "conditionsLabel": "Board description",
-  "loadFail": "The latest statistics could not be loaded just now. Please check your connection and reload — no figures are shown rather than stale or invented ones.",
-  "errForm": "Please add your name and an email address or phone number.",
-  "errSend": "That didn’t go through — please check your connection and try again.",
-  "ratesTitle": "Mortgage-rate snapshot",
-  "rPolicy": "Bank of Canada policy rate",
-  "rPrime": "Prime rate",
-  "rFixed": "Best 5-year fixed",
-  "rVar": "Best 5-year variable",
-  "trendTableTitle": "Month by month",
-  "colMonth": "Month"
- },
- "fa": {
-  "regionNote": "اعداد منطقه‌ی بورد — {board}",
-  "asOf": "آمار تا {month}",
-  "sourceLine": "منبع: {source}",
-  "tBenchmark": "قیمت معیار",
-  "tSales": "فروش خانه‌ها",
-  "tActive": "آگهی‌های فعال",
-  "tRatio": "نسبت فروش به آگهی فعال",
-  "tNew": "آگهی‌های جدید",
-  "tYoy": "نسبت به سال قبل",
-  "tMom": "نسبت به ماه قبل",
-  "typesTitle": "بر اساس نوع خانه",
-  "colType": "نوع خانه",
-  "colPrice": "قیمت معیار",
-  "colYoy": "سال‌به‌سال",
-  "colDom": "روزهای عرضه",
-  "colSales": "فروش",
-  "typeDetached": "خانه‌ی مستقل",
-  "typeTownhouse": "تاون‌هاوس",
-  "typeApartment": "آپارتمان",
-  "trendMom": "قیمت معیار نسبت به ماه قبل",
-  "trendYoy": "قیمت معیار نسبت به ماه مشابه سال قبل",
-  "conditionsLabel": "توصیف بورد",
-  "loadFail": "آمار تازه همین حالا بارگذاری نشد. لطفاً اتصالتان را بررسی کنید و صفحه را دوباره بارگذاری کنید — به‌جای عدد کهنه یا ساختگی، هیچ عددی نشان داده نمی‌شود.",
-  "errForm": "لطفاً نام و یک نشانی ایمیل یا شماره‌ی تلفن وارد کنید.",
-  "errSend": "ارسال نشد — لطفاً اتصالتان را بررسی کنید و دوباره تلاش کنید.",
-  "ratesTitle": "نرخ‌های وام مسکن در یک نگاه",
-  "rPolicy": "نرخ سیاستی بانک کانادا",
-  "rPrime": "نرخ پرایم",
-  "rFixed": "بهترین نرخ ثابت ۵ساله",
-  "rVar": "بهترین نرخ متغیر ۵ساله",
-  "trendTableTitle": "ماه‌به‌ماه",
-  "colMonth": "ماه"
- },
- "hi": {
-  "regionNote": "बोर्ड-क्षेत्र के आँकड़े — {board}",
-  "asOf": "{month} तक के आँकड़े",
-  "sourceLine": "स्रोत: {source}",
-  "tBenchmark": "बेंचमार्क कीमत",
-  "tSales": "घरों की बिक्री",
-  "tActive": "सक्रिय लिस्टिंग",
-  "tRatio": "बिक्री-से-सक्रिय अनुपात",
-  "tNew": "नई लिस्टिंग",
-  "tYoy": "एक साल पहले की तुलना में",
-  "tMom": "पिछले महीने की तुलना में",
-  "typesTitle": "घर के प्रकार के अनुसार",
-  "colType": "घर का प्रकार",
-  "colPrice": "बेंचमार्क कीमत",
-  "colYoy": "वर्ष-दर-वर्ष",
-  "colDom": "बाज़ार में दिन",
-  "colSales": "बिक्री",
-  "typeDetached": "अलग घर",
-  "typeTownhouse": "टाउनहाउस",
-  "typeApartment": "अपार्टमेंट",
-  "trendMom": "पिछले महीने की तुलना में बेंचमार्क",
-  "trendYoy": "पिछले साल के उसी महीने की तुलना में बेंचमार्क",
-  "conditionsLabel": "बोर्ड का विवरण",
-  "loadFail": "ताज़ा आँकड़े अभी लोड नहीं हो सके। कृपया अपना कनेक्शन जांचकर फिर से लोड करें — पुराने या गढ़े हुए आँकड़ों के बजाय कोई आँकड़ा नहीं दिखाया गया है।",
-  "errForm": "कृपया अपना नाम और ईमेल पता या फ़ोन नंबर दर्ज करें।",
-  "errSend": "यह नहीं हो पाया — कृपया अपना कनेक्शन जांचकर फिर से प्रयास करें।",
-  "ratesTitle": "बंधक दरों की झलक",
-  "rPolicy": "बैंक ऑफ़ कनाडा नीति दर",
-  "rPrime": "प्राइम दर",
-  "rFixed": "सर्वोत्तम 5-वर्षीय स्थिर दर",
-  "rVar": "सर्वोत्तम 5-वर्षीय परिवर्तनीय दर",
-  "trendTableTitle": "महीने-दर-महीने",
-  "colMonth": "महीना"
- },
- "zh": {
-  "regionNote": "地产局区域数据——{board}",
-  "asOf": "截至{month}的统计",
-  "sourceLine": "来源：{source}",
-  "tBenchmark": "基准价格",
-  "tSales": "房屋销量",
-  "tActive": "在售房源",
-  "tRatio": "销售与在售比率",
-  "tNew": "新上市房源",
-  "tYoy": "与去年同期相比",
-  "tMom": "与上月相比",
-  "typesTitle": "按房型划分",
-  "colType": "房型",
-  "colPrice": "基准价格",
-  "colYoy": "同比",
-  "colDom": "上市天数",
-  "colSales": "销量",
-  "typeDetached": "独立屋",
-  "typeTownhouse": "联排别墅",
-  "typeApartment": "公寓",
-  "trendMom": "基准价格与上月对比",
-  "trendYoy": "基准价格与去年同月对比",
-  "conditionsLabel": "地产局描述",
-  "loadFail": "最新统计暂时无法加载。请检查您的网络连接并重新加载——本页不会显示过期或编造的数字。",
-  "errForm": "请填写您的姓名以及电子邮件地址或电话号码。",
-  "errSend": "提交未成功——请检查您的网络连接后重试。",
-  "ratesTitle": "房贷利率快照",
-  "rPolicy": "加拿大银行政策利率",
-  "rPrime": "优惠利率（Prime）",
-  "rFixed": "最佳5年固定利率",
-  "rVar": "最佳5年浮动利率",
-  "trendTableTitle": "逐月数据",
-  "colMonth": "月份"
- },
- "es": {
-  "regionNote": "Cifras de la región de la junta — {board}",
-  "asOf": "Estadísticas a {month}",
-  "sourceLine": "Fuente: {source}",
-  "tBenchmark": "Precio de referencia",
-  "tSales": "Ventas de viviendas",
-  "tActive": "Anuncios activos",
-  "tRatio": "Ratio ventas/activos",
-  "tNew": "Anuncios nuevos",
-  "tYoy": "frente a un año antes",
-  "tMom": "frente al mes anterior",
-  "typesTitle": "Por tipo de vivienda",
-  "colType": "Tipo de vivienda",
-  "colPrice": "Precio de referencia",
-  "colYoy": "Año tras año",
-  "colDom": "Días en el mercado",
-  "colSales": "Ventas",
-  "typeDetached": "Casa independiente",
-  "typeTownhouse": "Casa adosada",
-  "typeApartment": "Apartamento",
-  "trendMom": "Precio de referencia frente al mes anterior",
-  "trendYoy": "Precio de referencia frente al mismo mes del año pasado",
-  "conditionsLabel": "Descripción de la junta",
-  "loadFail": "Las estadísticas más recientes no se pudieron cargar en este momento. Revisa tu conexión y vuelve a cargar la página: no se muestra ninguna cifra antes que cifras viejas o inventadas.",
-  "errForm": "Por favor agrega tu nombre y un correo electrónico o número de teléfono.",
-  "errSend": "No se pudo enviar — revisa tu conexión e inténtalo de nuevo.",
-  "ratesTitle": "Foto de tasas hipotecarias",
-  "rPolicy": "Tasa de política del Banco de Canadá",
-  "rPrime": "Tasa preferencial (prime)",
-  "rFixed": "Mejor fija a 5 años",
-  "rVar": "Mejor variable a 5 años",
-  "trendTableTitle": "Mes a mes",
-  "colMonth": "Mes"
- }
-};
-    var cmMonths = null, cmFetching = false, cmUnlocked = false;
-    function cmRootEl(){ return document.getElementById("cmRoot"); }
-    function cmLang(){
-      try { if (typeof lang !== "undefined" && CM_STR[lang]) return lang; } catch (e) {}
-      var r = cmRootEl() || document.getElementById("cmHub");
-      var dl = r ? r.getAttribute("data-lang") : null;
-      return (dl && CM_STR[dl]) ? dl : "en";
+    /* ---------- mortgage calculator ---------- */
+    function buildCalcSelects(){
+      keep($("cDown"), function(sel){ [5,10,15,20,25,35].forEach(function(p){ opt(sel, String(p), p + "%"); }); }, "20");
+      keep($("cAmort"), function(sel){ [5,10,15,20,25,30].forEach(function(y){ opt(sel, String(y), String(y)); }); }, "25");
+      keep($("cFreq"), function(sel){ [["monthly","freq_monthly"],["biweekly","freq_biweekly"],["weekly","freq_weekly"]].forEach(function(p){ opt(sel, p[0], T()[p[1]]); }); });
     }
-    function cmT(){ return CM_STR[cmLang()]; }
-    function cmLocale(){ var l = cmLang(); return l === "zh" ? "zh-CN" : l; }
-    function cmFill(s, city, board){ return String(s == null ? "" : s).split("{city}").join(city || "").split("{board}").join(board || ""); }
-    function cmNum(n){ return Number(n).toLocaleString(cmLocale()); }
-    function cmMoney(n){ return "$" + cmNum(Math.round(Number(n))); }
-    function cmPct(n){ var v = Number(n); if (!isFinite(v)) return ""; return (v > 0 ? "+" : "") + v.toLocaleString(cmLocale(), { maximumFractionDigits: 1 }) + "%"; }
-    function cmMonthLabel(ym){ try { return new Intl.DateTimeFormat(cmLocale(), { month: "long", year: "numeric" }).format(new Date(ym + "-02T12:00:00")); } catch (e) { return ym; } }
-    function cmEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-    function cmFetch(done){
-      if (cmMonths) { done(cmMonths); return; }
-      if (cmFetching) { setTimeout(function(){ cmFetch(done); }, 120); return; }
-      cmFetching = true;
-      var ctl = null, timer = null;
-      try { ctl = new AbortController(); timer = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 10000); } catch (e) {}
-      fetch(CM_API + "/api/market/stats", ctl ? { signal: ctl.signal } : undefined).then(function(r){ return r.json(); }).then(function(d){
-        if (timer) clearTimeout(timer);
-        cmFetching = false;
-        cmMonths = (d && d.ok && Array.isArray(d.months) && d.months.length) ? d.months : null;
-        done(cmMonths);
-      }).catch(function(){
-        if (timer) clearTimeout(timer);
-        cmFetching = false;
-        done(null);
-      });
+    function paymentFor(principal, annualPct, years, perYear){
+      var r = Math.pow(1 + annualPct/200, 2/perYear) - 1, n = years * perYear;
+      if (r <= 0) return principal / n;
+      return principal * r / (1 - Math.pow(1 + r, -n));
     }
-    function cmTile(label, value, sub){
-      return '<div class="cm-tile"><div class="cm-tlabel">' + cmEsc(label) + '</div><div class="cm-tvalue">' + cmEsc(value) + '</div>' + (sub ? '<div class="cm-tsub">' + cmEsc(sub) + '</div>' : '') + '</div>';
-    }
-    function cmRenderCity(){
-      var root = cmRootEl(); if (!root) return;
-      var board = root.getAttribute("data-board") || "none";
-      if (!CM_BOARD[board]) return;
-      if (board === "none") {
-        // No board block exists for this city: the baked
-        // insufficient-data state stands; only the board-independent
-        // rate snapshot is rendered into the report region.
-        cmFetch(function(months){
-          if (months) cmRenderRates(months[months.length - 1], root.getAttribute("data-city") || "");
-        });
-        return;
+    function calc(){
+      var price = parseFloat($("cPrice").value) || 0, downPct = parseFloat($("cDown").value) || 20,
+          rate = parseFloat($("cRate").value) || 0, years = parseInt($("cAmort").value, 10) || 25,
+          freq = $("cFreq").value, perYear = freq === "weekly" ? 52 : freq === "biweekly" ? 26 : 12, t = T();
+      var down = price * downPct / 100, base = price - down, ltv = 100 - downPct, premRate = 0;
+      if (price >= EH_RULES.insureCeiling) premRate = 0; /* insured mortgages are not available at $1.5M or more */
+      else if (ltv > 80 && ltv <= 85) premRate = EH_RULES.cmhcPremiumLtv85; else if (ltv > 85 && ltv <= 90) premRate = EH_RULES.cmhcPremiumLtv90; else if (ltv > 90) premRate = EH_RULES.cmhcPremiumLtv95;
+      if (premRate > 0 && years > 25) premRate += EH_RULES.cmhcAmortSurcharge; /* CMHC adds 0.20 pts when amortization exceeds 25 years */
+      var premium = base * premRate, principal = base + premium;
+      var pay = paymentFor(principal, rate, years, perYear), total = pay * years * perYear;
+      $("payLabel").textContent = t["pay_" + freq];
+      $("oPay").textContent = fmt(pay); $("oMort").textContent = fmt(principal);
+      $("cmhcRow").style.display = premium > 0 ? "" : "none"; $("oCmhc").textContent = fmt(premium);
+      $("oInt").textContent = fmt(total - principal); $("oTotal").textContent = fmt(total);
+      var qual = paymentFor(principal, Math.max(rate + 2, EH_RULES.stressBenchmarkPct), years, 12); /* qualifying rate: contract + 2% or the 5.25% federal benchmark, whichever is higher */
+      $("stressNote").textContent = fill(t.stress, {x: fmt(qual)});
+      var cw = $("calcWarn");
+      if (cw) {
+        var minDown = price <= EH_RULES.downTier1 ? price * 0.05 : price < EH_RULES.insureCeiling ? 25000 + (price - EH_RULES.downTier1) * 0.10 : price * 0.20;
+        if (price > 0 && price >= EH_RULES.insureCeiling && downPct < 20) { cw.textContent = t.calc_warn_insure; cw.style.display = ""; }
+        else if (price > 0 && down < minDown - 0.01) { cw.textContent = fill(t.calc_warn_min, {x: fmt(minDown)}); cw.style.display = ""; }
+        else cw.style.display = "none";
       }
-      var t = cmT(), city = root.getAttribute("data-city") || "";
-      cmFetch(function(months){
-        var fail = document.getElementById("cmLoadFail");
-        var latest = months ? months[months.length - 1] : null;
-        var blk = latest ? latest[board] : null;
-        if (!blk) { if (fail) fail.hidden = false; return; }
-        if (fail) fail.hidden = true;
-        var tiles = "";
-        if (blk.benchmark != null) {
-          var subs = [];
-          if (blk.benchmarkYoyPct != null) subs.push(cmPct(blk.benchmarkYoyPct) + " " + t.tYoy);
-          if (blk.benchmarkMomPct != null) subs.push(cmPct(blk.benchmarkMomPct) + " " + t.tMom);
-          tiles += cmTile(t.tBenchmark, cmMoney(blk.benchmark), subs.join(" · "));
-        }
-        if (blk.sales != null) tiles += cmTile(t.tSales, cmNum(blk.sales), blk.salesYoyPct != null ? cmPct(blk.salesYoyPct) + " " + t.tYoy : "");
-        if (blk.activeListings != null) tiles += cmTile(t.tActive, cmNum(blk.activeListings), "");
-        if (blk.salesToActivePct != null) tiles += cmTile(t.tRatio, cmPct(blk.salesToActivePct).replace("+", ""), "");
-        if (blk.newListings != null) tiles += cmTile(t.tNew, cmNum(blk.newListings), "");
-        var tilesEl = document.getElementById("cmTiles");
-        if (tilesEl) tilesEl.innerHTML = tiles;
-        var noteEl = document.getElementById("cmRegionNote");
-        if (noteEl) noteEl.textContent = cmFill(t.regionNote, city, CM_BOARD[board]);
-        var srcEl = document.getElementById("cmSource");
-        if (srcEl) srcEl.textContent = (blk.source ? cmFill(t.sourceLine, city, CM_BOARD[board]).replace("{source}", blk.source) + " · " : "") + cmFill(t.asOf, city, CM_BOARD[board]).replace("{month}", cmMonthLabel(latest.month));
-        var condEl = document.getElementById("cmConditions");
-        if (condEl) { condEl.textContent = blk.conditions ? t.conditionsLabel + ": " + blk.conditions : ""; }
-        cmRenderReport(months, board, city);
-      });
     }
-    function cmRenderReport(months, board, city){
-      var t = cmT();
-      var latest = months[months.length - 1];
-      var blk = latest[board] || {};
-      /* by-type table — a row renders only when the payload carries
-         that type; the DOM column exists only when a type has it */
-      var typesEl = document.getElementById("cmTypes");
-      if (typesEl) {
-        var types = blk.types || {};
-        var order = [["detached", t.typeDetached], ["townhouse", t.typeTownhouse], ["apartment", t.typeApartment]];
-        var hasDom = order.some(function(o){ return types[o[0]] && types[o[0]].dom != null; });
-        var h = '<table class="cm-table"><thead><tr><th>' + cmEsc(t.colType) + '</th><th>' + cmEsc(t.colPrice) + '</th><th>' + cmEsc(t.colYoy) + '</th>' + (hasDom ? '<th>' + cmEsc(t.colDom) + '</th>' : '') + '<th>' + cmEsc(t.colSales) + '</th></tr></thead><tbody>';
-        var rows = 0;
-        order.forEach(function(o){
-          var ty = types[o[0]]; if (!ty || ty.price == null) return;
-          rows++;
-          h += '<tr><td>' + cmEsc(o[1]) + '</td><td>' + cmEsc(cmMoney(ty.price)) + '</td><td>' + cmEsc(ty.yoyPct != null ? cmPct(ty.yoyPct) : "—") + '</td>' + (hasDom ? '<td>' + cmEsc(ty.dom != null ? cmNum(ty.dom) : "—") + '</td>' : '') + '<td>' + cmEsc(ty.sales != null ? cmNum(ty.sales) : "—") + '</td></tr>';
-        });
-        h += '</tbody></table>';
-        typesEl.innerHTML = rows ? h : "";
-        var tt = document.getElementById("cmTypesTitle");
-        if (tt) tt.hidden = !rows;
-      }
-      /* month-by-month trend — only the months the payload carries */
-      var trendEl = document.getElementById("cmTrend");
-      if (trendEl) {
-        var th = '<table class="cm-table"><thead><tr><th>' + cmEsc(t.colMonth) + '</th><th>' + cmEsc(t.colPrice) + '</th><th>' + cmEsc(t.colSales) + '</th><th>' + cmEsc(t.tActive) + '</th></tr></thead><tbody>';
-        months.forEach(function(mo){
-          var b = mo[board] || {};
-          th += '<tr><td>' + cmEsc(cmMonthLabel(mo.month)) + '</td><td>' + cmEsc(b.benchmark != null ? cmMoney(b.benchmark) : "—") + '</td><td>' + cmEsc(b.sales != null ? cmNum(b.sales) : "—") + '</td><td>' + cmEsc(b.activeListings != null ? cmNum(b.activeListings) : "—") + '</td></tr>';
-        });
-        th += '</tbody></table>';
-        trendEl.innerHTML = th;
-      }
-      cmRenderRates(latest, city);
-    }
-    /* rate snapshot — from the latest month's rates block; the
-       rates are board-independent, so this also serves the
-       insufficient-data city page */
-    function cmRenderRates(latest, city){
-      var t = cmT();
-      var ratesEl = document.getElementById("cmRates");
-      if (!ratesEl || !latest) return;
-      var rt = latest.rates || {};
-      var rrows = [[t.rPolicy, rt.policyRate], [t.rPrime, rt.prime], [t.rFixed, rt.bestFixed5], [t.rVar, rt.bestVariable5]].filter(function(r){ return r[1] != null; });
-      if (rrows.length) {
-        var rh = '<table class="cm-table"><tbody>';
-        rrows.forEach(function(r){ rh += '<tr><td>' + cmEsc(r[0]) + '</td><td>' + cmEsc(Number(r[1]).toLocaleString(cmLocale(), { maximumFractionDigits: 2 }) + "%") + '</td></tr>'; });
-        rh += '</tbody></table>';
-        if (rt.source) rh += '<p class="cm-src">' + cmEsc(cmFill(t.sourceLine, city, "").replace("{source}", rt.source)) + '</p>';
-        ratesEl.innerHTML = rh;
-      } else ratesEl.innerHTML = "";
-      var rt2 = document.getElementById("cmRatesTitle");
-      if (rt2) rt2.hidden = !rrows.length;
-    }
-    function cmRenderHub(){
-      var hub = document.getElementById("cmHub"); if (!hub) return;
-      cmFetch(function(months){
-        if (!months) return;
-        var latest = months[months.length - 1];
-        hub.querySelectorAll(".cm-card").forEach(function(card){
-          var b = card.getAttribute("data-board");
-          var blk = b && b !== "none" ? latest[b] : null;
-          var benchEl = card.querySelector(".cm-card-bench");
-          var asofEl = card.querySelector(".cm-card-asof");
-          if (blk && blk.benchmark != null && benchEl) benchEl.textContent = cmMoney(blk.benchmark);
-          if (blk && asofEl) asofEl.textContent = cmFill(cmT().asOf, "", "").replace("{month}", cmMonthLabel(latest.month));
-        });
-      });
-    }
-    function cmRender(){ cmRenderCity(); cmRenderHub(); }
-    function renderKnowledge(){ cmRender(); }
-    /* capture form — mirrors the valuation form's Turnstile token
-       read; success unlocks the already-rendered report region */
-    (function(){
-      var form = document.getElementById("cmForm");
-      if (!form) return;
-      form.addEventListener("submit", function(ev){
-        ev.preventDefault();
-        var t = cmT();
-        var root = cmRootEl();
-        var name = (document.getElementById("cmName") || {}).value || "";
-        var email = (document.getElementById("cmEmail") || {}).value || "";
-        var phone = (document.getElementById("cmPhone") || {}).value || "";
-        var hp = (document.getElementById("cmHoney") || {}).value || "";
-        var errEl = document.getElementById("cmFormErr");
-        function fail(msg){ if (errEl) { errEl.textContent = msg; errEl.hidden = false; } }
-        if (!name.trim() || (!email.trim() && !phone.trim())) { fail(t.errForm); return; }
-        if (errEl) errEl.hidden = true;
-        var tok = "";
-        var tin = form.querySelector('input[name="cf-turnstile-response"]');
-        if (tin && tin.value) tok = tin.value;
-        if (!tok && window.turnstile && turnstile.getResponse) { var el = form.querySelector(".cf-turnstile"); if (el) { try { tok = turnstile.getResponse(el) || ""; } catch (e) {} } }
-        var btn = document.getElementById("cmBtn");
-        if (btn) btn.disabled = true;
-        fetch(CM_API + "/api/market/report-request", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: name, email: email, phone: phone, city: root ? root.getAttribute("data-slug") : "", lang: cmLang(), turnstileToken: tok, hp: hp })
-        }).then(function(r){ return r.json(); }).then(function(d){
-          if (btn) btn.disabled = false;
-          if (d && d.ok) {
-            cmUnlocked = true;
-            var rep = document.getElementById("cmReport");
-            var gate = document.getElementById("cmGate");
-            if (gate) gate.hidden = true;
-            if (rep) { rep.hidden = false; try { rep.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }
-          } else fail(t.errSend);
-        }).catch(function(){
-          if (btn) btn.disabled = false;
-          fail(t.errSend);
-        });
-      });
-      var printBtn = document.getElementById("cmPrint");
-      if (printBtn) printBtn.addEventListener("click", function(){ window.print(); });
-    })();
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", cmRender);
-    else cmRender();
-
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
+    /* ---------- buy vs rent ---------- */
+    function bvrCalc(){
+      var t = T();
+      var price = Math.max(0, numVal("bvPrice", 800000)), downPct = Math.min(100, Math.max(0, numVal("bvDown", 20))), rate = Math.max(0, numVal("bvRate", 4.79)),
+          amort = Math.max(1, Math.round(numVal("bvAmort", 25))), taxYr = Math.max(0, numVal("bvTax", 4200)),
+          strataMo = Math.max(0, numVal("bvStrata", 350)), appr = numVal("bvAppr", 3), rentMo = Math.max(0, numVal("bvRent", 2600)),
+          rentInc = numVal("bvRentInc", 2), yrs = Math.min(30, Math.max(1, Math.round(numVal("bvYears", 10))));
+      var down = price * downPct / 100, L = Math.max(0, price - down);
+      var P = L > 0 ? paymentFor(L, rate, amort, 12) : 0;
+      var r = Math.pow(1 + rate / 200, 2 / 12) - 1;
+      function balAt(m){
+        if (L <= 0) return 0;
+        if (r <= 0) return Math.max(0, L - P * m);
+        return Math.max(0, L * Math.pow(1 + r, m) - P * ((Math.pow(1 + r, m) - 1) / r));
+      }
+      var rentCum = 0, spentCum = down, rows = "", lastEquity = Math.max(0, price - L);
+      for (var y = 1; y <= yrs; y++){
+        var bal = balAt(Math.min(y, amort) * 12);
+        var payYr = y <= amort ? P * 12 : 0;
+        rentCum += rentMo * 12 * Math.pow(1 + rentInc / 100, y - 1);
+        spentCum += payYr + taxYr + strataMo * 12;
+        var value = price * Math.pow(1 + appr / 100, y);
+        var equity = value - bal; lastEquity = equity;
+        rows += "<tr><td data-th=\"" + esc(t.bv_th_year) + "\">" + y + "</td>" +
+          "<td data-th=\"" + esc(t.bv_th_rent) + "\">" + fmt(rentCum) + "</td>" +
+          "<td data-th=\"" + esc(t.bv_th_spent) + "\">" + fmt(spentCum) + "</td>" +
+          "<td data-th=\"" + esc(t.bv_th_value) + "\">" + fmt(value) + "</td>" +
+          "<td data-th=\"" + esc(t.bv_th_bal) + "\">" + fmt(bal) + "</td>" +
+          "<td data-th=\"" + esc(t.bv_th_equity) + "\">" + fmt(equity) + "</td></tr>";
+      }
+      $("bvBody").innerHTML = rows;
+      var costBuy = spentCum - lastEquity, diff = rentCum - costBuy;
+      $("bvCostRentL").textContent = fill(t.bv_cost_rent, {n: yrs});
+      $("bvEquityL").textContent = fill(t.bv_equity, {n: yrs});
+      $("bvCostRent").textContent = fmt(rentCum);
+      $("bvSpent").textContent = fmt(spentCum);
+      $("bvEquity").textContent = fmt(lastEquity);
+      $("bvCostBuy").textContent = fmt(costBuy);
+      var vd = $("bvVerdict");
+      if (Math.abs(diff) < Math.max(rentCum, costBuy, 1) * 0.02){ vd.className = "verdict"; vd.textContent = fill(t.bv_tie, {n: yrs}); }
+      else if (diff > 0){ vd.className = "verdict"; vd.textContent = fill(t.bv_win_buy, {x: fmt(diff), n: yrs}); }
+      else { vd.className = "verdict rent"; vd.textContent = fill(t.bv_win_rent, {x: fmt(-diff), n: yrs}); }
+    }
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -1384,10 +1074,11 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      renderAssistantLang(); renderKnowledge();
+      bvrCalc(); renderAssistantLang();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
+    ["bvPrice","bvDown","bvRate","bvAmort","bvTax","bvStrata","bvAppr","bvRent","bvRentInc","bvYears"].forEach(function(id){ $(id).addEventListener("input", bvrCalc); $(id).addEventListener("change", bvrCalc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1475,7 +1166,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });

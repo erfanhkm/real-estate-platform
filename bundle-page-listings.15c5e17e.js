@@ -1,61 +1,164 @@
-    /* ---------- Knowledge Center: expandable article cards ---------- */
-    window.kcToggle = function(btn){
-      var body = btn.parentElement.querySelector(".kc-body");
-      if (!body) return;
-      if (body.hasAttribute("hidden")){
-        body.removeAttribute("hidden");
-        btn.textContent = btn.getAttribute("data-less");
-        btn.setAttribute("aria-expanded", "true");
-      } else {
-        body.setAttribute("hidden", "");
-        btn.textContent = btn.getAttribute("data-more");
-        btn.setAttribute("aria-expanded", "false");
-      }
-    };
-    /* PA2-SEO02 (SEO-02 bundle split): KC_AREAS / KC_EXPLAIN now live in
-       per-language files bundle-kc-data-<lang>.<hash>.js (registry
-       window.KC_DATA). Every KC-family page statically loads its own
-       language file before this bundle, so the initial render below is
-       synchronous and identical to before. On an in-page language switch
-       to a language whose data is not loaded yet, renderKnowledge keeps
-       the original fallback (English) and lazy-loads that language's
-       file, re-rendering on arrival. */
-    var KC_DATA_FILES = {
-      en: "bundle-kc-data-en.854a204b.js",
-      fa: "bundle-kc-data-fa.e2235e36.js",
-      hi: "bundle-kc-data-hi.6cbafad6.js",
-      zh: "bundle-kc-data-zh.1617816e.js",
-      es: "bundle-kc-data-es.d32b2097.js"
-    };
-    var kcLoading = {}, kcWaiters = {};
-    function kcHas(l){ var d = window.KC_DATA; return !!(d && d.loaded && d.loaded[l]); }
-    function loadKcLang(l){
-      if (kcHas(l) || kcLoading[l] || !KC_DATA_FILES[l]) return;
-      kcLoading[l] = true;
-      var sc = document.createElement("script");
-      sc.src = KC_DATA_FILES[l];
-      sc.onload = function(){ kcLoading[l] = false; var w = kcWaiters[l] || []; kcWaiters[l] = []; for (var i = 0; i < w.length; i++) w[i](); };
-      sc.onerror = function(){ kcLoading[l] = false; };
-      document.head.appendChild(sc);
+    /* ---------- listing cards ---------- */
+    function monthlyCost(l){
+      // Self-contained on purpose: paymentFor() lives in the calculator module,
+      // which is not present on every page this card/dialog code ships to.
+      var principal = l.price * 0.8;
+      var rate = parseFloat(window.__portalRate); if (!(rate > 0 && rate < 25)) rate = 4.79;
+      var r = Math.pow(1 + rate / 200, 2 / 12) - 1, n = 25 * 12;
+      var mort = principal * r / (1 - Math.pow(1 + r, -n));
+      var strata = l.strata || 0;
+      var tax = (l.tax || 0) / 12;
+      var heat = { condo: 75, townhouse: 120, house: 240 }[l.type] || 100;
+      return { mort: mort, strata: strata, tax: tax, heat: heat, total: mort + strata + tax + heat };
     }
-    function renderKnowledge(){
-      if (!kcHas(lang)) {
-        if (!kcWaiters[lang]) kcWaiters[lang] = [];
-        if (kcWaiters[lang].indexOf(renderKnowledge) === -1) kcWaiters[lang].push(renderKnowledge);
-        loadKcLang(lang);
-      }
-      var d = window.KC_DATA || { areas: {}, explain: {} };
-      var a = d.areas || {}, e = d.explain || {};
-      /* Assign only when a value is actually available: on a switch to a
-         not-yet-loaded language (from a non-English page the English
-         fallback may not be resident either), the current content stays
-         in place until the language file arrives and the waiter above
-         re-renders — never a blanked section, including on load error.
-         (QC D1 fix.) */
-      var av = a[lang] || a.en, ev = e[lang] || e.en;
-      if (av !== undefined) $("kcAreas").innerHTML = av;
-      if (ev !== undefined) $("kcExplain").innerHTML = ev;
+    function descTeaser(s){ // FIX-C1 #9 (Campaign 1): card teasers end at a word boundary with an ellipsis \u2014 the raw CSS line-clamp cut them mid-word; the detail modal always shows the full text
+      s = String(s || "");
+      if (s.length <= 110) return s;
+      var cut = s.slice(0, 110), sp = cut.lastIndexOf(" ");
+      if (sp > 60) cut = cut.slice(0, sp);
+      return cut + "\u2026";
     }
+    function cardHTML(l, why){
+      var t = T();
+      var specs = "<span><b>"+esc(l.beds)+"</b> "+t.beds+"</span><span><b>"+esc(l.baths)+"</b> "+t.baths+"</span>" +
+        (l.sqft ? "<span><b>"+Number(l.sqft).toLocaleString(numLoc())+"</b> "+t.sqft+"</span>" : "") +
+        (l.strata ? "<span><b>"+fmt(l.strata)+"</b> "+t.strata_mo+"</span>" : "");
+      var preHTML = "";
+      if (l.pt === "presale"){
+        var pbits = [];
+        if (l.project) pbits.push(esc(l.project));
+        if (l.developer) pbits.push(esc(l.developer));
+        if (l.completion) pbits.push(esc(t.completion) + " " + esc(l.completion));
+        if (l.depositPct) pbits.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
+        preHTML = '<div style="margin-top:6px;font-size:13.5px;color:#96762f">' + pbits.join(" · ") + "</div>" +
+          ((l.assignment && l.originalPrice && l.price < l.originalPrice) ? '<div style="font-size:13.5px;color:#0e7a4f;font-weight:600">💎 ' + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig) + "</div>" : (l.assignment ? '<div class="mut" style="font-size:13px">' + esc(t.assignment_ok) + "</div>" : ""));
+      }
+      var whyHTML = why ? '<div class="why">'+why.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+"</div>" : "";
+      var cmpBtn = "";
+      if (typeof cmpSel !== "undefined" && typeof renderCompare === "function"){
+        var cOn = cmpSel.indexOf(l.mls) !== -1;
+        var cMax = !cOn && cmpSel.length >= 4;
+        cmpBtn = '<button type="button" class="btn '+(cOn ? "btn-line" : "btn-spruce")+' cmp-card-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(cOn ? "true" : "false")+'" style="padding:8px 15px;font-size:14.5px"'+(cMax ? " disabled" : "")+">"+esc(cOn ? t.cmp_remove : t.cmp_add)+"</button>";
+      }
+      return '<article class="card"><div class="ph"><img src="'+esc(l.photo)+'" alt="'+esc(t["type_"+l.type] || l.type)+" — "+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
+        '<span class="badge'+(statusKey(l)==="active"?"":" "+statusKey(l))+'">'+(l.pt==="presale" ? "🏗️ "+esc(t.presale) : esc(t[statusKey(l)]))+'</span><button type="button" class="save-btn" data-save="'+esc(l.mls)+'" aria-pressed="false" aria-label="Save this home">♡</button></div>' +
+        '<div class="body"><div class="price">'+fmt(l.price)+'</div><div class="mo" style="color:#96762f;font-size:14px;margin-top:1px">≈ '+fmt(Math.round(monthlyCost(l).total))+' '+esc(t.est_mo)+'</div><div class="addr">'+esc(l.street)+'</div><div class="city">'+esc(t.cities[l.city] || l.city)+", BC · "+esc(l.postal)+"</div>" +
+        '<div class="specs">'+specs+'</div>'+preHTML+'<p class="desc">'+esc(descTeaser(l.desc[lang]||l.desc.en))+"</p>"+whyHTML +
+        '<div class="foot"><span class="mls">MLS® '+esc(l.mls)+" · "+esc(domOf(l))+" "+t.dom+'</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" style="padding:8px 15px;font-size:14.5px" data-open-listing="'+esc(l.mls)+'">'+esc(t.view)+"</button>"+cmpBtn+"</span></div></div></article>";
+    }
+    function filteredListings(){
+      var q = $("q").value.trim().toLowerCase(), city = $("fCity").value, type = $("fType").value,
+          price = $("fPrice").value, beds = parseInt($("fBeds").value||"0",10), sort = $("fSort").value;
+      var out = LISTINGS.filter(function(l){
+        if (city && l.city !== city) return false;
+        if (type && l.type !== type) return false;
+        if (price && l.price > parseInt(price,10)) return false;
+        if (l.beds < beds) return false;
+        if (q){ var hay = (l.street+" "+l.city+" "+l.mls+" "+(l.postal||"")+" "+(l.project||"")+" "+(l.developer||"")+" "+["en","fa","hi","zh","es"].map(function(L){ var cc = I18N[L] && I18N[L].cities; return cc ? (cc[l.city] || "") : ""; }).join(" ")).toLowerCase(); if (hay.indexOf(q) === -1) return false; }
+        if (document.getElementById("fPresale") && document.getElementById("fPresale").checked && l.pt !== "presale") return false;
+        return true;
+      });
+      if (sort === "price-asc") out.sort(function(a,b){return a.price-b.price;});
+      if (sort === "price-desc") out.sort(function(a,b){return b.price-a.price;});
+      if (sort === "newest") out.sort(function(a,b){return b.listed.localeCompare(a.listed);});
+      if (sort === "dom") out.sort(function(a,b){return domOf(b)-domOf(a);});
+      return out;
+    }
+    /* SB-5 F-071: filter state <-> URL query params, so a filtered view is
+       shareable and bookmarkable. The URL initialises the controls once at
+       boot; afterwards every render mirrors the controls into the URL via
+       history.replaceState (no history spam, no reload). Values that do
+       not match a real option are ignored; defaults stay out of the URL. */
+    function filtersFromUrl(){
+      var p = new URLSearchParams(window.location.search);
+      function setSel(id, val){
+        var el = $(id); if (!el || val === null) return;
+        for (var i = 0; i < el.options.length; i++) { if (el.options[i].value === val) { el.value = val; return; } }
+      }
+      var q = p.get("q"); if (q !== null) $("q").value = String(q).slice(0, 200);
+      setSel("fCity", p.get("city")); setSel("fType", p.get("type")); setSel("fPrice", p.get("price"));
+      setSel("fBeds", p.get("beds")); setSel("fSort", p.get("sort"));
+      var pre = p.get("presale"); if (pre !== null) $("fPresale").checked = (pre === "1" || pre === "true");
+    }
+    function syncFiltersToUrl(){
+      try {
+        var p = new URLSearchParams(), v;
+        v = $("q").value.trim(); if (v) p.set("q", v);
+        v = $("fCity").value; if (v) p.set("city", v);
+        v = $("fType").value; if (v) p.set("type", v);
+        v = $("fPrice").value; if (v) p.set("price", v);
+        v = $("fBeds").value; if (v && v !== "0") p.set("beds", v);
+        v = $("fSort").value; if (v && v !== "featured") p.set("sort", v);
+        if ($("fPresale") && $("fPresale").checked) p.set("presale", "1");
+        var qs = p.toString(), url = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+        if (url !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(null, "", url);
+      } catch(e){}
+    }
+
+    function renderListings(){
+      var list = filteredListings(), t = T();
+      /* SB-5 F-069: the announced count is the number of cards actually
+         rendered. A listing whose card fails to build is logged and left
+         out of BOTH the grid and the count, never silently swallowed. */
+      var cards = [];
+      list.forEach(function(l){
+        var h = null, threw = false;
+        try { h = cardHTML(l, null); } catch(e){ threw = true; if (window.console && console.warn) console.warn("SB-5: cardHTML failed for listing " + (l && l.mls), e); }
+        if (h) cards.push(h);
+        else if (!threw && window.console && console.warn) console.warn("SB-5: cardHTML returned no HTML for listing " + (l && l.mls));
+      });
+      $("resultCount").textContent = fill(t.results, {n: cards.length});
+      $("grid").innerHTML = cards.length ? cards.join("") : '<div class="empty">'+esc(t.no_results)+"</div>";
+      syncFiltersToUrl();
+    }
+
+    /* ---------- detail dialog ---------- */
+    var dlg = $("dlg"), current = null;
+    window.openListing = function(mls){
+      var l = LISTINGS.filter(function(x){ return x.mls === mls; })[0]; if (!l) return; current = l; var t = T();
+      try { window.__listingMls = l.mls; } catch(e){} // Pack CallTagOutcome ADD-1: the call-intent hook (accounts block) reads the open dialog's listing
+      $("dImg").src = l.photo; $("dImg").alt = l.street + ", " + l.city;
+      var b = $("dBadge"); b.textContent = t[statusKey(l)]; b.className = "badge" + (statusKey(l) === "active" ? "" : " " + statusKey(l));
+      $("dPrice").textContent = fmt(l.price); $("dAddr").textContent = l.street; $("dCity").textContent = (t.cities[l.city] || l.city) + ", BC · " + l.postal;
+      function kv(label, val){ return "<div><span>"+esc(label)+"</span><b>"+esc(val)+"</b></div>"; }
+      $("dKv").innerHTML =
+        kv(t.m_type, t["type_"+l.type] || l.type) + kv(t.d_beds, l.beds) + kv(t.m_baths, l.baths) +
+        kv(t.m_interior, l.sqft ? Number(l.sqft).toLocaleString(numLoc())+" "+t.sqft : t.na) +
+        kv(t.m_lot, l.lot ? Number(l.lot).toLocaleString(numLoc())+" "+t.sqft : t.na_ap) +
+        kv(t.m_year, l.year || t.na) + kv(t.m_parking, (t["parking_"+l.parking] || "—") + (l.stalls ? fill(t.stalls, {n: l.stalls}) : "")) +
+        kv(t.m_strata, l.strata ? fmt(l.strata) : t.na_ap) + kv(t.m_dom, domOf(l)) + kv(t.m_listed, l.listed) + kv(t.m_mls, l.mls);
+      var mc = monthlyCost(l);
+      $("dMonthly").innerHTML = '<div style="margin-top:14px;background:#fbf6e9;border:1px solid #e7d9b4;border-radius:12px;padding:12px 14px;color:#2a251c">' +
+        '<div style="font-weight:700;margin-bottom:6px;color:#0b0b0b">💰 ' + esc(t.mc_title) + ': ≈ ' + fmt(Math.round(mc.total)) + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px">' +
+        '<span>' + esc(t.mc_mort) + '</span><b>' + fmt(Math.round(mc.mort)) + '</b>' +
+        (mc.strata ? '<span>' + esc(t.m_strata) + '</span><b>' + fmt(mc.strata) + '</b>' : "") +
+        '<span>' + esc(t.mc_tax) + '</span><b>' + fmt(Math.round(mc.tax)) + '</b>' +
+        '<span>' + esc(t.mc_heat) + '</span><b>' + fmt(mc.heat) + '</b></div>' +
+        '<div style="font-size:12px;color:#6e685b;margin-top:6px">' + esc(t.mc_note) + '</div></div>';
+      $("dFeat").innerHTML = l.features.map(function(f){ return "<span>"+esc(t.features[f]||f)+"</span>"; }).join("");
+      if (l.pt === "presale"){
+        var pchips = [];
+        if (l.project) pchips.push("🏗️ " + esc(l.project));
+        if (l.completion) pchips.push(esc(t.completion) + " " + esc(l.completion));
+        if (l.depositPct) pchips.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
+        if (l.assignment && l.originalPrice && l.price < l.originalPrice) pchips.push("💎 " + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig));
+        else if (l.assignment) pchips.push(esc(t.assignment_ok));
+        if (pchips.length) $("dFeat").innerHTML += pchips.map(function(x){ return "<span>" + x + "</span>"; }).join("");
+      }
+      $("dDesc").textContent = l.desc[lang] || l.desc.en;
+      $("dAsk").href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(fill(t.ask_subject, {mls: l.mls, addr: l.street + ", " + l.city}));
+      $("dTour").style.display = "none"; // Pack PortalAddLeadViewingFix (2026-11-12): was the `hidden` property — .btn{display:inline-block} in the page CSS defeats the UA [hidden] rule, so the button stayed VISIBLE on listings with no tour at all, and clicking it closed the dialog then silently did nothing (getTour -> null). Inline display toggling cannot be defeated by the class rule.
+      if (typeof getTour === "function") getTour(l.mls, function(tour){
+        if (tour && tour.enabled && Array.isArray(tour.rooms) && tour.rooms.length && current === l) $("dTour").style.display = "";
+      });
+      $("dTour").onclick = function(){ openTour(l.mls); };
+      var tourCloseEl = $("tourClose"); if (tourCloseEl) tourCloseEl.onclick = closeTour;
+      try { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open",""); } catch(e){}
+    };
+    $("dClose").addEventListener("click", function(){ dlg.close(); });
+    dlg.addEventListener("close", function(){ try { window.__listingMls = ""; } catch(e){} }); // Pack CallTagOutcome ADD-1
+    dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
     /* ---------- AI tools dropdown ---------- */
@@ -1044,6 +1147,90 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       var a = e.target && e.target.closest ? e.target.closest("a[href^='#']") : null;
       if (a) setAi(false);
     });
+    /* ---------- compare homes (reads only the LISTINGS data above) ---------- */
+    var cmpSel = (function(){ // Pack PortalAddLeadViewingFix rider (2026-11-12): was a hard-coded [LISTINGS[0], LISTINGS[1]] pre-seed on every load, discarding the visitor's own selection; the tray now starts EMPTY and persists the visitor's picks in localStorage
+      try { var saved = JSON.parse(localStorage.getItem("erfan-cmp") || "[]"); if (Array.isArray(saved)) return saved.filter(function(m){ return LISTINGS.some(function(l){ return l.mls === m; }); }).slice(0, 4); } catch(e){}
+      return [];
+    })();
+    function cmpSave(){ try { localStorage.setItem("erfan-cmp", JSON.stringify(cmpSel)); } catch(e){} }
+    function cmpRows(t){
+      return [
+        ["cmp_photo", function(l){ return '<img class="cmp-img" src="'+esc(l.photo)+'" alt="'+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />'; }],
+        ["m_price", function(l){ return "<b>"+fmt(l.price)+"</b>"; }],
+        ["cmp_ppsf", function(l){ return l.sqft ? fmt(Math.round(l.price / l.sqft)) : "—"; }],
+        ["cmp_address", function(l){ return esc(l.street); }],
+        ["f_city", function(l){ return esc(t.cities[l.city] || l.city); }],
+        ["m_type", function(l){ return esc(t["type_"+l.type]); }],
+        ["d_beds", function(l){ return String(l.beds); }],
+        ["m_baths", function(l){ return String(l.baths); }],
+        ["m_interior", function(l){ return l.sqft ? l.sqft.toLocaleString(numLoc())+" "+esc(t.sqft) : "—"; }],
+        ["m_lot", function(l){ return l.lot ? l.lot.toLocaleString(numLoc())+" "+esc(t.sqft) : "—"; }],
+        ["m_year", function(l){ return l.year ? String(l.year) : "—"; }],
+        ["m_strata", function(l){ return l.strata ? fmt(l.strata) : "—"; }],
+        ["m_parking", function(l){ return esc(t["parking_"+l.parking]) + fill(t.stalls, {n: l.stalls}); }],
+        ["cmp_status", function(l){ return esc(t[statusKey(l)]); }],
+        ["m_dom", function(l){ return String(domOf(l)); }],
+        ["m_mls", function(l){ return esc(l.mls); }],
+        ["m_features", function(l){ return '<div class="chips">'+l.features.map(function(f){ return "<span>"+esc(t.features[f]||f)+"</span>"; }).join("")+"</div>"; }]
+      ];
+    }
+    function renderCompare(){
+      var t = T();
+      $("cmpPicker").innerHTML = LISTINGS.map(function(l){
+        var on = cmpSel.indexOf(l.mls) !== -1;
+        var maxed = !on && cmpSel.length >= 4;
+        return '<div class="cmp-pick'+(on ? " on" : "")+'"><img src="'+esc(l.photo)+'" alt="'+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
+          '<div class="cmp-pick-body"><div class="cmp-price">'+fmt(l.price)+'</div><div class="cmp-addr">'+esc(l.street)+'</div>' +
+          '<div class="cmp-meta">'+esc(t.cities[l.city] || l.city)+" · "+l.beds+" "+esc(t.beds)+" · "+l.baths+" "+esc(t.baths)+'</div>' +
+          '<button type="button" class="btn '+(on ? "btn-line" : "btn-spruce")+' cmp-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(on ? "true" : "false")+'"'+(maxed ? " disabled" : "")+">"+esc(on ? t.cmp_remove : t.cmp_add)+"</button>" +
+          "</div></div>";
+      }).join("");
+      $("cmpPicker").querySelectorAll(".cmp-toggle").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var mls = btn.getAttribute("data-mls"), i = cmpSel.indexOf(mls);
+          if (i !== -1) cmpSel.splice(i, 1);
+          else if (cmpSel.length < 4) cmpSel.push(mls);
+          renderCompare(); syncCmpCardButtons();
+        });
+      });
+      cmpSel = cmpSel.filter(function(m){ return LISTINGS.some(function(l){ return l.mls === m; }); });
+      cmpSave(); // Pack PortalAddLeadViewingFix rider: renderCompare runs after every selection mutation (picker toggle, card toggle, clear), so persisting here covers all paths
+      var sel = LISTINGS.filter(function(l){ return cmpSel.indexOf(l.mls) !== -1; });
+      $("cmpCount").textContent = fill(t.cmp_count, {n: sel.length});
+      if (sel.length < 2){
+        $("cmpTableWrap").innerHTML = '<div class="empty">'+esc(t.cmp_need)+"</div>";
+        return;
+      }
+      var html = '<div class="tbl-scroll"><table class="cmp-table"><thead><tr><th scope="col">'+esc(t.cmp_home)+"</th>" +
+        sel.map(function(l){ return '<th scope="col">'+esc(l.street)+'<div class="mls">'+esc(t.cities[l.city] || l.city)+" · MLS® "+esc(l.mls)+"</div></th>"; }).join("") +
+        "</tr></thead><tbody>";
+      cmpRows(t).forEach(function(row){
+        html += '<tr><th scope="row">'+esc(t[row[0]])+"</th>" +
+          sel.map(function(l){ return '<td data-th="'+esc(l.street)+'">'+row[1](l)+"</td>"; }).join("") + "</tr>";
+      });
+      html += "</tbody></table></div>";
+      $("cmpTableWrap").innerHTML = html;
+    }
+    $("cmpClear").addEventListener("click", function(){ cmpSel = []; renderCompare(); syncCmpCardButtons(); });
+    /* keep the Add-to-comparison buttons on the listing cards in sync with the picker */
+    function syncCmpCardButtons(){
+      var t = T();
+      document.querySelectorAll(".cmp-card-toggle").forEach(function(btn){
+        var mls = btn.getAttribute("data-mls"), on = cmpSel.indexOf(mls) !== -1;
+        btn.className = "btn " + (on ? "btn-line" : "btn-spruce") + " cmp-card-toggle";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? t.cmp_remove : t.cmp_add;
+        if (!on && cmpSel.length >= 4) btn.setAttribute("disabled", ""); else btn.removeAttribute("disabled");
+      });
+    }
+    document.addEventListener("click", function(e){
+      var btn = e.target && e.target.closest ? e.target.closest(".cmp-card-toggle") : null;
+      if (!btn) return;
+      var mls = btn.getAttribute("data-mls"), i = cmpSel.indexOf(mls);
+      if (i !== -1) cmpSel.splice(i, 1);
+      else if (cmpSel.length < 4) cmpSel.push(mls);
+      renderCompare(); syncCmpCardButtons();
+    });
     /* ---------- language ---------- */
     function applyLang(next, save){
       lang = next; var t = T();
@@ -1053,11 +1240,20 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
+      keep($("fCity"), function(sel){ buildCitySelect(sel, true); });
+      keep($("fType"), function(sel){ buildTypeSelect(sel); });
+      keep($("fPrice"), function(sel){ buildPriceSelect(sel); });
+      keep($("fBeds"), function(sel){ buildBedsSelect(sel); });
+      keep($("fSort"), function(sel){ buildSortSelect(sel); });
+      if (!window.__sb5UrlFiltersDone) { window.__sb5UrlFiltersDone = true; try { filtersFromUrl(); } catch(e){} }
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      renderAssistantLang(); renderKnowledge();
+      renderListings(); renderAssistantLang(); renderCompare();
+      if (dlg.open && current){ window.__langSwitch = true; try { openListing(current.mls); } catch (e) {} window.__langSwitch = false; }
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
+    ["q","fCity","fType","fPrice","fBeds","fSort","fPresale"].forEach(function(id){ var el = $(id); if (!el) return; el.addEventListener("input", renderListings); el.addEventListener("change", renderListings); }); // Pack PortalAddLeadViewingFix rider (2026-11-12): fPresale was missing from this wiring — the filteredListings() predicate checked it, but ticking "Presales only" fired no re-render, so the filter looked dead
+    $("resetBtn").addEventListener("click", function(){ $("q").value = ""; $("fCity").value = ""; $("fType").value = ""; $("fPrice").value = ""; $("fBeds").value = "0"; $("fSort").value = "featured"; if ($("fPresale")) $("fPresale").checked = false; renderListings(); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1145,7 +1341,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });
@@ -1420,6 +1616,29 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
           return fetch(API + path, { method: mth, headers: h, credentials: "include", body: body ? JSON.stringify(body) : undefined })
             .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw new Error(d.error || "request"); csrfTake(d); return d; }); });
         }
+        /* Pack CallTagOutcome ADD-1 (2026-11-12): a tap on a call
+           (tel:) link while a listing is in context registers a
+           call-intent with the worker, so when this visitor then
+           actually calls, the inbound-call screen pop and the CRM
+           timeline carry that listing's tag. The listing comes
+           from the open detail dialog, or from the standalone
+           listing page's own URL; with neither in context — or
+           no signed-in session — NOTHING is sent. The worker
+           binds the intent to the phone on the signed-in
+           account, never to anything the request claims.
+           Fire-and-forget with keepalive; the tel: navigation
+           is never intercepted. */
+        document.addEventListener("click", function(e){
+          try {
+            var a = (e.target && e.target.closest) ? e.target.closest('a[href^="tel:"]') : null;
+            if (!a) return;
+            var mls = "";
+            try { mls = String(window.__listingMls || ""); } catch(e2){}
+            if (!mls) { var mm = String(location.pathname || "").match(/listing-([A-Za-z0-9]+)\.html/); if (mm) mls = mm[1]; }
+            if (!mls) return;
+            var sendIntent = function(){ var hh = { "Content-Type": "application/json" }; if (token) hh["Authorization"] = "Bearer " + token; var cv = csrfVal(); if (cv) hh["X-CSRF-Token"] = cv; fetch(API + "/api/calls/intent", { method: "POST", keepalive: true, credentials: "include", headers: hh, body: JSON.stringify({ listing: mls }) }).catch(function(){}); }; if (signedIn()) sendIntent(); else if (meReadyPromise) meReadyPromise.then(function(){ if (signedIn()) sendIntent(); }); // Pack DP12-FIX-P0 (H1): was gated on the memory token alone — a cookie-only session's call intent never bound. The worker binds by session (userSession) and enforces csrfOk for cookie sessions, so the send is credentialed and carries the csrf header; Bearer stays attached when a token exists (app origins unchanged)
+          } catch(e){}
+        });
         var acctBtn = document.createElement("button");
         acctBtn.type = "button"; acctBtn.className = "navbtn"; acctBtn.id = "acctBtn";
         function paintAcctBtn(){ acctBtn.textContent = me ? ("👤 " + String(me.name || "").split(" ")[0]) : ("👤 " + tt("signIn")); }
@@ -1751,6 +1970,20 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
             });
           });
         }
+        /* Pack PortalAddLeadViewingFix (2026-11-12): deep link from the
+           static per-listing pages — listings.html#viewing=<MLS> opens
+           that listing's booking form directly, through the SAME
+           showViewing() path the dialog's Book button takes (per-listing
+           Availability overrides included). The hash form (not a query
+           string) is deliberate: build-seo's rewriteLinks already
+           rewrites "listings.html#" hrefs into each language variant,
+           so fa/hi/zh/es listing pages land on their own language's
+           listings page with the parameter intact. Unknown ids are
+           ignored (the plain listings page just renders). */
+        try {
+          var dlMatch = /(?:^#|&)viewing=([A-Za-z0-9-]+)/.exec(location.hash || "");
+          if (dlMatch && LISTINGS.some(function(x){ return x.mls === dlMatch[1]; })) { curMls = dlMatch[1]; showViewing(dlMatch[1]); }
+        } catch(e){}
         // Pack DP12 (F-048): one-time silent migration of a legacy localStorage session onto the httpOnly cookie — same token, same expiry; the stored copy is dropped once the exchange lands and never written again on the web.
         if (token && !APP_ORIGIN) { try {
           api("/api/user/session-exchange", "POST", {})

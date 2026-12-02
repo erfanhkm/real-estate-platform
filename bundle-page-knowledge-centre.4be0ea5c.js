@@ -1,26 +1,63 @@
+    /* ---------- Knowledge Center: expandable article cards ---------- */
+    window.kcToggle = function(btn){
+      var body = btn.parentElement.querySelector(".kc-body");
+      if (!body) return;
+      if (body.hasAttribute("hidden")){
+        body.removeAttribute("hidden");
+        btn.textContent = btn.getAttribute("data-less");
+        btn.setAttribute("aria-expanded", "true");
+      } else {
+        body.setAttribute("hidden", "");
+        btn.textContent = btn.getAttribute("data-more");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    };
+    /* PA2-SEO02 (SEO-02 bundle split): KC_AREAS / KC_EXPLAIN now live in
+       per-language files bundle-kc-data-<lang>.<hash>.js (registry
+       window.KC_DATA). Every KC-family page statically loads its own
+       language file before this bundle, so the initial render below is
+       synchronous and identical to before. On an in-page language switch
+       to a language whose data is not loaded yet, renderKnowledge keeps
+       the original fallback (English) and lazy-loads that language's
+       file, re-rendering on arrival. */
+    var KC_DATA_FILES = {
+      en: "bundle-kc-data-en.854a204b.js",
+      fa: "bundle-kc-data-fa.e2235e36.js",
+      hi: "bundle-kc-data-hi.6cbafad6.js",
+      zh: "bundle-kc-data-zh.1617816e.js",
+      es: "bundle-kc-data-es.d32b2097.js"
+    };
+    var kcLoading = {}, kcWaiters = {};
+    function kcHas(l){ var d = window.KC_DATA; return !!(d && d.loaded && d.loaded[l]); }
+    function loadKcLang(l){
+      if (kcHas(l) || kcLoading[l] || !KC_DATA_FILES[l]) return;
+      kcLoading[l] = true;
+      var sc = document.createElement("script");
+      sc.src = KC_DATA_FILES[l];
+      sc.onload = function(){ kcLoading[l] = false; var w = kcWaiters[l] || []; kcWaiters[l] = []; for (var i = 0; i < w.length; i++) w[i](); };
+      sc.onerror = function(){ kcLoading[l] = false; };
+      document.head.appendChild(sc);
+    }
+    function renderKnowledge(){
+      if (!kcHas(lang)) {
+        if (!kcWaiters[lang]) kcWaiters[lang] = [];
+        if (kcWaiters[lang].indexOf(renderKnowledge) === -1) kcWaiters[lang].push(renderKnowledge);
+        loadKcLang(lang);
+      }
+      var d = window.KC_DATA || { areas: {}, explain: {} };
+      var a = d.areas || {}, e = d.explain || {};
+      /* Assign only when a value is actually available: on a switch to a
+         not-yet-loaded language (from a non-English page the English
+         fallback may not be resident either), the current content stays
+         in place until the language file arrives and the waiter above
+         re-renders — never a blanked section, including on load error.
+         (QC D1 fix.) */
+      var av = a[lang] || a.en, ev = e[lang] || e.en;
+      if (av !== undefined) $("kcAreas").innerHTML = av;
+      if (ev !== undefined) $("kcExplain").innerHTML = ev;
+    }
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
-    /* ---------- affordability (GDS / TDS) ---------- */
-    function affordCalc(){
-      var t = T();
-      var income = numVal("afIncome", 120000), debts = numVal("afDebts", 450), taxYr = numVal("afTax", 4200),
-          heat = numVal("afHeat", 120), strata = numVal("afStrata", 0), rate = numVal("afRate", 4.79),
-          amort = Math.max(1, numVal("afAmort", 25)), downPct = numVal("afDown", 20);
-      var gds = EH_RULES.gdsMax * income / 12, tdsRoom = EH_RULES.tdsMax * income / 12 - debts;
-      var isGds = gds <= tdsRoom;
-      var housingCap = Math.max(0, Math.min(gds, tdsRoom));
-      var payBudget = Math.max(0, housingCap - taxYr / 12 - heat - strata / 2);
-      var qualRate = Math.max(rate + 2, EH_RULES.stressBenchmarkPct); /* stress test: contract rate + 2% or the 5.25% minimum qualifying rate, whichever is higher */
-      var r = Math.pow(1 + qualRate / 200, 2 / 12) - 1, n = amort * 12;
-      var maxMort = r > 0 ? payBudget * (1 - Math.pow(1 + r, -n)) / r : payBudget * n;
-      var maxPrice = downPct >= 100 ? 0 : (downPct <= 0 ? maxMort : maxMort / (1 - downPct / 100));
-      $("afMaxPrice").textContent = fmt(maxPrice);
-      $("afMaxMort").textContent = fmt(maxMort);
-      $("afBudget").textContent = fmt(payBudget);
-      $("afGds").textContent = fmt(gds);
-      $("afTds").textContent = fmt(Math.max(0, tdsRoom));
-      $("afLimit").textContent = isGds ? t.af_limit_gds : t.af_limit_tds;
-    }
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -1017,11 +1054,10 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      affordCalc(); renderAssistantLang();
+      renderAssistantLang(); renderKnowledge();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
-    ["afIncome","afDebts","afTax","afHeat","afStrata","afRate","afAmort","afDown"].forEach(function(id){ $(id).addEventListener("input", affordCalc); $(id).addEventListener("change", affordCalc); });
     /* ---- portal-managed data: merge + settings application ---- */
     function mergePortalListings(){
       var d = window.__portalListings;
@@ -1109,7 +1145,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });

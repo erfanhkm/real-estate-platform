@@ -1,5 +1,5 @@
     "use strict";
-    var EMAIL = "erfanbcrealestate@gmail.com";
+    var EMAIL = "info@ehrealtybc.com";
     var TOUR_API_URL = "https://seller-api.erfanbillion.workers.dev";
     // Sample virtual tour for the demo listing (panoramas live in tours/sample1/).
     var SAMPLE_TOURS = {
@@ -462,7 +462,7 @@
      "why_city": "En {city}",
      "why_strata": "Mantenimiento bajo: {x}/mes",
      "lead_title": "Póngase en contacto",
-     "lead_sub": "Complete el formulario — su mensaje se envía directamente al buzón comercial en erfanbcrealestate@gmail.com, y recibirá una respuesta en su idioma preferido.",
+     "lead_sub": "Complete el formulario — su mensaje se envía directamente al buzón comercial en info@ehrealtybc.com, y recibirá una respuesta en su idioma preferido.",
      "l_name": "Nombre completo",
      "l_email": "Correo electrónico",
      "l_phone": "Teléfono (opcional)",
@@ -483,7 +483,7 @@
      "l_msg_ph": "ej. Busco un condominio de 2 dormitorios cerca del SkyTrain en Burnaby…",
      "l_lang": "Idioma preferido de respuesta",
      "l_submit": "Enviar mensaje",
-     "l_success": "Su mensaje fue entregado a erfanbcrealestate@gmail.com — gracias. Le responderemos pronto.",
+     "l_success": "Su mensaje fue entregado a info@ehrealtybc.com — gracias. Le responderemos pronto.",
      "sample": "ejemplo",
      "contact_title": "Contacto",
      "contact_text": "Para preguntas generales sobre las herramientas, guías y propiedades de este sitio, escriba a:",
@@ -841,36 +841,36 @@
     for (var L4 in I18N4) { if (I18N[L4]) { for (var k4 in I18N4[L4]) I18N[L4][k4] = I18N4[L4][k4]; } }
     /* ---------- Lead form delivery (FormSubmit) strings ---------- */
     var I18N5 = {
-    en:{lead_sub:"Fill in the form — your message is sent straight to the business inbox at erfanbcrealestate@gmail.com, and you'll get a reply in your preferred language.",
+    en:{lead_sub:"Fill in the form — your message is sent straight to the business inbox at info@ehrealtybc.com, and you'll get a reply in your preferred language.",
       l_submit:"Send message",
-      l_success:"Your message was delivered to erfanbcrealestate@gmail.com — thank you. We'll reply soon.",
-      l_fallback:"We couldn't send your message directly, so your email app has been opened with everything ready to send to erfanbcrealestate@gmail.com.",l_captcha:"The security check didn't pass — please complete it and press Send again. Your message is still here; nothing was lost.",l_consent:"By sending, you agree that we may reply to your enquiry and store the details you entered. We never sell your information — see our Privacy Policy.",
-      l_delivery:"Submissions from this form are delivered to the business inbox: erfanbcrealestate@gmail.com.",
+      l_success:"Your message was delivered to info@ehrealtybc.com — thank you. We'll reply soon.",
+      l_fallback:"We couldn't send your message directly, so your email app has been opened with everything ready to send to info@ehrealtybc.com.",l_captcha:"The security check didn't pass — please complete it and press Send again. Your message is still here; nothing was lost.",l_consent:"By sending, you agree that we may reply to your enquiry and store the details you entered. We never sell your information — see our Privacy Policy.",
+      l_delivery:"Submissions from this form are delivered to the business inbox: info@ehrealtybc.com.",
       l_sending:"Sending…"},
-    fa:{lead_sub:"فرم را پر کنید — پیام شما مستقیم به صندوق ایمیل کسب‌وکار به نشانی erfanbcrealestate@gmail.com ارسال می‌شود و پاسخ را به زبان انتخابی‌تان دریافت می‌کنید.",
+    fa:{lead_sub:"فرم را پر کنید — پیام شما مستقیم به صندوق ایمیل کسب‌وکار به نشانی info@ehrealtybc.com ارسال می‌شود و پاسخ را به زبان انتخابی‌تان دریافت می‌کنید.",
       l_submit:"ارسال پیام",
-      l_success:"پیام شما به erfanbcrealestate@gmail.com تحویل داده شد — ممنون از پیامتان. به‌زودی پاسخ می‌دهیم.",
-      l_fallback:"نتوانستیم پیامتان را مستقیم ارسال کنیم؛ برنامه‌ی ایمیل شما با پیام آماده باز شد تا آن را به erfanbcrealestate@gmail.com بفرستید.",l_captcha:"بررسی امنیتی کامل نشد — لطفاً آن را کامل کنید و دوباره «ارسال» را بزنید. پیامتان سر جایش است و چیزی از دست نرفته.",l_consent:"با ارسال، موافقت می‌کنید که به پرسشتان پاسخ دهیم و اطلاعاتی را که وارد کردید ذخیره کنیم. اطلاعات شما هرگز فروخته نمی‌شود — سیاست حریم خصوصی ما را ببینید.",
-      l_delivery:"پیام‌های این فرم به صندوق ایمیل کسب‌وکار تحویل داده می‌شوند: erfanbcrealestate@gmail.com",
+      l_success:"پیام شما به info@ehrealtybc.com تحویل داده شد — ممنون از پیامتان. به‌زودی پاسخ می‌دهیم.",
+      l_fallback:"نتوانستیم پیامتان را مستقیم ارسال کنیم؛ برنامه‌ی ایمیل شما با پیام آماده باز شد تا آن را به info@ehrealtybc.com بفرستید.",l_captcha:"بررسی امنیتی کامل نشد — لطفاً آن را کامل کنید و دوباره «ارسال» را بزنید. پیامتان سر جایش است و چیزی از دست نرفته.",l_consent:"با ارسال، موافقت می‌کنید که به پرسشتان پاسخ دهیم و اطلاعاتی را که وارد کردید ذخیره کنیم. اطلاعات شما هرگز فروخته نمی‌شود — سیاست حریم خصوصی ما را ببینید.",
+      l_delivery:"پیام‌های این فرم به صندوق ایمیل کسب‌وکار تحویل داده می‌شوند: info@ehrealtybc.com",
       l_sending:"در حال ارسال…"},
-    hi:{lead_sub:"फ़ॉर्म भरें — आपका संदेश सीधे व्यवसाय इनबॉक्स erfanbcrealestate@gmail.com पर भेजा जाता है, और आपको आपकी पसंदीदा भाषा में जवाब मिलेगा।",
+    hi:{lead_sub:"फ़ॉर्म भरें — आपका संदेश सीधे व्यवसाय इनबॉक्स info@ehrealtybc.com पर भेजा जाता है, और आपको आपकी पसंदीदा भाषा में जवाब मिलेगा।",
       l_submit:"संदेश भेजें",
-      l_success:"आपका संदेश erfanbcrealestate@gmail.com पर पहुँचा दिया गया — धन्यवाद। हम जल्द ही जवाब देंगे।",
-      l_fallback:"हम आपका संदेश सीधे नहीं भेज सके, इसलिए आपका ईमेल ऐप खोल दिया गया है — संदेश erfanbcrealestate@gmail.com पर भेजने के लिए तैयार है।",l_captcha:"सुरक्षा जाँच पूरी नहीं हुई — कृपया इसे पूरा करके फिर से भेजें दबाएँ। आपका संदेश यहीं है, कुछ नहीं खोया।",l_consent:"भेजकर, आप सहमति देते हैं कि हम आपकी पूछताछ का उत्तर दे सकते हैं और आपके द्वारा दर्ज विवरण सहेज सकते हैं। हम आपकी जानकारी कभी नहीं बेचते — हमारी गोपनीयता नीति देखें।",
-      l_delivery:"इस फ़ॉर्म की सबमिशन व्यवसाय इनबॉक्स पर भेजी जाती हैं: erfanbcrealestate@gmail.com",
+      l_success:"आपका संदेश info@ehrealtybc.com पर पहुँचा दिया गया — धन्यवाद। हम जल्द ही जवाब देंगे।",
+      l_fallback:"हम आपका संदेश सीधे नहीं भेज सके, इसलिए आपका ईमेल ऐप खोल दिया गया है — संदेश info@ehrealtybc.com पर भेजने के लिए तैयार है।",l_captcha:"सुरक्षा जाँच पूरी नहीं हुई — कृपया इसे पूरा करके फिर से भेजें दबाएँ। आपका संदेश यहीं है, कुछ नहीं खोया।",l_consent:"भेजकर, आप सहमति देते हैं कि हम आपकी पूछताछ का उत्तर दे सकते हैं और आपके द्वारा दर्ज विवरण सहेज सकते हैं। हम आपकी जानकारी कभी नहीं बेचते — हमारी गोपनीयता नीति देखें।",
+      l_delivery:"इस फ़ॉर्म की सबमिशन व्यवसाय इनबॉक्स पर भेजी जाती हैं: info@ehrealtybc.com",
       l_sending:"भेजा जा रहा है…"},
-    zh:{lead_sub:"填写表格 — 您的留言将直接发送到业务邮箱 erfanbcrealestate@gmail.com,我们会用您选择的语言回复您。",
+    zh:{lead_sub:"填写表格 — 您的留言将直接发送到业务邮箱 info@ehrealtybc.com,我们会用您选择的语言回复您。",
       l_submit:"发送留言",
-      l_success:"您的留言已送达 erfanbcrealestate@gmail.com — 谢谢您,我们会尽快回复。",
-      l_fallback:"我们无法直接发送您的留言,因此已打开您的邮件应用,留言已准备好发送至 erfanbcrealestate@gmail.com。",l_captcha:"安全验证未通过 — 请完成验证后再次点击发送。您的留言还在，没有丢失。",l_consent:"提交即表示您同意我们可以回复您的咨询并保存您填写的信息。我们绝不出售您的信息 — 请参阅我们的隐私政策。",
-      l_delivery:"通过此表格提交的内容将发送至业务邮箱:erfanbcrealestate@gmail.com。",
+      l_success:"您的留言已送达 info@ehrealtybc.com — 谢谢您,我们会尽快回复。",
+      l_fallback:"我们无法直接发送您的留言,因此已打开您的邮件应用,留言已准备好发送至 info@ehrealtybc.com。",l_captcha:"安全验证未通过 — 请完成验证后再次点击发送。您的留言还在，没有丢失。",l_consent:"提交即表示您同意我们可以回复您的咨询并保存您填写的信息。我们绝不出售您的信息 — 请参阅我们的隐私政策。",
+      l_delivery:"通过此表格提交的内容将发送至业务邮箱:info@ehrealtybc.com。",
       l_sending:"正在发送…"},
     es:{
-     "lead_sub": "Complete el formulario — su mensaje se envía directamente al buzón comercial en erfanbcrealestate@gmail.com, y recibirá una respuesta en su idioma preferido.",
+     "lead_sub": "Complete el formulario — su mensaje se envía directamente al buzón comercial en info@ehrealtybc.com, y recibirá una respuesta en su idioma preferido.",
      "l_submit": "Enviar mensaje",
-     "l_success": "Su mensaje fue entregado a erfanbcrealestate@gmail.com — gracias. Le responderemos pronto.",
-     "l_fallback": "No pudimos enviar tu mensaje directamente, por lo que se abrió tu aplicación de correo con todo listo para enviarlo a erfanbcrealestate@gmail.com.","l_captcha": "La verificación de seguridad no pasó — complétela y pulse Enviar de nuevo. Su mensaje sigue aquí, no se perdió nada.", "l_consent": "Al enviar, acepta que podamos responder a su consulta y guardar los datos que ingresó. Nunca vendemos su información — consulte nuestra Política de privacidad.",
-     "l_delivery": "Los envíos desde este formulario se entregan en el buzón comercial: erfanbcrealestate@gmail.com.",
+     "l_success": "Su mensaje fue entregado a info@ehrealtybc.com — gracias. Le responderemos pronto.",
+     "l_fallback": "No pudimos enviar tu mensaje directamente, por lo que se abrió tu aplicación de correo con todo listo para enviarlo a info@ehrealtybc.com.","l_captcha": "La verificación de seguridad no pasó — complétela y pulse Enviar de nuevo. Su mensaje sigue aquí, no se perdió nada.", "l_consent": "Al enviar, acepta que podamos responder a su consulta y guardar los datos que ingresó. Nunca vendemos su información — consulte nuestra Política de privacidad.",
+     "l_delivery": "Los envíos desde este formulario se entregan en el buzón comercial: info@ehrealtybc.com.",
      "l_sending": "Enviando…"
     }
     };

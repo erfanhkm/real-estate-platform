@@ -1,130 +1,122 @@
-    function monthlyCost(l){
-      // Self-contained on purpose: paymentFor() lives in the calculator module,
-      // which is not present on every page this card/dialog code ships to.
-      var principal = l.price * 0.8;
-      var rate = parseFloat(window.__portalRate); if (!(rate > 0 && rate < 25)) rate = 4.79;
-      var r = Math.pow(1 + rate / 200, 2 / 12) - 1, n = 25 * 12;
-      var mort = principal * r / (1 - Math.pow(1 + r, -n));
-      var strata = l.strata || 0;
-      var tax = (l.tax || 0) / 12;
-      var heat = { condo: 75, townhouse: 120, house: 240 }[l.type] || 100;
-      return { mort: mort, strata: strata, tax: tax, heat: heat, total: mort + strata + tax + heat };
-    }
-    function descTeaser(s){ // FIX-C1 #9 (Campaign 1): card teasers end at a word boundary with an ellipsis \u2014 the raw CSS line-clamp cut them mid-word; the detail modal always shows the full text
-      s = String(s || "");
-      if (s.length <= 110) return s;
-      var cut = s.slice(0, 110), sp = cut.lastIndexOf(" ");
-      if (sp > 60) cut = cut.slice(0, sp);
-      return cut + "\u2026";
-    }
-    function cardHTML(l, why){
-      var t = T();
-      var specs = "<span><b>"+esc(l.beds)+"</b> "+t.beds+"</span><span><b>"+esc(l.baths)+"</b> "+t.baths+"</span>" +
-        (l.sqft ? "<span><b>"+Number(l.sqft).toLocaleString(numLoc())+"</b> "+t.sqft+"</span>" : "") +
-        (l.strata ? "<span><b>"+fmt(l.strata)+"</b> "+t.strata_mo+"</span>" : "");
-      var preHTML = "";
-      if (l.pt === "presale"){
-        var pbits = [];
-        if (l.project) pbits.push(esc(l.project));
-        if (l.developer) pbits.push(esc(l.developer));
-        if (l.completion) pbits.push(esc(t.completion) + " " + esc(l.completion));
-        if (l.depositPct) pbits.push(esc(t.deposit) + " " + esc(l.depositPct) + "%" + (l.depositStruct ? " (" + esc(l.depositStruct) + ")" : ""));
-        preHTML = '<div style="margin-top:6px;font-size:13.5px;color:#96762f">' + pbits.join(" · ") + "</div>" +
-          ((l.assignment && l.originalPrice && l.price < l.originalPrice) ? '<div style="font-size:13.5px;color:#0e7a4f;font-weight:600">💎 ' + fmt(l.originalPrice - l.price) + " " + esc(t.under_orig) + "</div>" : (l.assignment ? '<div class="mut" style="font-size:13px">' + esc(t.assignment_ok) + "</div>" : ""));
-      }
-      var whyHTML = why ? '<div class="why">'+why.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+"</div>" : "";
-      var cmpBtn = "";
-      if (typeof cmpSel !== "undefined" && typeof renderCompare === "function"){
-        var cOn = cmpSel.indexOf(l.mls) !== -1;
-        var cMax = !cOn && cmpSel.length >= 4;
-        cmpBtn = '<button type="button" class="btn '+(cOn ? "btn-line" : "btn-spruce")+' cmp-card-toggle" data-mls="'+esc(l.mls)+'" aria-pressed="'+(cOn ? "true" : "false")+'" style="padding:8px 15px;font-size:14.5px"'+(cMax ? " disabled" : "")+">"+esc(cOn ? t.cmp_remove : t.cmp_add)+"</button>";
-      }
-      return '<article class="card"><div class="ph"><img src="'+esc(l.photo)+'" alt="'+esc(t["type_"+l.type] || l.type)+" — "+esc(l.street)+", "+esc(l.city)+'" loading="lazy" />' +
-        '<span class="badge'+(statusKey(l)==="active"?"":" "+statusKey(l))+'">'+(l.pt==="presale" ? "🏗️ "+esc(t.presale) : esc(t[statusKey(l)]))+'</span><button type="button" class="save-btn" data-save="'+esc(l.mls)+'" aria-pressed="false" aria-label="Save this home">♡</button></div>' +
-        '<div class="body"><div class="price">'+fmt(l.price)+'</div><div class="mo" style="color:#96762f;font-size:14px;margin-top:1px">≈ '+fmt(Math.round(monthlyCost(l).total))+' '+esc(t.est_mo)+'</div><div class="addr">'+esc(l.street)+'</div><div class="city">'+esc(t.cities[l.city] || l.city)+", BC · "+esc(l.postal)+"</div>" +
-        '<div class="specs">'+specs+'</div>'+preHTML+'<p class="desc">'+esc(descTeaser(l.desc[lang]||l.desc.en))+"</p>"+whyHTML +
-        '<div class="foot"><span class="mls">MLS® '+esc(l.mls)+" · "+esc(domOf(l))+" "+t.dom+'</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" style="padding:8px 15px;font-size:14.5px" data-open-listing="'+esc(l.mls)+'">'+esc(t.view)+"</button>"+cmpBtn+"</span></div></div></article>";
-    }
-    /* ---------- newsletter signup ---------- */
-    var NL_URL = "https://newsletter-signup.erfanbillion.workers.dev";
-    function nlShowStatus(kind, text){
-      var st = $("nlStatus");
-      st.textContent = text;
-      st.className = "nl-status show " + kind;
-      st.scrollIntoView({behavior:"smooth", block:"nearest"});
-    }
-    function nlMarkInvalid(ids){
-      ids.forEach(function(id){ var el = $(id); if (el) el.classList.add("invalid"); });
-    }
-    function nlResetTurnstile(){ tsResetIn("#nlForm"); }
-    ["nlFirst","nlLast","nlEmail","nlLang"].forEach(function(id){
-      $(id).addEventListener("input", function(){ this.classList.remove("invalid"); });
-      $(id).addEventListener("change", function(){ this.classList.remove("invalid"); });
-    });
-    $("nlForm").addEventListener("submit", function(e){
-      e.preventDefault();
-      var t = T();
-      var firstName = $("nlFirst").value.trim(), lastName = $("nlLast").value.trim(),
-          email = $("nlEmail").value.trim(), language = $("nlLang").value;
-      ["nlFirst","nlLast","nlEmail","nlLang"].forEach(function(id){ $(id).classList.remove("invalid"); });
-      var bad = [];
-      if (!firstName) bad.push("nlFirst");
-      if (!lastName) bad.push("nlLast");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad.push("nlEmail");
-      if (bad.length){ nlMarkInvalid(bad); nlShowStatus("err", t.nl_err_validation); return; }
-      var token = "";
-      var resp = document.querySelector('#nlForm input[name="cf-turnstile-response"]');
-      if (resp) token = resp.value || "";
-      if (!token && window.turnstile && turnstile.getResponse) { try { token = turnstile.getResponse() || ""; } catch(e){} }
-      if (!token){ nlShowStatus("err", t.nl_err_captcha); return; }
-      var btn = $("nlSubmit"), btnLabel = btn.textContent;
-      btn.disabled = true; btn.textContent = t.nl_sending;
-      fetch(NL_URL, {
-        method: "POST",
-        headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: JSON.stringify({firstName: firstName, lastName: lastName, email: email, language: language, turnstileToken: token})
-      }).then(function(res){
-        return res.json().catch(function(){ return null; });
-      }).then(function(data){
-        if (data && data.ok){
-          nlShowStatus("ok", t.nl_success);
-          /* mirror the subscriber into the admin portal list (fire-and-forget) */
-          try {
-            fetch("https://api.ehrealtybc.com/api/newsletter/subscribe", {
-              method: "POST",
-              headers: {"Content-Type": "application/json"},
-              body: JSON.stringify({name: (firstName + " " + lastName).trim(), email: email, lang: language})
-            }).catch(function(){});
-          } catch(e){}
-          $("nlForm").reset();
-          $("nlLang").value = lang;
-        } else if (data && data.error === "validation"){
-          var map = {firstName:"nlFirst", lastName:"nlLast", email:"nlEmail", language:"nlLang"}, ids = [];
-          if (data.fields && data.fields.length) data.fields.forEach(function(f){ if (map[f]) ids.push(map[f]); });
-          if (!ids.length){
-            if (!firstName) ids.push("nlFirst");
-            if (!lastName) ids.push("nlLast");
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ids.push("nlEmail");
-          }
-          if (!ids.length) ids = ["nlFirst","nlLast","nlEmail"];
-          nlMarkInvalid(ids);
-          nlShowStatus("err", t.nl_err_validation);
-        } else if (data && data.error === "captcha"){
-          nlShowStatus("err", t.nl_err_captcha);
-        } else if (data && data.error === "subscribe"){
-          nlShowStatus("err", t.nl_err_subscribe);
-        } else {
-          nlShowStatus("err", t.nl_err_generic);
-        }
-      }).catch(function(){
-        nlShowStatus("err", t.nl_err_generic);
-      }).then(function(){
-        btn.disabled = false; btn.textContent = btnLabel;
-        nlResetTurnstile();
-      });
-    });
+    var GUIDE = {
+    en:"<h3>The buying steps in BC</h3><ol>"
+      +"<li><b>Get pre-approved.</b> A lender or mortgage broker confirms your budget using the GDS/TDS ratios and the stress test — before you start shopping.</li>"
+      +"<li><b>Save your down payment and closing costs.</b> First-time buyers can use the FHSA (First Home Savings Account) and the RRSP Home Buyers' Plan (withdraw up to $60,000 from your RRSP, tax-free, as of 2026).</li>"
+      +"<li><b>Set your search criteria.</b> Cities, property type, must-haves and a budget range — so you can compare new listings against the same yardstick.</li>"
+      +"<li><b>View homes and compare.</b> For condos and townhouses, read the strata documents: meeting minutes, the depreciation report, and any special levies.</li>"
+      +"<li><b>Write an offer.</b> Price, deposit, dates, and subject conditions (financing, inspection, strata documents) with clear deadlines.</li>"
+      +"<li><b>Remove subjects and pay the deposit.</b> Once the conditions are met, the contract is firm and the deposit is held in trust.</li>"
+      +"<li><b>Complete the purchase.</b> Your lawyer or notary registers the transfer, the property transfer tax is paid, and the balance is due on the completion date.</li>"
+      +"<li><b>Possession day.</b> You get the keys — and start budgeting for property tax, insurance, strata and maintenance.</li></ol>"
+      +"<h3>Minimum down payment</h3><ul>"
+      +"<li><b>Under $500,000:</b> 5% of the purchase price.</li>"
+      +"<li><b>$500,000 to $1,499,999:</b> 5% of the first $500,000, plus 10% of the portion above $500,000.</li>"
+      +"<li><b>$1,500,000 and over:</b> 20% of the purchase price.</li>"
+      +"<li>With less than 20% down, mortgage default insurance (CMHC) is required and the premium is added to your mortgage. Homes priced at $1.5M and over are not eligible for insured mortgages — verify the current eligibility rules.</li></ul>"
+      +"<h3>BC property transfer tax (PTT)</h3><ul>"
+      +"<li>1% on the first $200,000 of the price.</li>"
+      +"<li>2% on the portion from $200,000 to $2,000,000.</li>"
+      +"<li>3% on the portion above $2,000,000 (an additional 2% can apply to the residential portion above $3,000,000).</li>"
+      +"<li><b>First-time buyer exemption:</b> as of October 2026, qualifying first-time buyers pay no tax on the first $500,000 (a saving of up to $8,000) on homes up to $835,000, with a partial exemption up to $860,000. You must be a Canadian citizen or permanent resident, a BC resident, and have never owned a principal residence. Thresholds change — verify the current rules at gov.bc.ca before relying on them.</li>"
+      +"<li>Newly built homes have their own exemption — full up to $1,100,000 and partial up to $1,150,000 — and an additional property transfer tax for foreign buyers can apply in specified areas.</li></ul>"
+      +"<h3>Closing costs to budget for</h3><ul>"
+      +"<li>Property transfer tax (above).</li>"
+      +"<li>Legal / notary fees and disbursements.</li>"
+      +"<li>Home inspection and appraisal fees.</li>"
+      +"<li>Title insurance and registration fees.</li>"
+      +"<li>GST (5%) on newly built homes — not charged on resale homes. Since March 2026, first-time buyers can also claim a federal GST rebate on new homes: a full rebate up to $1,000,000, phasing out to $1,500,000.</li>"
+      +"<li>Adjustments (prepaid property taxes, utilities, strata fees), moving costs, and utility hookups.</li>"
+      +"<li><b>Rule of thumb:</b> budget roughly 1.5%–4% of the purchase price for closing costs, on top of your down payment.</li></ul>",
+    fa:"<h3>مراحل خرید خانه در BC</h3><ol>"
+      +"<li><b>پیش‌تأیید بگیرید.</b> وام‌دهنده یا کارگزار وام، پیش از شروع جست‌وجو، با نسبت‌های GDS/TDS و تست استرس بودجه‌تان را تأیید می‌کند.</li>"
+      +"<li><b>پیش‌پرداخت و هزینه‌های پایانی را پس‌انداز کنید.</b> خریداران اولی می‌توانند از حساب FHSA (پس‌انداز خانه‌ی اول) و طرح Home Buyers' Plan از RRSP استفاده کنند (با این طرح می‌توانید تا ۶۰٬۰۰۰ دلار بدون مالیات از RRSP برداشت کنید؛ طبق قواعد ۲۰۲۶).</li>"
+      +"<li><b>معیارهای جست‌وجو را مشخص کنید.</b> شهر، نوع ملک، بایدها و بازه‌ی بودجه — تا فایل‌های جدید را با یک معیار ثابت مقایسه کنید.</li>"
+      +"<li><b>خانه‌ها را ببینید و مقایسه کنید.</b> برای آپارتمان و تاون‌هاوس، اسناد ساختمان را بخوانید: صورت‌جلسه‌ها، گزارش استهلاک و هزینه‌های ویژه (levy).</li>"
+      +"<li><b>پیشنهاد (آفر) بنویسید.</b> قیمت، ودیعه، تاریخ‌ها و شروط (تأمین مالی، بازرسی، اسناد ساختمان) با مهلت مشخص.</li>"
+      +"<li><b>شروط را بردارید و ودیعه را بپردازید.</b> با برآورده‌شدن شرط‌ها قرارداد قطعی می‌شود و ودیعه نزد امانی نگه داشته می‌شود.</li>"
+      +"<li><b>معامله را کامل کنید.</b> وکیل یا دفتر اسناد رسمی انتقال را ثبت می‌کند، مالیات انتقال ملک پرداخت می‌شود و مانده در روز تکمیل (completion) سررسید است.</li>"
+      +"<li><b>روز تحویل (possession).</b> کلیدها را می‌گیرید — و بودجه‌بندی مالیات ملک، بیمه، شارژ و نگهداری شروع می‌شود.</li></ol>"
+      +"<h3>حداقل پیش‌پرداخت</h3><ul>"
+      +"<li><b>کمتر از ۵۰۰ هزار دلار:</b> ۵٪ قیمت خرید.</li>"
+      +"<li><b>۵۰۰ هزار تا ۱٬۴۹۹٬۹۹۹ دلار:</b> ۵٪ از ۵۰۰ هزار دلار اول، به‌علاوه‌ی ۱۰٪ از بخش بالاتر از ۵۰۰ هزار دلار.</li>"
+      +"<li><b>۱٫۵ میلیون دلار و بیشتر:</b> ۲۰٪ قیمت خرید.</li>"
+      +"<li>با پیش‌پرداخت کمتر از ۲۰٪، بیمه‌ی نکول وام (CMHC) الزامی است و حق بیمه‌اش به وام اضافه می‌شود. خانه‌های ۱٫۵ میلیون دلار به بالا واجد شرایط وام بیمه‌شده نیستند — قواعد جاری احراز صلاحیت را بررسی کنید.</li></ul>"
+      +"<h3>مالیات انتقال ملک BC ‏(PTT)</h3><ul>"
+      +"<li>۱٪ روی ۲۰۰ هزار دلار اول قیمت.</li>"
+      +"<li>۲٪ روی بخش ۲۰۰ هزار تا ۲ میلیون دلار.</li>"
+      +"<li>۳٪ روی بخش بالاتر از ۲ میلیون دلار (۲٪ اضافی می‌تواند روی بخش مسکونی بالاتر از ۳ میلیون دلار اعمال شود).</li>"
+      +"<li><b>معافیت خریدار اولی:</b> طبق قواعد اکتبر ۲۰۲۶، خریداران اولی واجد شرایط برای خانه‌های تا ۸۳۵ هزار دلار، از مالیات روی ۵۰۰ هزار دلار اول (تا سقف ۸٬۰۰۰ دلار) معاف‌اند و تا ۸۶۰ هزار دلار معافیت نسبی می‌گیرند. باید شهروند یا مقیم دائم کانادا و ساکن BC باشید و هرگز مالک محل سکونت اصلی نبوده باشید. سقف‌ها تغییر می‌کنند — پیش از اتکا، قواعد جاری را در gov.bc.ca بررسی کنید.</li>"
+      +"<li>خانه‌های نوساز معافیت جداگانه‌ی خودشان را دارند: معافیت کامل تا ۱٫۱ میلیون دلار و نسبی تا ۱٫۱۵ میلیون دلار. در مناطق مشخص، مالیات اضافی انتقال برای خریداران خارجی هم اعمال می‌شود.</li></ul>"
+      +"<h3>هزینه‌های پایانی که باید بودجه‌بندی کنید</h3><ul>"
+      +"<li>مالیات انتقال ملک (بالا).</li>"
+      +"<li>هزینه‌های وکیل / دفتر اسناد رسمی و مخارج اداری.</li>"
+      +"<li>هزینه‌ی بازرسی خانه و ارزیابی (appraisal).</li>"
+      +"<li>بیمه‌ی مالکیت (title insurance) و هزینه‌های ثبت.</li>"
+      +"<li>مالیات GST ‏(۵٪) روی خانه‌های نوساز — روی خانه‌های دست‌دوم اعمال نمی‌شود. از مارس ۲۰۲۶، خریداران اولی می‌توانند برای خانه‌های نوساز از تخفیف فدرال GST هم استفاده کنند: تخفیف کامل تا ۱ میلیون دلار و کاهشی تا ۱٫۵ میلیون دلار.</li>"
+      +"<li>تعدیل‌ها (مالیات ملک، آب‌وبرق و شارژ پیش‌پرداخت‌شده)، هزینه‌ی اسباب‌کشی و اتصال خدمات.</li>"
+      +"<li><b>قاعده‌ی سرانگشتی:</b> برای هزینه‌های پایانی، علاوه بر پیش‌پرداخت، حدود ۱٫۵ تا ۴٪ قیمت خرید را کنار بگذارید.</li></ul>",
+    hi:"<h3>BC में खरीद के चरण</h3><ol>"
+      +"<li><b>पूर्व-अनुमोदन लें।</b> ऋणदाता या मॉर्गेज ब्रोकर, खोज शुरू करने से पहले, GDS/TDS अनुपात और स्ट्रेस टेस्ट से आपका बजट पुष्टि करता है।</li>"
+      +"<li><b>डाउन पेमेंट और समापन लागत बचाएँ।</b> पहली बार खरीदार FHSA (First Home Savings Account) और RRSP Home Buyers' Plan का उपयोग कर सकते हैं (इस योजना से आप अपने RRSP से $60,000 तक कर-मुक्त निकाल सकते हैं, 2026 के अनुसार)।</li>"
+      +"<li><b>अपने खोज मानदंड तय करें।</b> शहर, प्रॉपर्टी प्रकार, अनिवार्य चीज़ें और एक बजट सीमा — ताकि आप नई लिस्टिंग की तुलना एक ही पैमाने से कर सकें।</li>"
+      +"<li><b>घर देखें और तुलना करें।</b> कॉन्डो और टाउनहाउस के लिए स्ट्राटा दस्तावेज़ पढ़ें: बैठक कार्यवृत्त (minutes), मूल्यह्रास रिपोर्ट और कोई विशेष शुल्क (levy)।</li>"
+      +"<li><b>ऑफ़र लिखें।</b> कीमत, जमा, तिथियाँ और स्पष्ट समय-सीमा वाले शर्त-विषय (वित्तपोषण, निरीक्षण, स्ट्राटा दस्तावेज़)।</li>"
+      +"<li><b>शर्तें हटाएँ और जमा दें।</b> शर्तें पूरी होते ही अनुबंध पक्का हो जाता है और जमा ट्रस्ट में रखा जाता है।</li>"
+      +"<li><b>खरीद पूरी करें।</b> आपका वकील या नोटरी हस्तांतरण पंजीकृत करता है, संपत्ति हस्तांतरण कर चुकता होता है और शेष राशि समापन तिथि पर देय होती है।</li>"
+      +"<li><b>कब्ज़े का दिन।</b> आपको चाबियाँ मिलती हैं — और संपत्ति कर, बीमा, स्ट्राटा व रखरखाव का बजट शुरू होता है।</li></ol>"
+      +"<h3>न्यूनतम डाउन पेमेंट</h3><ul>"
+      +"<li><b>$500,000 से कम:</b> खरीद कीमत का 5%।</li>"
+      +"<li><b>$500,000 से $1,499,999:</b> पहले $500,000 का 5%, और $500,000 से ऊपर के हिस्से का 10%।</li>"
+      +"<li><b>$1,500,000 और अधिक:</b> खरीद कीमत का 20%।</li>"
+      +"<li>20% से कम डाउन पेमेंट पर मॉर्गेज चूक बीमा (CMHC) अनिवार्य है और प्रीमियम आपके मॉर्गेज में जुड़ता है। $1.5M और अधिक कीमत के घर बीमित मॉर्गेज के पात्र नहीं हैं — वर्तमान पात्रता नियम जाँचें।</li></ul>"
+      +"<h3>BC संपत्ति हस्तांतरण कर (PTT)</h3><ul>"
+      +"<li>कीमत के पहले $200,000 पर 1%।</li>"
+      +"<li>$200,000 से $2,000,000 के हिस्से पर 2%।</li>"
+      +"<li>$2,000,000 से ऊपर के हिस्से पर 3% ($3,000,000 से ऊपर के आवासीय हिस्से पर अतिरिक्त 2% लग सकता है)।</li>"
+      +"<li><b>पहली बार खरीदार छूट:</b> अक्टूबर 2026 के अनुसार, पात्र पहली बार खरीदार $835,000 तक के घरों पर पहले $500,000 पर लगने वाले कर (अधिकतम $8,000) से छूट पाते हैं, और $860,000 तक आंशिक छूट मिलती है। आपको कनाडा का नागरिक या स्थायी निवासी, BC निवासी होना चाहिए और पहले कभी मुख्य निवास का मालिक नहीं होना चाहिए। सीमाएँ बदलती रहती हैं — भरोसा करने से पहले gov.bc.ca पर वर्तमान नियम जाँचें।</li>"
+      +"<li>नए बने घरों की अपनी छूट है: $1,100,000 तक पूर्ण और $1,150,000 तक आंशिक। निर्दिष्ट क्षेत्रों में विदेशी खरीदारों पर अतिरिक्त हस्तांतरण कर भी लग सकता है।</li></ul>"
+      +"<h3>बजट में रखने योग्य समापन लागतें</h3><ul>"
+      +"<li>संपत्ति हस्तांतरण कर (ऊपर)।</li>"
+      +"<li>वकील / नोटरी शुल्क और खर्चे।</li>"
+      +"<li>गृह निरीक्षण और मूल्यांकन (appraisal) शुल्क।</li>"
+      +"<li>टाइटल बीमा और पंजीकरण शुल्क।</li>"
+      +"<li>नए बने घरों पर GST (5%) — पुनर्विक्रय घरों पर नहीं लगता। मार्च 2026 से, पहली बार खरीदार नए घरों पर संघीय GST छूट का दावा भी कर सकते हैं: $1,000,000 तक पूर्ण छूट, $1,500,000 तक क्रमिक कमी।</li>"
+      +"<li>समायोजन (पूर्व-चुकता संपत्ति कर, उपयोगिताएँ, स्ट्राटा शुल्क), स्थानांतरण लागत और उपयोगिता कनेक्शन।</li>"
+      +"<li><b>सामान्य नियम:</b> डाउन पेमेंट के अलावा, समापन लागतों के लिए खरीद कीमत का लगभग 1.5%–4% बजट रखें।</li></ul>",
+    zh:"<h3>在 BC 买房的步骤</h3><ol>"
+      +"<li><b>先取得预批。</b>在开始看房前,贷款机构或房贷经纪会用 GDS/TDS 比率和压力测试确认您的预算。</li>"
+      +"<li><b>存够首付和过户费用。</b>首次购房者可以使用 FHSA(首次购房储蓄账户)和 RRSP 的购房者计划(Home Buyers' Plan)(通过该计划可从 RRSP 免税提取最高 $60,000,截至 2026 年)。</li>"
+      +"<li><b>确定您的搜索标准。</b>城市、物业类型、必备条件和预算范围——这样您就能用同一把尺子比较新房源。</li>"
+      +"<li><b>看房并比较。</b>购买公寓和联排别墅时,务必阅读物业文件:会议记录、折旧报告和任何特别征费。</li>"
+      +"<li><b>提交报价(offer)。</b>价格、定金、日期和附带条件(贷款、验房、物业文件),并设定明确的截止日期。</li>"
+      +"<li><b>移除条件并支付定金。</b>条件满足后合同即成定局,定金由信托保管。</li>"
+      +"<li><b>完成交易。</b>您的律师或公证人登记过户,缴纳房产转让税,余款在成交日到期。</li>"
+      +"<li><b>交房日。</b>您拿到钥匙 — 同时开始为地税、保险、管理费和维护做预算。</li></ol>"
+      +"<h3>最低首付</h3><ul>"
+      +"<li><b>$500,000 以下:</b>房价的 5%。</li>"
+      +"<li><b>$500,000 至 $1,499,999:</b>首 $500,000 的 5%,加上超出 $500,000 部分的 10%。</li>"
+      +"<li><b>$1,500,000 及以上:</b>房价的 20%。</li>"
+      +"<li>首付低于 20% 时必须购买房贷违约保险(CMHC),保费计入贷款。$150 万及以上的房屋不符合保险型房贷资格 — 请核实当前资格规则。</li></ul>"
+      +"<h3>BC 房产转让税(PTT)</h3><ul>"
+      +"<li>房价首 $200,000 部分:1%。</li>"
+      +"<li>$200,000 至 $2,000,000 部分:2%。</li>"
+      +"<li>$2,000,000 以上部分:3%($3,000,000 以上的住宅部分可能另加 2%)。</li>"
+      +"<li><b>首次购房者减免:</b>截至 2026 年 10 月,符合条件的首次购房者购买 $835,000 以内的房屋,可免除首 $500,000 部分的税款(最高 $8,000),$860,000 以内可获部分减免。您必须是加拿大公民或永久居民、BC 居民,且从未拥有过主要居所。门槛会变化 — 依赖之前请先到 gov.bc.ca 核实当前规则。</li>"
+      +"<li>新建房屋有单独的减免:价值 $1,100,000 以内全额减免,$1,150,000 以内部分减免。在指定地区,外国买家还可能需缴纳额外转让税。</li></ul>"
+      +"<h3>需要预算的过户费用</h3><ul>"
+      +"<li>房产转让税(见上)。</li>"
+      +"<li>律师 / 公证费及杂费。</li>"
+      +"<li>验房费和评估费。</li>"
+      +"<li>产权保险和登记费。</li>"
+      +"<li>新建房屋的 GST(5%)— 二手房不收取。自 2026 年 3 月起,首次购房者购买新建房屋还可申请联邦 GST 退税:$1,000,000 以内全额退税,$1,500,000 以内逐步递减。</li>"
+      +"<li>调整项(预付的地税、水电费、管理费)、搬家费和开通水电的费用。</li>"
+      +"<li><b>经验法则:</b>除首付外,过户费用约为房价的 1.5%–4%。</li></ul>",
+    es:"<h3>Los pasos para comprar en BC</h3><ol><li><b>Obtenga una preaprobación.</b> Una entidad prestamista o un corredor hipotecario confirma su presupuesto utilizando las ratios GDS/TDS y la prueba de estrés — antes de que empiece a buscar.</li><li><b>Ahorre para la cuota inicial y los costos de cierre.</b> Los compradores primerizos pueden utilizar la FHSA (First Home Savings Account) y el Plan de Compradores de Vivienda de los RRSP (Home Buyers' Plan) (retirar hasta $60,000 de su RRSP, libre de impuestos, a partir de 2026).</li><li><b>Defina sus criterios de búsqueda.</b> Ciudades, tipo de propiedad, requisitos imprescindibles y un rango de presupuesto, para poder comparar las nuevas opciones con el mismo criterio.</li><li><b>Visite viviendas y compare.</b> En el caso de condominios y casas adosadas, lea los documentos de la strata: las actas de las reuniones, el informe de depreciación y cualquier cuota extraordinaria.</li><li><b>Presente una oferta.</b> Precio, depósito, fechas y condiciones suspensivas (financiamiento, inspección, documentos de la strata) con plazos claros.</li><li><b>Retire las condiciones y pague el depósito.</b> Una vez cumplidas las condiciones, el contrato queda en firme y el depósito se mantiene en fideicomiso.</li><li><b>Complete la compra.</b> Su abogado o notario registra la transferencia, se paga el impuesto de transferencia de la propiedad y el saldo vence en la fecha de cierre.</li><li><b>Día de posesión.</b> Recibe las llaves, y empieza a presupuestar el impuesto predial, el seguro, la cuota de mantenimiento de la strata y el mantenimiento.</li></ol><h3>Cuota inicial mínima</h3><ul><li><b>Menos de $500,000:</b> 5% del precio de compra.</li><li><b>De $500,000 a $1,499,999:</b> 5% de los primeros $500,000, más 10% de la parte que supere los $500,000.</li><li><b>$1,500,000 o más:</b> 20% del precio de compra.</li><li>Con una cuota inicial inferior al 20%, se requiere un seguro de incumplimiento hipotecario (CMHC) y la prima se suma a su hipoteca. Las viviendas con un precio de $1.5M o más no son elegibles para hipotecas aseguradas — verifique las normas de elegibilidad vigentes.</li></ul><h3>Impuesto de transferencia de la propiedad (PTT) de BC</h3><ul><li>1% sobre los primeros $200,000 del precio.</li><li>2% sobre la parte entre $200,000 y $2,000,000.</li><li>3% sobre la parte que supere los $2,000,000 (puede aplicarse un 2% adicional a la parte residencial que supere los $3,000,000).</li><li><b>Exención para compradores primerizos:</b> a partir de octubre de 2026, los compradores primerizos que califiquen no pagan impuesto sobre los primeros $500,000 (un ahorro de hasta $8,000) en viviendas de hasta $835,000, con una exención parcial hasta $860,000. Debe ser ciudadano canadiense o residente permanente, residente de BC, y nunca haber sido propietario de una residencia principal. Los umbrales cambian — verifique las normas vigentes en gov.bc.ca antes de basar su decisión en ellas.</li><li>Las viviendas de nueva construcción tienen su propia exención — total hasta $1,100,000 y parcial hasta $1,150,000 — y puede aplicarse un impuesto adicional de transferencia de la propiedad para compradores extranjeros en las zonas especificadas.</li></ul><h3>Costos de cierre a presupuestar</h3><ul><li>Impuesto de transferencia de la propiedad (arriba).</li><li>Honorarios de abogado / notario y desembolsos.</li><li>Honorarios de inspección de la vivienda y de avalúo.</li><li>Seguro de título y tarifas de registro.</li><li>GST (5%) en viviendas de nueva construcción — no se cobra en viviendas de reventa. Desde marzo de 2026, los compradores primerizos también pueden reclamar un reembolso federal del GST en viviendas nuevas: un reembolso total hasta $1,000,000, con eliminación gradual hasta $1,500,000.</li><li>Ajustes (impuestos prediales prepagados, servicios públicos, cuotas de mantenimiento), costos de mudanza y conexiones de servicios públicos.</li><li><b>Regla general:</b> presupueste aproximadamente el 1.5%–4% del precio de compra para los costos de cierre, además de su cuota inicial.</li></ul>"
+    };
     /* ---------- shared numeric input helper (from the buy-vs-rent module) ---------- */
     function numVal(id, d){ var x = parseFloat($(id).value); return isNaN(x) ? d : x; }
+    /* ---------- first-time buyer guide ---------- */
+    function renderGuide(){ $("guideBody").innerHTML = GUIDE[lang] || GUIDE.en; }
     /* ---------- AI tools dropdown ---------- */
     var toolsBtn = $("toolsBtn"), toolsList = $("toolsList");
     function closeTools(){ toolsList.classList.remove("open"); toolsBtn.setAttribute("aria-expanded", "false"); }
@@ -132,6 +124,54 @@
     document.addEventListener("click", function(e){ if (!$("toolsMenu").contains(e.target)) closeTools(); });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && toolsList.classList.contains("open")){ var inMenu = $("toolsMenu").contains(document.activeElement); closeTools(); if (inMenu) toolsBtn.focus(); } });
     toolsList.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", closeTools); });
+    /* ---------- FHSA contribution tracker ---------- */
+    var FH_CUR = new Date().getFullYear();
+    var fhAmounts = {};
+    function fhStartYear(){
+      var s = parseInt($("fhStart").value, 10);
+      if (isNaN(s)) s = FH_CUR;
+      return Math.min(Math.max(s, 2023), FH_CUR);
+    }
+    function fhBuildRows(){
+      var start = fhStartYear(), box = $("fhRows"), html = "";
+      for (var y = start; y <= FH_CUR; y++){
+        var v = fhAmounts[y] != null ? fhAmounts[y] : "";
+        html += '<div class="field"><label for="fhAmt' + y + '">' + y + " — " + esc(T().fh_contrib) + '</label><input id="fhAmt' + y + '" type="number" min="0" max="' + EH_RULES.fhsaLifetime + '" step="100" data-year="' + y + '" value="' + esc(v) + '" /></div>';
+      }
+      box.innerHTML = html;
+      box.querySelectorAll("input").forEach(function(inp){
+        inp.addEventListener("input", function(){ fhAmounts[inp.getAttribute("data-year")] = inp.value; fhsaCalc(false); });
+      });
+    }
+    function fhsaCalc(rebuild){
+      if (rebuild !== false) fhBuildRows();
+      var t = T(), start = fhStartYear();
+      var total = 0, roomNow = 0;
+      for (var y = start; y <= FH_CUR; y++){
+        var avail = Math.max(0, Math.min((y - start + 1) * EH_RULES.fhsaAnnual, EH_RULES.fhsaLifetime) - total); // FIX-C1 #5 (Campaign 1): room accrues $8,000/yr from the opening year and ALL unused room carries forward \u2014 the old formula capped carried room at $8,000, so available room was understated from the second year on
+        var raw = parseFloat(fhAmounts[y]); if (isNaN(raw) || raw < 0) raw = 0;
+        total += Math.min(raw, avail);
+        if (y === FH_CUR) roomNow = avail;
+      }
+      var accruedAll = Math.min((FH_CUR - start + 1) * EH_RULES.fhsaAnnual, EH_RULES.fhsaLifetime);
+      var unusedAll = Math.max(0, accruedAll - total);
+      var remain = Math.max(0, EH_RULES.fhsaLifetime - total);
+      var carryNext = unusedAll; // FIX-C1 #5: the full unused room carries into next year (no $8,000 cap); unusedAll already respects the $40,000 lifetime cap
+      $("fhTotal").textContent = fmt(total);
+      $("fhRoomL").textContent = fill(t.fh_room, {y: FH_CUR});
+      $("fhRoom").textContent = fmt(roomNow);
+      $("fhCarry").textContent = fmt(carryNext);
+      $("fhRemain").textContent = fmt(remain);
+      var pct = Math.min(100, total / 400);
+      $("fhPct").textContent = (Math.round(pct * 10) / 10) + "%";
+      $("fhBar").style.width = pct + "%";
+      var pace = total / (FH_CUR - start + 1), proj = $("fhProj");
+      if (remain <= 0) proj.textContent = t.fh_proj_done;
+      else if (pace > 0) proj.textContent = fill(t.fh_proj, {x: fmt(pace), y: FH_CUR + Math.ceil(remain / pace)});
+      else proj.textContent = t.fh_proj_none;
+    }
+    $("fhStart").addEventListener("input", function(){ fhsaCalc(true); });
+    $("fhStart").addEventListener("change", function(){ fhsaCalc(true); });
     /* ---------- Live AI chat strings (site answers first, web search beyond the site) ---------- */
     var I18N12P = {
     en:{ai_sub:"Site answers first — web search for current market questions",
@@ -1111,693 +1151,6 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       var a = e.target && e.target.closest ? e.target.closest("a[href^='#']") : null;
       if (a) setAi(false);
     });
-    /* ---------- market pulse ---------- */
-    var MP_API = "https://api.ehrealtybc.com";
-    var mpStats = undefined, mpRates = undefined;
-    /* Pack J (MP-02 H4): per-part transport-failure state. A failed part
-       stores a failure sentinel (MP_STATS_FAILED for stats,
-       { ok: false } for rates) so its renderers show the baked tiles /
-       unavailable state, and retries after a 30s backoff — per part
-       since Pack PJ (PJ-01 L1): mpRetryAtStats / mpRetryAtRates.
-       Pack PJ2 (PJ-verify M2): the stats sentinel is a module-private
-       object compared BY IDENTITY — a real payload carrying its own
-       failed: true field is data now, never the sentinel. */
-    var MP_STATS_FAILED = { failed: true };
-    var mpStatsFailed = false, mpRatesFailed = false, mpLoading = false, mpRetryAtStats = 0, mpRetryAtRates = 0;
-    /* Pack PJ2: charts-only redraw state — whether the stats tiles
-       rendered (the chart stage follows the tiles) and the last
-       content width each chart mount was drawn at. */
-    var mpStatsHasTiles = false, mpChartSeenW = {};
-    function mpWidthChanged(mount){ if (!mount || !mount.id) return false; var w = mount.clientWidth || 0; if (mpChartSeenW[mount.id] === w) return false; mpChartSeenW[mount.id] = w; return true; }
-    function mpSafe(fn){ try { fn(); } catch (e) {} }
-    /* Pack J (MP-02 M5): missing means null/undefined/empty — a real 0 is data.
-       Pack PJ (PJ-01 L3): whitespace-only strings and arrays are missing too. */
-    function mpMissing(v){ return v === null || v === undefined || typeof v === "boolean" || Array.isArray(v) || (typeof v === "string" && v.trim() === ""); }
-    /* Pack PJ (PJ-01 L2): negatives render "-$1,234" (never "$-1,234")
-       and a rounded -0 renders "$0" / "0.00%" (never "-0.00%"). */
-    function mpMoney(n){ if (mpMissing(n)) return "—"; var v = Number(n); if (!isFinite(v)) return "—"; var r = Math.round(v); return r === 0 ? "$0" : (r < 0 ? "-$" : "$") + Math.abs(r).toLocaleString("en-US"); }
-    function mpPct(v, dec){ if (mpMissing(v)) return "—"; var x = Number(v); if (!isFinite(x)) return "—"; var d = dec == null ? 2 : dec; var n = Number(x.toFixed(d)); return (n === 0 ? 0 : n).toFixed(d) + "%"; }
-    /* Pack PJ (PJ-02 M3): the one numeric gate for stored/live figures —
-       null/undefined/boolean/array/whitespace-string are absent; any
-       other value is coerced with Number() and must be finite. Callers
-       render the COERCED number, never the raw stored value. */
-    function mpNum(v){
-      if (v === null || v === undefined || typeof v === "boolean" || Array.isArray(v)) return null;
-      if (typeof v === "string" && v.trim() === "") return null;
-      var n = Number(v);
-      return isFinite(n) ? n : null;
-    }
-    function mpDeltaHtml(v){
-      if (mpMissing(v)) return "";
-      var x = Number(v); if (!isFinite(x)) return "";
-      var r = Math.round(x * 10) / 10; /* sign is chosen AFTER 1dp rounding: -0.04 renders "0.0%", never "-0.0%" */
-      var cls = r < 0 ? "mp-down" : (r > 0 ? "mp-up" : "");
-      return '<span class="' + cls + '" dir="ltr" style="unicode-bidi:isolate">' + (r > 0 ? "▲ +" : (r < 0 ? "▼ −" : "")) + Math.abs(r).toFixed(1) + "%</span>";
-    }
-    function mpDeltaSub(v){ var d = mpDeltaHtml(v); return d ? d + " " + esc(T().mp_yoy || "YoY") : ""; }
-    function mpMonthLabel(ym, short){
-      var parts = String(ym || "").split("-");
-      var names = String(T().mp_months || "").split("|");
-      var m = names[parseInt(parts[1], 10) - 1] || parts[1] || "";
-      return short ? m : (m + " " + (parts[0] || "")).trim();
-    }
-    /* Pack J (MP-02 M1/M4): the dataset's month objects, null-safe, newest first.
-       Pack PJ (PJ-01 M5 + PJ-02 M5): newest-first is now ENFORCED here —
-       invalid month strings are dropped, duplicates by month removed
-       (first wins), and the rest sorted DESC; every consumer inherits. */
-    function mpMonths(){
-      if (!mpStats || !Array.isArray(mpStats.months)) return [];
-      var seen = {}, out = [];
-      mpStats.months.forEach(function (m) {
-        if (!m || typeof m !== "object") return;
-        if (typeof m.month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m.month)) return;
-        if (seen[m.month]) return;
-        seen[m.month] = 1;
-        out.push(m);
-      });
-      out.sort(function (a, b) { return a.month < b.month ? 1 : (a.month > b.month ? -1 : 0); });
-      return out;
-    }
-    function mpLatestWith(block){
-      var ms = mpMonths();
-      for (var i = 0; i < ms.length; i++) { if (ms[i][block]) return ms[i]; }
-      return null;
-    }
-    /* Pack PI (PI-04 M2): the snapshot is a fallback, not a time
-       machine — a rates block older than ~2 months is omitted rather
-       than shown beside live tiles with no age warning, and snapshot
-       values must be real numbers (a stored string or NaN is absent,
-       not a tile). Pack PJ (PJ-01 M6): a FUTURE month is rejected
-       too — the client twin of the worker-side future bound. */
-    function mpSnapRates(){
-      var m = mpLatestWith("rates");
-      if (!m) return null;
-      var now = new Date();
-      var cur = now.getFullYear() * 12 + now.getMonth();
-      var parts = String(m.month || "").split("-");
-      var sm = (+parts[0]) * 12 + ((+parts[1] || 1) - 1);
-      if (!isFinite(sm) || sm > cur || cur - sm > 2) return null;
-      return m.rates || null;
-    }
-    function mpSnapNum(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
-    /* Pack PJ (PJ-03 leftover): plain text by contract — its only
-       consumer is mpRateTile, which escapes its srcText. Do NOT escape
-       here; that would double-escape. */
-    function mpSnapSrc(dateVal){
-      var s = T().mp_snapshot || "Snapshot";
-      return dateVal ? s + " · " + dateVal : s;
-    }
-    /* Pack J (MP-02 H1/L1): retrieval dates are shown in Pacific time. */
-    function mpVanDate(iso){
-      /* Pack PJ2 (PJ-verify M1): a date-only string is a calendar
-         date, not an instant — validate it with a Date.UTC round
-         trip and return it AS-IS. (Pack PJ parsed it as the viewer's
-         local noon and re-rendered it in Pacific time, which shifted
-         it a day EARLY for viewers east of about UTC+4 — the HI/ZH
-         audiences that fix was for.) An invalid calendar date is no
-         date at all (""). Full timestamps still render in Pacific. */
-      var s = String(iso || "").trim(); /* Pack PJ2b: trim before the date-only test, so a padded " 2026-10-30 " still takes the calendar path */
-      var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-      if (dm) {
-        var uy = +dm[1], umo = +dm[2], ud = +dm[3];
-        var u = new Date(Date.UTC(uy, umo - 1, ud));
-        return (u.getUTCFullYear() === uy && u.getUTCMonth() === umo - 1 && u.getUTCDate() === ud) ? s : "";
-      }
-      var d = new Date(s);
-      if (isNaN(d.getTime())) return s.slice(0, 10);
-      try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); }
-      catch (e) { return d.toISOString().slice(0, 10); }
-    }
-    /* Pack J (MP-02 M3): charts size to their container (300-640), so SVG
-       text renders at true size on phones instead of being scaled down. */
-    function mpChartWidth(mount){
-      var w = mount && mount.clientWidth ? mount.clientWidth : 0;
-      /* Pack PJ (PJ-02 L1): clientWidth includes horizontal padding —
-         the SVG draws in the CONTENT box, so subtract it when the
-         computed style is available. (PJ-01 M3: a chart first rendered
-         while hidden keeps the 640 fallback until a resize or a
-         tab-return re-render — see mpRenderCharts.) */
-      if (w && typeof getComputedStyle === "function") {
-        try {
-          var cs = getComputedStyle(mount);
-          var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
-          if (pl + pr > 0 && w - pl - pr > 0) w = w - pl - pr;
-        } catch (e) {}
-      }
-      if (!w) w = 640;
-      return Math.max(300, Math.min(640, w));
-    }
-    /* Pack J (MP-02 H4): every MP fetch goes through here — 10s timeout,
-       any transport/parse failure resolves null (never rejects, never hangs). */
-    function mpGet(path){
-      return new Promise(function (resolve) {
-        var settled = false;
-        function fin(j){ if (!settled) { settled = true; resolve(j); } }
-        /* Pack PJ (PJ-01 M1): the executor body is guarded — a
-           synchronous throw (a missing fetch, a hostile stub) resolves
-           null like any other transport failure, so the caller's
-           completion callback always runs and mpLoading never sticks. */
-        try {
-          var ac = (typeof AbortController !== "undefined") ? new AbortController() : null;
-          var tm = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } fin(null); }, 10000);
-          fetch(MP_API + path, ac ? { signal: ac.signal } : undefined)
-            .then(function (r) { return r.json(); })
-            .then(function (j) { clearTimeout(tm); fin(j || null); })
-            .catch(function () { clearTimeout(tm); fin(null); });
-        } catch (e) { fin(null); }
-      });
-    }
-    /* Pack PJ2 (PJ-verify L5): a source-less block yields just the
-       month label — no leading " · " separator. */
-    function mpSrcLine(block, ym){ if (!block) return ""; var lbl = esc(mpMonthLabel(ym)); var src = block.source ? esc(block.source) : ""; var tm = '<time datetime="' + esc(ym) + '">' + lbl + "</time>"; return src ? src + " · " + tm : tm; }
-    function mpTile(labelKey, value, subHtml, srcHtml){
-      /* SB-5 F-084: stat tiles take h2 where they directly follow the page
-         h1 (Market Pulse page) and stay h3 under the homepage band's own
-         h2 section title — the level follows the document outline. */
-      var tag = (typeof document !== "undefined" && document.getElementById && document.getElementById("market-pulse-band")) ? "h3" : "h2";
-      return '<article class="mp-kpi"><' + tag + '>' + esc(T()[labelKey] || labelKey) + '</' + tag + '>' +
-        '<p class="mp-val" dir="ltr" style="unicode-bidi:isolate">' + esc(value) + "</p>" +
-        (subHtml ? '<p class="mp-sub">' + subHtml + "</p>" : "") +
-        (srcHtml ? '<p class="mp-src">' + srcHtml + "</p>" : "") + "</article>";
-    }
-    function mpDrawBars(mount, figList, monthsDesc, board){
-      if (!mount) return;
-      if (mount.id) mpChartSeenW[mount.id] = mount.clientWidth || 0; /* Pack PJ2: the charts-only redraw keys off this */
-      var t = T();
-      /* Pack J (MP-02 M1/M2): only months carrying this board's type data
-         count; the series is capped to the last 6 of them per board, and
-         the figure list below reads the newest of those months. */
-      var withBoard = (monthsDesc || []).filter(function (m) { return m && typeof m === "object" && m[board] && m[board].types; });
-      var months = withBoard.slice(0, 6).reverse(); // oldest first; bars read as a series when more months arrive
-      /* Pack PJ (PI close L5a): the boards' stored type sets are
-         detached / townhouse / apartment. A condo type is validated
-         and stored server-side but intentionally not charted here. */
-      var typeKeys = ["detached", "townhouse", "apartment"];
-      var rawRows = [], max = 0;
-      /* Pack PJ (PJ-02 M1 + L4): chart rows pass the mpNum gate — the
-         coerced number drives the max, the bar width and the label; a
-         non-numeric or non-positive price is skipped, never compared
-         as a string (numeric strings used to overflow lexically). */
-      typeKeys.forEach(function (tk) {
-        months.forEach(function (m) {
-          var blk = m[board], tb = blk && blk.types && blk.types[tk];
-          var price = tb ? mpNum(tb.price) : null;
-          if (price !== null && price > 0) { rawRows.push({ tk: tk, month: m.month, price: price }); if (price > max) max = price; }
-        });
-      });
-      /* Pack PJ (PJ-02 L12): no rows leaves a short per-board empty
-         note in the mount instead of a silent clear. */
-      if (!rawRows.length) { mount.innerHTML = '<p class="mp-src">' + esc(t.mp_no_data) + "</p>"; if (figList) figList.innerHTML = ""; return; }
-      /* Pack PJ2 (PJ-verify L6): "latest" is the newest month with at
-         least one VALID row — a newest month whose prices are all junk
-         used to highlight nothing and leave the figure list carrying
-         only its month line. */
-      var latestMonth = null;
-      for (var li = months.length - 1; li >= 0; li--) { if (rawRows.some(function (r) { return r.month === months[li].month; })) { latestMonth = months[li]; break; } }
-      var rows = rawRows.map(function (r) { return { tk: r.tk, month: r.month, price: r.price, latest: !!latestMonth && r.month === latestMonth.month }; });
-      /* Pack J (MP-02 M2/M3): container-sized viewBox; wider label column
-         (short month suffix + smaller label font on narrow containers) so
-         "Type · Month Year" labels no longer clip at the left edge. */
-      var W = mpChartWidth(mount), small = W < 520;
-      /* Pack PJ (PJ-02 H1 + M6): in the WIDE layout the latest
-         month's bars always carry the FULL month label (it used to
-         drop entirely when only one month was charted); a full label
-         longer than 18 chars falls back to the short month suffix so
-         it cannot clip at the left edge. Pack PJ2: the labels are
-         computed BEFORE the geometry so labelW can be sized from the
-         longest of them (PJ-verify H1). Pack PJ2c: in the SMALL
-         layout the bar labels are the TYPE NAME ONLY — no month
-         suffix on any group (see the PJ2c note at the shorten pass
-         below); the month is named by the heading note above the
-         charts, the per-board figure source lines and the chart's
-         aria-label. */
-      rows.forEach(function (r) {
-        var typeName = t["mp_" + r.tk] || r.tk;
-        var suffix = "";
-        if (!small) {
-          if (r.latest) suffix = mpMonthLabel(r.month, false);
-          else if (months.length > 1) suffix = ((typeName + " · " + mpMonthLabel(r.month, false)).length > 18) ? mpMonthLabel(r.month, true) : mpMonthLabel(r.month, false);
-        }
-        r.lbl = typeName + (suffix ? " · " + suffix : "");
-      });
-      /* Pack PJ2b (PJ close H1): shorten instead of clamp. The cap
-         is computed FIRST; when the latest group's full-month label
-         (est. chars x 6.4) cannot fit the text space the cap leaves
-         (capW - 8), the latest labels fall back to the SHORT month
-         like the other groups — the full month stays in the figure
-         source line below and in the chart's aria-label. labelW is
-         then sized from the labels actually drawn, so it never has
-         to choose between clipping a label and starving the bars.
-         Pack PJ2c: a real-browser measurement (headless Chromium,
-         production payloads) showed the ES short-month labels STILL
-         clipped at 320/360/390px — real glyph widths exceed the
-         chars x 6.4 estimate — so the small layout no longer puts
-         any month on the bars at all (type name only, above), and
-         this shorten pass now only guards the wide layout. */
-      var capW = Math.floor(W * 0.46), baseW = small ? 132 : 168;
-      var latestEst = 0;
-      rows.forEach(function (r) { if (r.latest && r.lbl.length * 6.4 > latestEst) latestEst = r.lbl.length * 6.4; });
-      if (latestEst > capW - 8) {
-        rows.forEach(function (r) {
-          if (!r.latest) return;
-          var typeName = t["mp_" + r.tk] || r.tk;
-          var sfx = mpMonthLabel(r.month, true);
-          r.lbl = typeName + (sfx ? " · " + sfx : "");
-        });
-      }
-      var longestLbl = 0;
-      rows.forEach(function (r) { if (r.lbl.length > longestLbl) longestLbl = r.lbl.length; });
-      /* Pack PJ2 (PJ-verify H1): labelW is sized from the LONGEST
-         rendered label (est. 6.4px per char + padding), floored at
-         the old fixed widths and capped at 46% of the chart so the
-         bars keep room — the latest bar's full-month label is the
-         longest and used to clip at the left edge on phones (the
-         PJ-02 M6 problem returning through the PJ-02 H1 fix).
-         Pack PJ2b: the longest is measured after the shorten pass
-         above, on the labels actually drawn. */
-      var labelW = Math.round(Math.min(Math.max(baseW, longestLbl * 6.4 + 16), capW)), valW = small ? 92 : 118, barH = 20, gap = 8, groupGap = 16;
-      var height = 8, y = 8, parts = [];
-      rows.forEach(function (r, i) { if (i && rows[i - 1].tk !== r.tk) height += groupGap; height += barH + gap; });
-      var x0 = labelW, x1 = W - valW;
-      rows.forEach(function (r, i) {
-        if (i && rows[i - 1].tk !== r.tk) y += groupGap;
-        var w = Math.max(2, (x1 - x0) * r.price / max);
-        parts.push('<text x="' + (labelW - 8) + '" y="' + (y + barH - 6) + '" text-anchor="end" font-size="' + (small ? "11.5" : "12.5") + '" fill="var(--muted)">' + esc(r.lbl) + "</text>");
-        parts.push('<rect x="' + x0 + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + barH + '" rx="4" fill="' + (r.latest ? "var(--spruce)" : "var(--brass)") + '"></rect>');
-        parts.push('<text x="' + (x0 + w + 8) + '" y="' + (y + barH - 6) + '" font-size="13" font-weight="700" fill="var(--ink)">' + esc(mpMoney(r.price)) + "</text>");
-        y += barH + gap;
-      });
-      mount.innerHTML = '<svg viewBox="0 0 ' + W + " " + height + '" role="img" style="direction:ltr" aria-label="' + esc((board === "gvr" ? t.mp_chart_gvr : t.mp_chart_fvreb) + (latestMonth ? " · " + mpMonthLabel(latestMonth.month, false) : "")) + '">' /* Pack PJ2b: the aria-label always names the full latest month, even when the drawn latest labels were shortened */ + parts.join("") + "</svg>";
-      if (figList) {
-        var latest = (latestMonth && latestMonth[board]) || {};
-        figList.innerHTML = typeKeys.map(function (tk) {
-          var tb = latest.types && latest.types[tk]; if (!tb) return "";
-          var price = mpNum(tb.price); if (price === null || price <= 0) return "";
-          return "<li><span>" + esc(t["mp_" + tk] || tk) + "</span><b>" + esc(mpMoney(price)) + (tb.yoyPct != null ? " " + mpDeltaHtml(tb.yoyPct) : "") + "</b></li>";
-        }).join("");
-        /* Pack PJ (PJ-02 H1): the figure list names its own month —
-           the newest month carrying this board's types — so the
-           figures never silently predate the heading note. */
-        if (latestMonth && latestMonth[board]) figList.innerHTML += '<li class="mp-figsrc">' + mpSrcLine(latestMonth[board], latestMonth.month) + "</li>";
-      }
-    }
-    function mpDrawPolicy(series){
-      var mount = $("mpChartPolicy"); if (!mount) return;
-      if (mount.id) mpChartSeenW[mount.id] = mount.clientWidth || 0; /* Pack PJ2: the charts-only redraw keys off this */
-      var t = T();
-      /* Pack PJ (PJ-03 L1): a non-array series is invalid input —
-         clear the mount rather than throw and leave a stale chart. */
-      if (!Array.isArray(series) || series.length < 2) { mount.innerHTML = ""; return; }
-      /* Pack J (MP-02 M4): drop malformed points instead of poisoning the scale.
-         Pack PJ (PJ-03 M5): a point needs a real date, and the series
-         is plotted in ascending date order — a descending series used
-         to highlight the OLDEST point as current. */
-      var ptsIn = series.filter(function (p) { return p && typeof p[0] === "string" && /^\d{4}-\d{2}-\d{2}/.test(p[0]) && !mpMissing(p[1]) && isFinite(Number(p[1])); });
-      ptsIn.sort(function (a, b) { return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0); });
-      if (ptsIn.length < 2) { mount.innerHTML = ""; return; }
-      /* Pack J (MP-02 L4/M3): container-sized viewBox, padT 26 so the
-         endpoint value never clips, and the axis labels/gridlines show the
-         REAL data extremes (the scale may still pad a flat series). */
-      var W = mpChartWidth(mount), H = 190, padL = 44, padR = 14, padT = 26, padB = 26;
-      var vals = ptsIn.map(function (p) { return Number(p[1]); });
-      var rawMn = Math.min.apply(null, vals), rawMx = Math.max.apply(null, vals);
-      var mn = rawMn, mx = rawMx;
-      if (mx - mn < 0.5) { var mid = (mx + mn) / 2; mn = mid - 0.25; mx = mid + 0.25; }
-      var iw = W - padL - padR, ih = H - padT - padB;
-      function X(i) { return padL + iw * i / (ptsIn.length - 1); }
-      function Y(v) { return padT + ih * (1 - (v - mn) / (mx - mn)); }
-      /* Pack PJ2 (PJ-verify ruling 2): the policy rate is a step
-         function — the line steps AFTER each change point instead of
-         ramping diagonally between them (a ramp implies a gradual
-         move that never happened). X stays INDEX-spaced: the worker
-         sends rate-change dates only, and true date spacing would
-         compress long flat stretches illegibly — a conscious,
-         recorded deviation; the series IS date-sorted above. */
-      var step = "M " + X(0).toFixed(1) + "," + Y(Number(ptsIn[0][1])).toFixed(1);
-      for (var si = 1; si < ptsIn.length; si++) step += " H " + X(si).toFixed(1) + " V " + Y(Number(ptsIn[si][1])).toFixed(1);
-      var last = ptsIn[ptsIn.length - 1], first = ptsIn[0];
-      var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" style="direction:ltr" aria-label="' + esc(t.mp_policy_caption) + '">';
-      s += '<line x1="' + padL + '" y1="' + Y(rawMx) + '" x2="' + (W - padR) + '" y2="' + Y(rawMx) + '" stroke="var(--line)"></line>';
-      s += '<line x1="' + padL + '" y1="' + Y(rawMn) + '" x2="' + (W - padR) + '" y2="' + Y(rawMn) + '" stroke="var(--line)"></line>';
-      s += '<text x="' + (padL - 6) + '" y="' + (Y(rawMx) + 4) + '" text-anchor="end" font-size="11.5" fill="var(--muted)">' + rawMx.toFixed(2) + "%</text>";
-      s += '<text x="' + (padL - 6) + '" y="' + (Y(rawMn) + 4) + '" text-anchor="end" font-size="11.5" fill="var(--muted)">' + rawMn.toFixed(2) + "%</text>";
-      s += '<path d="' + step + '" fill="none" stroke="var(--brass)" stroke-width="2.5"></path>';
-      s += '<circle cx="' + X(ptsIn.length - 1) + '" cy="' + Y(Number(last[1])) + '" r="4" fill="var(--spruce)"></circle>';
-      s += '<text x="' + X(ptsIn.length - 1) + '" y="' + (Y(Number(last[1])) - 10) + '" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">' + Number(last[1]).toFixed(2) + "%</text>";
-      s += '<text x="' + padL + '" y="' + (H - 6) + '" font-size="11.5" fill="var(--muted)">' + esc(first[0]) + "</text>";
-      s += '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" font-size="11.5" fill="var(--muted)">' + esc(last[0]) + "</text>";
-      mount.innerHTML = s + "</svg>" + '<p class="mp-src" style="margin-top:6px">' + esc(t.mp_policy_caption) + "</p>";
-    }
-    /* Pack PJ2 (PJ-verify M2): the chart stage of mpRenderStats, split
-       out so the resize / tab-return / ResizeObserver path can redraw
-       ONLY the charts — it never rebuilds tiles, the note or the
-       sources (Pack PJ's mpRenderCharts claimed that but called the
-       full mpRenderStats). */
-    function mpDrawStatsCharts(months){
-      mpDrawBars($("mpChartGvr"), $("mpFigGvr"), months, "gvr");
-      mpDrawBars($("mpChartFvreb"), $("mpFigFvreb"), months, "fvreb");
-    }
-    function mpClearStatsCharts(){
-      ["mpChartGvr", "mpChartFvreb", "mpFigGvr", "mpFigFvreb"].forEach(function (id) { var el = $(id); if (el) el.innerHTML = ""; });
-    }
-    function mpRedrawStatsCharts(){
-      if (!mpStats || mpStats === MP_STATS_FAILED) return;
-      var months = mpMonths();
-      if (!months.length || !mpStatsHasTiles) { mpClearStatsCharts(); return; }
-      mpSafe(function () { mpDrawStatsCharts(months); });
-    }
-    function mpRenderStats(){
-      var box = $("mpKpis"); if (!box) return;
-      var t = T();
-      if (mpStats === undefined) return; /* Pack J (MP-02 H4): still loading — the baked tiles stay */
-      if (mpStats === MP_STATS_FAILED) {
-        /* Pack J (MP-02 H4): transport failure — the baked tiles stay and
-           the note says the figures could not be refreshed (never the
-           "no data" state, which is reserved for a loaded-but-empty set). */
-        var fn = $("mpMonthNote"); if (fn) fn.textContent = t.mp_stats_unavailable;
-        return;
-      }
-      var months = mpMonths();
-      if (!months.length) {
-        box.innerHTML = '<p class="note mp-nodata">' + esc(t.mp_no_data) + "</p>";
-        var sc0 = $("mpSources"); if (sc0) sc0.innerHTML = "";
-        mpClearStatsCharts();
-        var nn = $("mpMonthNote"); if (nn) nn.textContent = t.mp_no_data;
-        return;
-      }
-      /* Pack J (MP-02 M1): every tile reads the newest month that carries
-         its own block; each tile's source line names that month, and the
-         heading note claims a single month only when all tiles share it.
-         Pack PJ (PJ-02 M4): block-level selection is DELIBERATE — a tile
-         never falls back field-by-field, so a figure is never shown from
-         an older month than the newest month carrying its block. */
-      var bcM = mpLatestWith("bc"), gvM = mpLatestWith("gvr"), fvM = mpLatestWith("fvreb"), caM = mpLatestWith("canada");
-      var usedMonths = {}, usedBlocks = [];
-      /* Pack PJ (PJ-02 L5): use() ignores a month object without a
-         valid month string (mpMonths already guarantees one). */
-      function use(mo, blk){
-        if (mo && typeof mo.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mo.month)) usedMonths[mo.month] = 1;
-        if (blk) usedBlocks.push(blk);
-      }
-      var tiles = "";
-      /* Pack PJ (PJ-02 L2): the three render stages (tiles+note /
-         charts / sources) run in separate mpSafe calls — a failure in
-         one never takes the others down. */
-      mpSafe(function () {
-        /* Pack PJ (PJ-02 M3 + L7): one mpNum gate for all five tiles —
-           the coerced number renders (sales rounded, months-of-
-           inventory at 1dp), and a gated-out tile does NOT call use():
-           it claims no month and lists no source. */
-        var bcSales = bcM ? mpNum(bcM.bc.sales) : null;
-        if (bcM && bcSales !== null) { use(bcM, bcM.bc); tiles += mpTile("mp_kpi_bc_sales", Math.round(bcSales).toLocaleString("en-US"), mpDeltaSub(bcM.bc.salesYoyPct), mpSrcLine(bcM.bc, bcM.month)); }
-        var gvBench = gvM ? mpNum(gvM.gvr.benchmark) : null;
-        if (gvM && gvBench !== null) { use(gvM, gvM.gvr); tiles += mpTile("mp_kpi_gvr_bench", mpMoney(gvBench), mpDeltaSub(gvM.gvr.benchmarkYoyPct), mpSrcLine(gvM.gvr, gvM.month)); }
-        var fvBench = fvM ? mpNum(fvM.fvreb.benchmark) : null;
-        if (fvM && fvBench !== null) { use(fvM, fvM.fvreb); tiles += mpTile("mp_kpi_fvreb_bench", mpMoney(fvBench), mpDeltaSub(fvM.fvreb.benchmarkYoyPct), mpSrcLine(fvM.fvreb, fvM.month)); }
-        var gvSalr = gvM ? mpNum(gvM.gvr.salesToActivePct) : null;
-        if (gvM && gvSalr !== null) { use(gvM, gvM.gvr); tiles += mpTile("mp_kpi_salr", mpPct(gvSalr, 1), esc(t.mp_salr_sub), mpSrcLine(gvM.gvr, gvM.month)); }
-        var caInv = caM ? mpNum(caM.canada.monthsInventory) : null;
-        if (caM && caInv !== null) { use(caM, caM.canada); tiles += mpTile("mp_kpi_moi", caInv.toFixed(1), esc(t.mp_moi_sub), mpSrcLine(caM.canada, caM.month)); }
-        box.innerHTML = tiles || '<p class="note mp-nodata">' + esc(t.mp_no_data) + "</p>";
-        /* Pack PJ (PJ-02 L3): no tiles -> the note says no data (never
-           the "latest data" claim) and the charts stage is skipped. */
-        var mKeys = Object.keys(usedMonths);
-        var note = $("mpMonthNote");
-        if (note) note.textContent = !tiles ? t.mp_no_data : (mKeys.length === 1 ? fill(t.mp_data_for, { month: mpMonthLabel(mKeys[0]) }) : t.mp_data_latest);
-      });
-      /* Pack PJ2 (PJ-verify M2 + L7): the tiles flag is recorded for
-         the charts-only redraw path, and an empty tiles state CLEARS
-         the charts — previously rendered charts used to persist over
-         the "no data" tiles. */
-      mpStatsHasTiles = !!tiles;
-      if (!tiles) mpClearStatsCharts();
-      if (tiles) mpSafe(function () {
-        mpDrawStatsCharts(months);
-        /* The charts/figures read the newest month carrying each
-           board's types — those blocks join the sources list below. */
-        ["gvr", "fvreb"].forEach(function (board) {
-          for (var i = 0; i < months.length; i++) { if (months[i][board] && months[i][board].types) { usedBlocks.push(months[i][board]); break; } }
-        });
-      });
-      mpSafe(function () {
-        var sc = $("mpSources");
-        if (!sc) return;
-        /* Pack PJ (PJ-02 M2): the sources list is built from what
-           actually rendered — the blocks behind the visible tiles and
-           the chart/figure board months, plus the rates block behind
-           whichever rates tiles are on the page (the dataset snapshot
-           when snapshot tiles show, else the live payload's own
-           source). Dedup key = source + sourceDate. */
-        var blocks = usedBlocks.slice();
-        var snapB = mpSnapRates();
-        var snapShown = false;
-        if (snapB) {
-          if (!(mpRates && mpRates.ok)) snapShown = mpSnapNum(snapB.policyRate) !== null || mpSnapNum(snapB.prime) !== null;
-          if (!snapShown) {
-            var bd = typeof snapB.bestRatesDate === "string" ? snapB.bestRatesDate : "";
-            snapShown = typeof snapB.bestSource === "string" && snapB.bestSource !== "" && bd !== "" && (mpSnapNum(snapB.bestFixed5) !== null || mpSnapNum(snapB.bestVariable5) !== null);
-          }
-          /* Pack PJ2 (PJ-verify L8): a snapshot FALLBACK tile beside
-             live tiles (the live policy/prime value unusable) also
-             puts the snapshot's source on the list. */
-          if (!snapShown && mpRates && mpRates.ok) {
-            var polBad = !mpRates.policy || mpNum(mpRates.policy.value) === null;
-            var priBad = !mpRates.prime || mpNum(mpRates.prime.value) === null;
-            if ((polBad && mpSnapNum(snapB.policyRate) !== null) || (priBad && mpSnapNum(snapB.prime) !== null)) snapShown = true;
-          }
-        }
-        if (snapShown) blocks.push(snapB);
-        else if (mpRates && mpRates.ok && mpRates.source) blocks.push({ source: mpRates.source, sourceDate: (mpRates.policy && mpRates.policy.date) || "" });
-        var seen = {}, items = [];
-        blocks.forEach(function (b) {
-          if (!b || !b.source) return;
-          var key = b.source + "|" + (b.sourceDate || "");
-          if (seen[key]) return;
-          seen[key] = 1;
-          items.push("<li>" + esc(b.source) + " — " + mpTimeEl(b.sourceDate || "") + "</li>");
-        });
-        sc.innerHTML = items.length ? "<ul>" + items.join("") + "</ul>" : "";
-      });
-    }
-    /* SB-5 F-084: machine-readable dates in rendered source lines. */
-    function mpTimeEl(d){
-      return /^\d{4}-\d{2}(-\d{2})?$/.test(d || "") ? '<time datetime="' + esc(d) + '">' + esc(d) + "</time>" : esc(d || "");
-    }
-    function mpTimeWrap(s){
-      return esc(s).replace(/\d{4}-\d{2}-\d{2}/g, function (d) { return '<time datetime="' + d + '">' + d + "</time>"; });
-    }
-    function mpRateTile(labelKey, value, srcText){
-      return '<article class="mp-kpi"><h3>' + esc(T()[labelKey] || labelKey) + '</h3>' +
-        '<p class="mp-val" dir="ltr" style="unicode-bidi:isolate">' + esc(value) + "</p>" +
-        '<p class="mp-src">' + mpTimeWrap(srcText) + "</p></article>";
-    }
-    function mpRenderRates(){
-      var box = $("mpRatesTiles"); if (!box) return;
-      if (mpRates === undefined) return; /* Pack J (MP-02 H4): still loading — leave the section as-is */
-      var t = T();
-      /* Pack J (MP-02 M1) + Pack PI (PI-04 M2): the snapshot is the
-         newest month WITH a rates block, inside the age window. */
-      var snap = mpSnapRates();
-      var tiles = "", msg = "", warn = false;
-      /* Pack J (MP-02 H1): live tiles carry a per-tile stale marker when
-         the worker is serving cached rates. */
-      var staleTag = (mpRates && mpRates.stale) ? " · " + t.mp_stale_short : "";
-      if (mpRates && mpRates.ok) {
-        /* Pack PJ (PJ-03 M1/M2): live values pass the mpNum gate, and
-           the policy tile takes the same snapshot fallback prime has
-           always had — hub and band no longer disagree when the live
-           policy value is unusable. */
-        var polN = mpRates.policy ? mpNum(mpRates.policy.value) : null;
-        if (polN !== null) tiles += mpRateTile("mp_policy", mpPct(polN), "Bank of Canada · " + (mpRates.policy.date || "") + staleTag);
-        else if (snap && mpSnapNum(snap.policyRate) !== null) tiles += mpRateTile("mp_policy", mpPct(snap.policyRate), mpSnapSrc(snap.policyDate || snap.sourceDate || ""));
-        /* Pack I (MP-01 M3): prime / bond5 may arrive null (their Valet
-           series missing or older than its freshness cap — the worker
-           reports them in mpRates.missing). Degrade per tile: prime
-           falls back to the dated dataset snapshot (labelled as such,
-           like the no-live-data path below); the bond has no snapshot
-           counterpart, so its tile is omitted rather than faked. */
-        var priN = mpRates.prime ? mpNum(mpRates.prime.value) : null;
-        if (priN !== null) tiles += mpRateTile("mp_prime", mpPct(priN), "Bank of Canada · " + (mpRates.prime.date || "") + staleTag);
-        else if (snap && mpSnapNum(snap.prime) !== null) tiles += mpRateTile("mp_prime", mpPct(snap.prime), mpSnapSrc(snap.primeDate || snap.sourceDate || ""));
-        var bonN = mpRates.bond5 ? mpNum(mpRates.bond5.value) : null;
-        if (bonN !== null) tiles += mpRateTile("mp_bond5", mpPct(bonN), "Bank of Canada · " + (mpRates.bond5.date || "") + staleTag);
-        /* Pack PI (PI-04 M4): a malformed chart payload must not
-           take the tiles down with it. */
-        try { mpDrawPolicy(mpRates.policySeries); } catch (e) {}
-        /* Pack J (MP-02 L1): the retrieval date is Pacific, not UTC. */
-        /* Pack PJ (PJ-03 L4): an empty retrieval date omits the date
-           clause entirely — the stale case falls back to the plain
-           unavailable note, the live case shows no note. */
-        var fetchedD = mpVanDate(mpRates.fetchedAt);
-        if (mpRates.stale) { msg = fetchedD ? fill(t.mp_stale_note, { date: fetchedD }) : t.mp_unavailable_note; warn = true; }
-        else if (fetchedD) msg = fill(t.mp_live_note, { date: fetchedD });
-        /* Pack PI (PI-04 M3): a series the worker reported missing
-           and no snapshot filled is named, not silently absent. */
-        if (Array.isArray(mpRates.missing) && mpRates.missing.length) {
-          var missNames = [];
-          if (mpRates.missing.indexOf("prime") !== -1 && !(snap && mpSnapNum(snap.prime) !== null)) missNames.push(t.mp_prime || "Prime rate");
-          if (mpRates.missing.indexOf("bond5") !== -1) missNames.push(t.mp_bond5 || "5-year bond");
-          if (missNames.length) { msg = (msg ? msg + " " : "") + fill(t.mp_rates_missing || "Not currently available: {names}.", { names: missNames.join(", ") }); warn = true; }
-        }
-      } else {
-        if (snap && mpSnapNum(snap.policyRate) !== null) tiles += mpRateTile("mp_policy", mpPct(snap.policyRate), mpSnapSrc(snap.policyDate || snap.sourceDate || ""));
-        if (snap && mpSnapNum(snap.prime) !== null) tiles += mpRateTile("mp_prime", mpPct(snap.prime), mpSnapSrc(snap.primeDate || snap.sourceDate || ""));
-        try { mpDrawPolicy(null); } catch (e) {}
-        msg = t.mp_unavailable_note; warn = true;
-      }
-      /* Pack J (MP-02 M6): advertised-rate tiles render ONLY when the
-         snapshot names both a source and a date — no fallback attribution,
-         no dangling separators. */
-      /* Pack PJ (PI close L2 + PJ-03 L3): the advertised-rate date is
-         the rates-specific bestRatesDate only (no sourceDate fallback),
-         and both the source and the date must be real strings. */
-      var bestDate = snap && typeof snap.bestRatesDate === "string" ? snap.bestRatesDate : "";
-      var bestOk = !!snap && typeof snap.bestSource === "string" && snap.bestSource !== "" && bestDate !== "";
-      if (snap && mpSnapNum(snap.bestFixed5) !== null && bestOk) tiles += mpRateTile("mp_fixed5", mpPct(snap.bestFixed5), snap.bestSource + " · " + bestDate + " · " + t.mp_snapshot);
-      if (snap && mpSnapNum(snap.bestVariable5) !== null && bestOk) tiles += mpRateTile("mp_variable5", mpPct(snap.bestVariable5), snap.bestSource + " · " + bestDate + " · " + t.mp_snapshot);
-      /* Pack PJ (PJ-03 M3): overwrite only when something rendered —
-         a failure with no snapshot keeps the baked tiles (the note
-         below still updates). */
-      if (tiles) box.innerHTML = tiles;
-      var msgEl = $("mpRatesMsg");
-      if (msgEl) { msgEl.textContent = msg || ""; msgEl.className = "mp-msg" + (warn ? " warn" : ""); }
-    }
-    function mpRenderBandRate(){
-      var tile = $("mpBandPolicy"); if (!tile) return; /* homepage band only; no-op on the hub page */
-      var t = T();
-      var val = null, src = "", liveStale = false;
-      var bandPol = (mpRates && mpRates.ok && mpRates.policy) ? mpNum(mpRates.policy.value) : null;
-      if (bandPol !== null) {
-        val = bandPol;
-        src = "Bank of Canada · " + esc(mpRates.policy.date || "") + (mpRates.stale ? " · " + esc(t.mp_stale_short) : "");
-        liveStale = !!mpRates.stale;
-      } else {
-        var snap = mpSnapRates();
-        if (snap && mpSnapNum(snap.policyRate) !== null) { val = snap.policyRate; var sd = snap.policyDate || snap.sourceDate || ""; src = esc(t.mp_snapshot || "") + (sd ? " · " + esc(sd) : ""); }
-      }
-      if (val == null) return; /* no data: keep the baked tile */
-      /* Pack J (MP-02 H1): the band carries the same stale warning as the
-         hub, with the retrieval date in Pacific time. */
-      /* Pack PJ2 (PJ-verify L1/L2): an unusable retrieval date makes
-         the band dateless too (the plain unavailable note), like the
-         hub — never "as of " with an empty date. */
-      var bandDate = liveStale ? mpVanDate(mpRates.fetchedAt) : "";
-      var staleHtml = liveStale ? '<p class="mp-msg warn">' + esc(bandDate ? fill(t.mp_stale_note, { date: bandDate }) : t.mp_unavailable_note) + "</p>" : "";
-      tile.innerHTML = "<h3>" + esc(t.mp_policy || "mp_policy") + '</h3><p class="mp-val" dir="ltr" style="unicode-bidi:isolate">' + esc(mpPct(val)) + '</p><p class="mp-src">' + src + "</p>" + staleHtml;
-    }
-    function mpRenderAll(){ mpSafe(mpRenderStats); mpSafe(mpRenderRates); mpSafe(mpRenderBandRate); }
-    /* Pack J (MP-02 H4): the two endpoints load and render INDEPENDENTLY —
-       a hung or failed rates request never blocks the statistics, and a
-       failed part retries (after a 30s backoff) on the next entry: a
-       language switch (applyLang calls renderMarketPulse) or tab focus. */
-    function renderMarketPulse(){
-      if (!$("mpKpis")) return;
-      if (mpStats !== undefined && mpRates !== undefined && !mpStatsFailed && !mpRatesFailed) { mpRenderAll(); return; }
-      if (mpLoading) { mpRenderAll(); return; }
-      /* Pack PJ (PJ-01 L1): the retry backoff is per part — one part's
-         backoff never blocks the other part's retry. */
-      var statsDue = mpStats === undefined || (mpStatsFailed && Date.now() >= mpRetryAtStats);
-      var ratesDue = mpRates === undefined || (mpRatesFailed && Date.now() >= mpRetryAtRates);
-      if (!statsDue && !ratesDue) { mpRenderAll(); return; }
-      mpLoading = true;
-      var note = $("mpMonthNote");
-      if (note && mpStats === undefined) note.textContent = T().mp_loading;
-      var pending = 0;
-      function done(){ pending--; if (pending <= 0) mpLoading = false; }
-      if (statsDue) {
-        pending++;
-        mpGet("/api/market/stats").then(function (j) {
-          /* Pack PJ (PJ-01 M2): one success rule — a payload counts as
-             data only when ok is set AND months is an array; anything
-             else (including a 5xx JSON body) takes the failure path. */
-          if (j && j.ok && Array.isArray(j.months)) { mpStats = j; mpStatsFailed = false; }
-          else { mpStatsFailed = true; mpRetryAtStats = Date.now() + 30000; if (mpStats === undefined) mpStats = MP_STATS_FAILED; }
-          /* Pack PJ (PJ-03 H1): BOTH completion callbacks render
-             everything (the renderers are idempotent) — the snapshot
-             tiles need the stats payload, which may land after rates. */
-          mpRenderAll(); done();
-        });
-      }
-      if (ratesDue) {
-        pending++;
-        mpGet("/api/market/rates").then(function (j) {
-          /* Pack PJ (PJ-01 M2 + PJ-03 L13): rates success means
-             ok === true exactly. A worker 503 { ok: false } body is
-             still stored for rendering (the unavailable state plus
-             any snapshot) AND marked failed, so it retries after the
-             backoff instead of sticking as a permanent "success". */
-          if (j && j.ok === true) { mpRates = j; mpRatesFailed = false; }
-          else { mpRatesFailed = true; mpRetryAtRates = Date.now() + 30000; if (j) mpRates = j; else if (mpRates === undefined) mpRates = { ok: false }; }
-          mpRenderAll(); done();
-        });
-      }
-    }
-    /* Pack PJ2 (PJ-verify L4): retries fire only when their backoff
-       has actually expired — a focus during the backoff used to run a
-       full no-op re-render. */
-    window.addEventListener("focus", function () { if ((mpStatsFailed && Date.now() >= mpRetryAtStats) || (mpRatesFailed && Date.now() >= mpRetryAtRates)) renderMarketPulse(); });
-    /* Pack PJ2 (PJ-verify M2): chart-only redraw, shared by resize,
-       tab-return and the ResizeObserver below. The stats side redraws
-       ONLY the charts (mpRedrawStatsCharts — tiles, note and sources
-       are never rebuilt here); the sentinel is identity-compared, so
-       a payload's own failed field can no longer gate it; the rates
-       side redraws ONLY the policy chart and only when its mount and
-       series exist. Each chart redraws only when its mount's content
-       width actually changed since it was last drawn. */
-    function mpRenderCharts(){
-      var cg = $("mpChartGvr"), cf = $("mpChartFvreb");
-      if ((cg && mpWidthChanged(cg)) || (cf && mpWidthChanged(cf))) mpRedrawStatsCharts();
-      var pm = $("mpChartPolicy");
-      if (mpRates !== undefined && pm && mpRates.policySeries && mpWidthChanged(pm)) { try { mpDrawPolicy(mpRates.policySeries); } catch (e) {} }
-    }
-    /* Pack J (MP-02 M3): charts re-render at the new container width
-       on resize (debounced). Pack PJ2: the mpLastInnerW guard is gone
-       — mpRenderCharts itself ignores mounts whose content width did
-       not change, so a height-only resize (mobile URL-bar scroll)
-       costs nothing and needs no window-width bookkeeping. */
-    var mpResizeTm = null;
-    window.addEventListener("resize", function () {
-      clearTimeout(mpResizeTm);
-      mpResizeTm = setTimeout(mpRenderCharts, 200);
-    });
-    /* Pack PJ2 (PJ-verify ruling 3): a ResizeObserver on the chart
-       mounts — a chart first drawn inside a hidden container
-       (clientWidth 0, fallback width) redraws when the container is
-       revealed, which neither the window resize nor visibilitychange
-       reliably signals. Feature-detected; the resize listener above
-       stays as the fallback. */
-    if (typeof ResizeObserver === "function") {
-      try {
-        var mpRO = new ResizeObserver(function () { clearTimeout(mpResizeTm); mpResizeTm = setTimeout(mpRenderCharts, 120); });
-        ["mpChartGvr", "mpChartFvreb", "mpChartPolicy"].forEach(function (id) { var el = $(id); if (el) mpRO.observe(el); });
-      } catch (e) {}
-    }
-    /* Pack PJ (PJ-01 L4): a mobile tab-return does not fire focus —
-       visibilitychange runs the same retry path as focus AND
-       re-renders the charts once (a chart first rendered while the
-       tab was hidden used the fallback width). Pack PJ2 (PJ-verify
-       L4): when a retry is due, renderMarketPulse already re-renders
-       everything, so the charts path runs only otherwise — no more
-       double render on tab-return. */
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) return;
-      var due = (mpStatsFailed && Date.now() >= mpRetryAtStats) || (mpRatesFailed && Date.now() >= mpRetryAtRates);
-      if (due) renderMarketPulse();
-      else mpRenderCharts();
-    });
-    window.openListing = function(){ window.location.href = "listings.html"; };
-    function renderFeatured(){
-      $("featuredGrid").innerHTML = LISTINGS.map(function(l){ return cardHTML(l, null); }).join("");
-      /* FIX-C1 #11 (Campaign 1): the hero counts are derived from the
-         listings data itself at runtime \u2014 never a hardcode that can
-         drift from the data. */
-      try {
-        var nCities = {}; LISTINGS.forEach(function(l){ nCities[l.city] = 1; });
-        var sL = document.querySelector('[data-i18n="stat_listings"]'), sC = document.querySelector('[data-i18n="stat_cities"]');
-        if (sL && sL.parentElement) { var bL = sL.parentElement.querySelector("b"); if (bL) bL.textContent = String(LISTINGS.length); }
-        if (sC && sC.parentElement) { var bC = sC.parentElement.querySelector("b"); if (bC) bC.textContent = String(Object.keys(nCities).length); }
-      } catch(e){}
-    }
     /* ---------- language ---------- */
     function applyLang(next, save){
       lang = next; var t = T();
@@ -1807,9 +1160,8 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (save) { try { localStorage.setItem("erfan-re-lang", lang); } catch(e){} }
       document.querySelectorAll("[data-i18n]").forEach(function(el){ var k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ var k = el.getAttribute("data-i18n-ph"); if (t[k]) el.setAttribute("placeholder", t[k]); });
-      $("nlLang").value = lang;
       if (window.__applyPortalTexts) window.__applyPortalTexts();
-      renderAssistantLang(); renderFeatured(); renderMarketPulse();
+      renderGuide(); fhsaCalc(true); renderAssistantLang();
       if (window.__applyPortalTexts) window.__applyPortalTexts();
     }
     $("langSel").addEventListener("change", function(){ applyLang(this.value, true); });
@@ -1900,7 +1252,7 @@ Object.assign(I18N.es.cities, {"North Vancouver":"North Vancouver","West Vancouv
       if (!s) return;
       var lg = lang === "zh" ? "zh" : lang;
       var apS = window.__appliedSite || (window.__appliedSite = {});
-      if (s.email){ if (!apS.email) replaceSiteText("erfanbcrealestate@gmail.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
+      if (s.email){ if (!apS.email) replaceSiteText("info@ehrealtybc.com", s.email); else if (apS.email !== s.email) replaceSiteText(apS.email, s.email); apS.email = s.email; }
       if (s.brand){ apS.brandPrev = apS.brand || ""; if (!apS.brand) replaceSiteText("EH REALTY", s.brand); else if (apS.brand !== s.brand) replaceSiteText(apS.brand, s.brand); apS.brand = s.brand; }
       if (s.rate) replaceRateText(String(s.rate));
       if (s.email) document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){ a.setAttribute("href", "mailto:" + s.email); });
