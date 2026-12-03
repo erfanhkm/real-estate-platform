@@ -1,0 +1,43 @@
+# EH Realty (ehrealtybc.com)
+
+> EH Realty is a real estate platform for British Columbia, Canada. It provides homes-for-sale search, housing market statistics and reports for Canada/BC communities, plain-language buying and selling guides, mortgage and affordability calculators, and an AI chat assistant. Content is published in five languages: English, Persian (Farsi), Hindi, Simplified Chinese, and Spanish. EH Realty is a platform that publishes listings information, market data, and educational guides; it is not a licensed brokerage.
+
+## Listings and market data
+
+- [Home](https://ehrealtybc.com/): Overview of the platform, featured listings, and links to tools and guides.
+- [Listings search](https://ehrealtybc.com/listings): Homes for sale in Metro Vancouver and the Fraser Valley, filterable by price, bedrooms, and property type.
+- [City market reports](https://ehrealtybc.com/markets): Monthly housing-market reports for 18 Canada/BC cities, with benchmark prices, sales, and active listings. One report per city, for example Vancouver: https://ehrealtybc.com/market-vancouver
+- [Market Pulse](https://ehrealtybc.com/market-pulse): Published housing statistics for Metro Vancouver, the Fraser Valley, BC, and Canada, including benchmark prices by home type.
+- [Neighbourhood guides](https://ehrealtybc.com/knowledge-centre): Guides to 18 neighbourhoods, for example Downtown Vancouver: https://ehrealtybc.com/area-vancouver-downtown
+
+## Guides and learning
+
+- [Knowledge Centre](https://ehrealtybc.com/knowledge-centre): Index of the guides below and the neighbourhood guides.
+- [BC Property Transfer Tax](https://ehrealtybc.com/guide-bc-property-transfer-tax): How the BC Property Transfer Tax works, rates, and who pays it.
+- [Closing costs in BC](https://ehrealtybc.com/guide-closing-costs-bc): Item-by-item closing costs for BC home buyers and the usual budget range.
+- [Down payment and CMHC rules in Canada](https://ehrealtybc.com/guide-down-payment-cmhc-rules-canada): Minimum down payments and CMHC mortgage insurance rules in Canada.
+- [First-time buyer exemptions in BC](https://ehrealtybc.com/guide-first-time-buyer-exemptions-bc): BC first-time buyer exemptions and related programs, including the FHSA.
+- [Mortgage stress test in Canada](https://ehrealtybc.com/guide-mortgage-stress-test-canada): How the Canadian mortgage stress test and qualifying rate work.
+- [Strata vs freehold in BC](https://ehrealtybc.com/guide-strata-vs-freehold-bc): Differences between strata and freehold ownership in BC, including strata fees and the Form B.
+- [First-time buyers guide](https://ehrealtybc.com/first-time-buyers): Steps, costs, and programs for first-time buyers in BC.
+- [Buying your first home — six lessons](https://ehrealtybc.com/learn-first-home): A six-lesson learning path plus a full checklist at https://ehrealtybc.com/learn-first-home-checklist
+
+## Tools and AI assistant
+
+- [Mortgage calculator](https://ehrealtybc.com/mortgage-calculator): Monthly payment estimates for Canadian mortgages.
+- [Affordability estimator](https://ehrealtybc.com/affordability): Estimates the home price a buyer can afford.
+- [Buy vs rent](https://ehrealtybc.com/buy-vs-rent): Compares the cost of buying with renting.
+- [Investor analysis](https://ehrealtybc.com/investor-analysis): Rental and investment return analysis for BC properties.
+- [Seller tools](https://ehrealtybc.com/seller-tools): Home valuation estimate and selling tools.
+- [AI assistant](https://ehrealtybc.com/ai-assistant): AI chat that answers questions about listings, costs, taxes, and the buying process in the site's five languages.
+
+## About and contact
+
+- [Contact](https://ehrealtybc.com/contact): Contact form and information. Public contact email: info@ehrealtybc.com
+- [Privacy policy](https://ehrealtybc.com/privacy)
+- [Terms](https://ehrealtybc.com/terms)
+- [EH Realty Academy](https://academy.ehrealtybc.com): Real estate licensing exam education for BC, operated by EH Realty.
+
+## Language versions
+
+Every page above also exists in Persian, Hindi, Simplified Chinese, and Spanish, at the same path with a language prefix. For example, the Persian closing-costs guide is https://ehrealtybc.com/fa-guide-closing-costs-bc and the Chinese first-home path is https://ehrealtybc.com/zh-learn-first-home. All 430 URLs (86 pages in 5 languages) are listed in the sitemap: https://ehrealtybc.com/sitemap.xml
