@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Ajp8sOGKQ7DAeUuKM5I0wUJ5baO0NZmMCHzWn2PoU6U=' 'sha256-5mk177x4szBIrCFVLVgtmKH/9gFbML6+SFcVt8hFPz4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-QloPYRDjsAOoaoDyCafdPSphM8YnrBa62qOMuO8JrEA=' 'sha256-8a4CFOKbSGmMjRJ9bi6VmkSOtOrZSsTaEb00/uM8UxE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5813,6 +5813,31 @@
   }
 
    
+  function ctlInboxActions(it){
+    /* R7-S02 (R6-S-02): an eb8card the worker lists WITHOUT approve is an
+       auto-executed notification (eb3Inbox: proposed -> approve/reject/snooze,
+       auto-executed -> reject/snooze). Its reject was a notification-dismiss,
+       but the R6-S-01 state guard refuses reject on non-proposed cards (409
+       not_proposed) — a permanent dead end. Offer Dismiss instead, wired to
+       the IT Support ack path (POST /api/admin/eb/itsupport/cards/ack ->
+       state 'acknowledged', any state; acknowledged cards are no longer
+       listed by eb3Inbox). Every other item keeps its worker-given actions. */
+    var acts = (it && it.actions) || [];
+    if (it && it.surface === "eb8card" && acts.indexOf("approve") === -1 && acts.indexOf("reject") !== -1) {
+      return acts.map(function(a){ return a === "reject" ? "dismiss" : a; });
+    }
+    return acts.slice();
+  }
+  function ctlDismiss(ref){
+    var cardId = String(ref || "").indexOf("eb8card:") === 0 ? String(ref).slice("eb8card:".length) : "";
+    if (!cardId) { alert("Dismiss failed — please retry."); return Promise.resolve(null); }
+    return api(API_URL, "/api/admin/eb/itsupport/cards/ack", { method: "POST", body: JSON.stringify({ cardId: cardId }) }).then(function(d){
+      if (d && d.ok) return d;
+      var reason = (d && (d.reason || d.error)) || "failed";
+      alert("Dismiss refused: " + reason);
+      return d;
+    }).catch(function(){ alert("Dismiss failed — please retry."); });
+  }
   function ctlAct(ref, action, extra){
     var body = Object.assign({ ref: ref, action: action }, extra || {});
     return api(API_URL, "/api/admin/eb/inbox/act", { method: "POST", body: JSON.stringify(body) }).then(function(d){
@@ -5838,8 +5863,8 @@
           + ' <span class="mut">risk: ' + esc(it.riskClass) + '</span>';
         var blocked = it.complianceBlocked ? '<div style="color:#b3261e;font-size:12px;margin-top:3px">Compliance-blocked (EB-2): approving will refuse until a lint override is applied from the Protection tab.</div>' : '';
         var hint = it.portalHint ? '<div class="mut" style="font-size:12px;margin-top:3px">' + esc(it.portalHint) + '</div>' : '';
-        var btns = (it.actions || []).map(function(a){
-          var label = a === "approve" ? "Approve" : a === "reject" ? "Reject" : a === "snooze" ? "Snooze 24h" : a === "edit" ? "Edit" : a;
+        var btns = ctlInboxActions(it).map(function(a){
+          var label = a === "approve" ? "Approve" : a === "reject" ? "Reject" : a === "snooze" ? "Snooze 24h" : a === "edit" ? "Edit" : a === "dismiss" ? "Dismiss" : a;
           return '<button class="small" data-ctl-act="' + esc(a) + '" data-ctl-ref="' + esc(it.ref) + '" data-ctl-surface="' + esc(it.surface) + '">' + label + '</button>';
         }).join(" ");
         var batch = it.riskClass === "low" ? '<input type="checkbox" class="ctlBatchBox" data-ctl-ref="' + esc(it.ref) + '" title="Low-risk — batch approvable">' : '';
@@ -5860,6 +5885,7 @@
             }
             return;
           }
+          if (act === "dismiss") { ctlDismiss(ref).then(loadControl); return; }
           if (act === "reject" && !confirm("Reject this item?")) return;
           ctlAct(ref, act).then(loadControl);
         });
@@ -8462,7 +8488,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=023a7cb0e18a", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=425a0f6110e3", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
