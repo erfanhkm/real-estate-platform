@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-QloPYRDjsAOoaoDyCafdPSphM8YnrBa62qOMuO8JrEA=' 'sha256-8a4CFOKbSGmMjRJ9bi6VmkSOtOrZSsTaEb00/uM8UxE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-DXqC16TI1idXhS3wS/JnE14afiU7KOW02FGVwVwH57U=' 'sha256-U9U9kxz8T9emJHOgZU7WgU+Wg+oKj9UxgaVCs3Mu4fw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4662,13 +4662,25 @@
     var home = (c.savedHomes || [])[0];
     return { subject: "Let's book your viewing", body: "Hi " + first + ", " + (home ? "I noticed you saved " + home.title + " (" + fmt$(home.priceNow) + "). " : "") + "I'd be happy to arrange a private viewing — I have openings this week, mornings and afternoons. What suits you best?\n\n— Erfan" };
   }
+  function crmServerStage(id){ // R8-P1 (R7-P1a): the portal's last server-loaded stage for a lead — crmData.leads (the pipeline/profile renders), falling back to the contacts' embedded lead lists; both are server payloads, never local edits
+    var st = null;
+    (crmData.leads || []).forEach(function(l){ if (l && String(l.id) === String(id)) st = l.stage; });
+    if (st == null) (crmData.contacts || []).forEach(function(c){ (c.leads || []).forEach(function(l){ if (l && String(l.id) === String(id)) st = l.stage; }); });
+    return st;
+  }
+  function crmRevertStage(sel, id){ // R8-P1 (R7-P1a): put the select back on the server's stage after a refused/failed PATCH (the worker lock answers 409 in_flight); if the lead is not in the loaded data, a reload re-renders from the server instead
+    var st = crmServerStage(id);
+    if (st != null) { sel.value = st; return; }
+    loadCRM();
+  }
   $("crmMain").addEventListener("change", function(e){
     if (e.target.id === "crmNoteKind") { var cdEl = $("crmCallDays"); if (cdEl) cdEl.disabled = e.target.value !== "call"; }
     var sel = e.target.closest("[data-lead-stage]");
     if (!sel) return;
-    api(API_URL, "/api/leads/" + encodeURIComponent(sel.getAttribute("data-lead-stage")), { method: "PATCH", body: JSON.stringify({ stage: sel.value }) })
-      .then(function(d){ if (d && d.ok) { toast("Stage updated ✓"); loadCRM(); loadFollowups(); } else toast("Could not update the stage", true); })
-      .catch(function(){ toast("Could not update the stage", true); });
+    var leadId = sel.getAttribute("data-lead-stage");
+    api(API_URL, "/api/leads/" + encodeURIComponent(leadId), { method: "PATCH", body: JSON.stringify({ stage: sel.value }) })
+      .then(function(d){ if (d && d.ok) { toast("Stage updated ✓"); loadCRM(); loadFollowups(); } else { crmRevertStage(sel, leadId); toast("Could not update the stage", true); } })
+      .catch(function(){ crmRevertStage(sel, leadId); toast("Could not update the stage", true); });
   });
   $("crmMain").addEventListener("click", function(e){
     var openB = e.target.closest("[data-open-profile]");
@@ -6003,12 +6015,16 @@
       }).join("");
     }).catch(function(){ var b = $("brfDecisions"); if (b) b.innerHTML = '<div class="empty">Could not load the decision log.</div>'; });
   }
+  var brfCfgBusy = false; // R8-P1 (R7-P1b): in-flight guard for brfCfgPost, the R4-P1 idiom (cf. acActBusy) — /api/admin/eb/config is a whole-doc RMW (census U-11), so two unserialised toggle POSTs can each write a stale whole doc and lose one flag; while one POST is in flight a second toggle is a no-op and both toggles are disabled (the radar-toggle discipline), and loadBriefings re-renders both checkboxes from server truth on settle, so a deferred toggle snaps back visibly instead of desyncing
+  function brfCfgLock(on){ ["brfCfgExam", "brfCfgSilence"].forEach(function(id){ var el = $(id); if (el) el.disabled = on; }); }
   function brfCfgPost(patch){
+    if (brfCfgBusy) return Promise.resolve(null); // R8-P1: a config POST is already in flight — re-entry is a no-op until it settles
+    brfCfgBusy = true; brfCfgLock(true);
     var msg = $("brfCfgMsg");
-    api(API_URL, "/api/admin/eb/config", { method: "POST", body: JSON.stringify(patch) }).then(function(d){
+    return api(API_URL, "/api/admin/eb/config", { method: "POST", body: JSON.stringify(patch) }).then(function(d){
       if (msg) msg.textContent = (d && d.ok) ? "Saved." : "Save failed.";
       loadBriefings();
-    }).catch(function(){ if (msg) msg.textContent = "Save failed — please retry."; });
+    }).catch(function(){ if (msg) msg.textContent = "Save failed — please retry."; loadBriefings(); }).then(function(){ brfCfgBusy = false; brfCfgLock(false); }); // R8-P1: guard and toggles restored on settle (success or failure); the catch also resyncs the checkboxes from server truth via loadBriefings, as itsAuto's catch does via loadIts
   }
   $("brfRefresh").addEventListener("click", function(){ loadBriefings(); });
   $("brfCfgExam").addEventListener("change", function(){ brfCfgPost({ examMode: $("brfCfgExam").checked }); });
@@ -6258,6 +6274,7 @@
       itsRow("Upstream status", d.extstatus ? esc(Object.keys(d.extstatus.providers || {}).map(function(k){ return k + ": " + ((d.extstatus.providers[k] || {}).status || "?"); }).join(" · ") || "polled " + fmtDate(d.extstatus.at)) : '<span class="mut">not polled yet</span>') +
       itsRow("Silence alarms", d.silence ? ((d.silence.alarms && d.silence.alarms.length) ? '<span style="color:#e0655f">' + d.silence.alarms.map(function(a){ return esc(a.signal || a); }).join(", ") + '</span>' : '<span style="color:#7fc97f">all expected signals present</span>') : '<span class="mut">not checked yet</span>');
   }
+  var itsAutoBusy = false; // R8-P1 (R7-P1c): in-flight guard for the itsAuto fix-type toggles, the R4-P1 idiom (cf. acActBusy) — itsupport/auto is a whole-doc RMW (census U-9), so unserialised toggle POSTs can each write a stale whole doc and lose one fix-type flag
   function itsRenderAuto(d){
     var el = $("itsAuto"); if (!el) return;
     var stats = d.fixstats || {}, auto = d.auto || {}, types = d.fixTypes || [];
@@ -6269,11 +6286,14 @@
     }).join("");
     Array.prototype.forEach.call(el.querySelectorAll("[data-itsauto]"), function(cb){
       cb.addEventListener("change", function(){
+        if (itsAutoBusy) return; // R8-P1: an auto POST is already in flight — re-entry is a no-op until it settles
+        itsAutoBusy = true;
+        Array.prototype.forEach.call(el.querySelectorAll("[data-itsauto]"), function(x){ x.disabled = true; }); // R8-P1: every itsAuto toggle is inert for one round-trip (the radar-toggle discipline) — a parallel toggle of another fix-type could still write a stale whole doc
         var msg = $("itsAutoMsg");
         itsPost("auto", { fixType: cb.getAttribute("data-itsauto"), enabled: cb.checked }).then(function(r){
           if (msg) msg.textContent = (r && r.ok) ? "Saved." : ("Refused: " + esc((r && (r.detail || r.error)) || "unknown"));
           loadIts();
-        }).catch(function(){ if (msg) msg.textContent = "Request failed."; loadIts(); });
+        }).catch(function(){ if (msg) msg.textContent = "Request failed."; loadIts(); }).then(function(){ itsAutoBusy = false; Array.prototype.forEach.call(el.querySelectorAll("[data-itsauto]"), function(x){ x.disabled = false; }); }); // R8-P1: guard and toggles restored on settle (success or failure); loadIts re-renders the list from server truth, so a deferred toggle snaps back visibly instead of desyncing
       });
     });
   }
@@ -8488,7 +8508,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=425a0f6110e3", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=0d7a82d7a4c8", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
