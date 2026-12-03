@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ehrealtybc.com/sitemap.xml
+Sitemap: https://ehrealtybc.com/blog-sitemap.xml

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>EH Realty Blog</title>
+    <link>https://ehrealtybc.com/blog</link>
+    <atom:link href="https://ehrealtybc.com/blog-feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Source-cited analysis and plain-language guides on the Canada/BC housing market from EH Realty.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 02 Dec 2026 08:00:00 -0800</lastBuildDate>
+    <item><title>Average Rent in Vancouver in 2026: Prices, Vacancy and the Two-Rent Gap</title><link>https://ehrealtybc.com/blog-average-rent-vancouver</link><guid isPermaLink="true">https://ehrealtybc.com/blog-average-rent-vancouver</guid><pubDate>Wed, 02 Dec 2026 08:00:00 -0800</pubDate><category>Renting in BC</category><description>What is the average rent in Vancouver? CMHC data puts the average two-bedroom at $2,364 with vacancy at 3.7% — the highest since 1988. Rents, caps and what they mean for you.</description><language>en</language></item>
+    <item><title>میانگین اجاره در ونکوور در ۲۰۲۶: قیمت‌ها، نرخ خالی‌بودن و شکاف دو اجاره</title><link>https://ehrealtybc.com/fa-blog-average-rent-vancouver</link><guid isPermaLink="true">https://ehrealtybc.com/fa-blog-average-rent-vancouver</guid><pubDate>Wed, 02 Dec 2026 08:00:00 -0800</pubDate><category>اجاره در بریتیش کلمبیا</category><description>میانگین اجاره در ونکوور چقدر است؟ داده‌های CMHC میانگین دوخوابه را ۲٬۳۶۴ دلار و نرخ خالی‌بودن را ۳٫۷٪ نشان می‌دهد — بالاترین از ۱۹۸۸. اجاره‌ها، سقف افزایش و معنای آن برای شما.</description><language>fa</language></item>
+    <item><title>2026 में वैंकूवर में औसत किराया: कीमतें, रिक्ति दर और दो-किरायों का अंतर</title><link>https://ehrealtybc.com/hi-blog-average-rent-vancouver</link><guid isPermaLink="true">https://ehrealtybc.com/hi-blog-average-rent-vancouver</guid><pubDate>Wed, 02 Dec 2026 08:00:00 -0800</pubDate><category>BC में किराया</category><description>वैंकूवर में औसत किराया कितना है? CMHC डेटा के अनुसार औसत दो-बेडरूम $2,364 है और रिक्ति दर 3.7% — 1988 के बाद सबसे अधिक। किराये, सीमा और आपके लिए इसका अर्थ।</description><language>hi</language></item>
+    <item><title>2026年温哥华平均租金：价格、空置率与两种租金的差距</title><link>https://ehrealtybc.com/zh-blog-average-rent-vancouver</link><guid isPermaLink="true">https://ehrealtybc.com/zh-blog-average-rent-vancouver</guid><pubDate>Wed, 02 Dec 2026 08:00:00 -0800</pubDate><category>在BC租房</category><description>温哥华的平均租金是多少？CMHC数据显示两居室平均租金为2,364加元，空置率3.7%——为1988年以来最高。租金、涨幅上限及其对您的意义。</description><language>zh-CN</language></item>
+    <item><title>Alquiler promedio en Vancouver en 2026: precios, vacancia y la brecha de dos alquileres</title><link>https://ehrealtybc.com/es-blog-average-rent-vancouver</link><guid isPermaLink="true">https://ehrealtybc.com/es-blog-average-rent-vancouver</guid><pubDate>Wed, 02 Dec 2026 08:00:00 -0800</pubDate><category>Alquilar en BC</category><description>¿Cuál es el alquiler promedio en Vancouver? CMHC sitúa el promedio de dos dormitorios en $2,364 con una vacancia del 3.7%, la más alta desde 1988. Alquileres, topes y qué significan para ti.</description><language>es</language></item>
+  </channel>
+</rss>
