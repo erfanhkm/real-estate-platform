@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EH REALTY">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "وبلاگ EH Realty", "description": "تحلیل‌های منبع‌دار و راهنماهای ساده درباره‌ی بازار مسکن کانادا/بریتیش کلمبیا — اجاره، خرید، فروش و مقرراتی که هر جابه‌جایی را شکل می‌دهد.", "url": "https://ehrealtybc.com/fa-blog", "inLanguage": "fa", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "میانگین اجاره در ونکوور در ۲۰۲۶: قیمت‌ها، نرخ خالی‌بودن و شکاف دو اجاره", "url": "https://ehrealtybc.com/fa-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "وبلاگ EH Realty", "description": "تحلیل‌های منبع‌دار و راهنماهای ساده درباره‌ی بازار مسکن کانادا/بریتیش کلمبیا — اجاره، خرید، فروش و مقرراتی که هر جابه‌جایی را شکل می‌دهد.", "url": "https://ehrealtybc.com/fa-blog", "inLanguage": "fa", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "مالیات انتقال ملک در بریتیش کلمبیا برای خریداران خانه‌اولی در ۲۰۲۷: نرخ‌ها، معافیت ۸٬۰۰۰ دلاری و پرتگاه ۸۶۰٬۰۰۰ دلاری", "url": "https://ehrealtybc.com/fa-blog-bc-first-time-buyer-property-transfer-tax", "datePublished": "2026-12-07", "author": {"@type": "Organization", "name": "EH Realty"}}, {"@type": "BlogPosting", "headline": "میانگین اجاره در ونکوور در ۲۰۲۶: قیمت‌ها، نرخ خالی‌بودن و شکاف دو اجاره", "url": "https://ehrealtybc.com/fa-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
     <link rel="stylesheet" href="fonts.css" />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>.sec-head h1{font-size:clamp(24px,3.4vw,34px)}</style>
@@ -481,6 +481,45 @@
       .skip-link:focus{top:0}
 header.hdr-b .langnav{display:inline-flex;gap:9px;margin-inline-start:10px;vertical-align:middle}
 header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+      /* SITE-HEADER-MOBILE-FIX (2026-11-26): the util bar is a
+         no-wrap flex row (Contact / Sign in / .langbox) inside
+         .wrap (20px side padding). Fix SB-1+SB-2 put the five-link
+         .langnav inside .langbox next to the <select>, taking the
+         pill's one-line min-content to ~330px and the bar's to
+         ~495px — wider than a phone's content box (~350px at a
+         390px viewport) — so the pill is crushed, its contents
+         stack and it balloons vertically while Contact and Sign in
+         are squeezed. At the page CSS's existing 640px breakpoint
+         the redundant .langnav is hidden (the <select> still
+         switches language and the links stay in the DOM for
+         crawlers), the remaining items are held on one line, and
+         the pill is allowed to shrink. Nothing outside this media
+         query changes; desktop rendering is untouched. */
+      @media (max-width:640px){
+        header.hdr-b .langnav{display:none}
+        .hb-util{gap:12px}
+        .hb-phone{white-space:nowrap}
+        header.hdr-b .hb-util .navbtn{white-space:nowrap}
+        header.hdr-b .langbox{min-width:0}
+        header.hdr-b .langbox select{min-width:0}
+      }
+      /* SMALL-HEADER-ES-360 (2026-11-29): QC Low on
+         SITE-HEADER-MOBILE-FIX - at phone widths the Spanish bar
+         (Contacto / Iniciar sesion / Espanol select) is ~396px of
+         one-line min-content against a 320px content box at 360px,
+         so the select is crushed and the Espanol label clips. Same
+         640px breakpoint as the prior fix: reclaim width inside
+         the bar only - tighter util gaps and pill padding, the
+         decorative globe svg hidden, Contact and Sign in set one
+         step smaller. The select itself is untouched, so Espanol
+         renders at its full natural width. Desktop unchanged. */
+      @media (max-width:640px){
+        .hb-util{gap:6px}
+        .hb-phone{font-size:12px;letter-spacing:.05em}
+        header.hdr-b .hb-util .navbtn{font-size:13px;padding:8px 6px}
+        header.hdr-b .langbox{padding:5px 6px}
+        header.hdr-b .langbox svg{display:none}
+      }
       /* CONCEPT-B-CSS:END */
     </style>
 <style>
@@ -583,7 +622,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     <main class="wrap" id="main" tabindex="-1"><div class="blog-index-wrap">
     <h1>وبلاگ EH Realty</h1><p style="max-width:65ch;color:var(--muted)">تحلیل‌های منبع‌دار و راهنماهای ساده درباره‌ی بازار مسکن کانادا/بریتیش کلمبیا — اجاره، خرید، فروش و مقرراتی که هر جابه‌جایی را شکل می‌دهد.</p>
     <div class="b-chips"><span class="on">همه</span><span class="">تحلیل بازار</span><span class="">اجاره در بریتیش کلمبیا</span><span class="">راهنمای خرید</span><span class="">فروش</span><span class="">سرمایه‌گذاری</span></div>
-    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="خیابانی مسکونی در مترو ونکوور، کانادا/بریتیش کلمبیا — بازار اجاره‌ای که این راهنمای EH Realty پوشش می‌دهد" /><div class="in"><span class="b-cat">اجاره در بریتیش کلمبیا</span><h2>میانگین اجاره در ونکوور در ۲۰۲۶: قیمت‌ها، نرخ خالی‌بودن و شکاف دو اجاره</h2><p>میانگین اجاره در ونکوور چقدر است؟ داده‌های CMHC میانگین دوخوابه را ۲٬۳۶۴ دلار و نرخ خالی‌بودن را ۳٫۷٪ نشان می‌دهد — بالاترین از ۱۹۸۸. اجاره‌ها، سقف افزایش و معنای آن برای شما.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 دقیقه مطالعه</span></div><a class="btn btn-line" href="fa-blog-average-rent-vancouver">خواندن مقاله</a></div></article></div>
+    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="خیابانی مسکونی در مترو ونکوور، کانادا/بریتیش کلمبیا — بازار اجاره‌ای که این راهنمای EH Realty پوشش می‌دهد" /><div class="in"><span class="b-cat">راهنمای خرید</span><h2>مالیات انتقال ملک در بریتیش کلمبیا برای خریداران خانه‌اولی در ۲۰۲۷: نرخ‌ها، معافیت ۸٬۰۰۰ دلاری و پرتگاه ۸۶۰٬۰۰۰ دلاری</h2><p>مالیات انتقال ملک در بریتیش کلمبیا برای خریدار خانه‌اولی چقدر است؟ معافیت تا ۸٬۰۰۰ دلار برای خانه‌های تا ۸۳۵٬۰۰۰ دلار — و در ۸۶۰٬۰۰۰ دلار کاملاً از بین می‌رود. نرخ‌ها، مثال‌های محاسباتی، معافیت خانه‌ی نوساز، FHSA و طرح خریداران خانه.</p><div class="b-meta"><span>2026-12-07</span><span>· 7 دقیقه مطالعه</span></div><a class="btn btn-line" href="fa-blog-bc-first-time-buyer-property-transfer-tax">خواندن مقاله</a></div></article><article class="b-card"><img src="photos/hero.webp" alt="خیابانی مسکونی در مترو ونکوور، کانادا/بریتیش کلمبیا — بازار اجاره‌ای که این راهنمای EH Realty پوشش می‌دهد" /><div class="in"><span class="b-cat">اجاره در بریتیش کلمبیا</span><h2>میانگین اجاره در ونکوور در ۲۰۲۶: قیمت‌ها، نرخ خالی‌بودن و شکاف دو اجاره</h2><p>میانگین اجاره در ونکوور چقدر است؟ داده‌های CMHC میانگین دوخوابه را ۲٬۳۶۴ دلار و نرخ خالی‌بودن را ۳٫۷٪ نشان می‌دهد — بالاترین از ۱۹۸۸.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 دقیقه مطالعه</span></div><a class="btn btn-line" href="fa-blog-average-rent-vancouver">خواندن مقاله</a></div></article></div>
     <h2>ادامه‌ی کاوش</h2><div class="b-rel"><a href="fa-listings"><b>جستجوی خانه‌های فروشی در کانادا/بریتیش کلمبیا</b><span>آگهی‌های جاری در مترو ونکوور و فریزر ولی را ببینید.</span></a><a href="fa-market-pulse"><b>نبض بازار: آمار بازار کانادا/بریتیش کلمبیا</b><span>قیمت‌های معیار، فروش و موجودی، به‌روزشده از داده‌های بوردها.</span></a><a href="fa-buy-vs-rent"><b>ماشین‌حساب خرید یا اجاره</b><span>اعداد خودتان را با ابزار خرید در برابر اجاره‌ی EH Realty بسنجید.</span></a><a href="https://academy.ehrealtybc.com/"><b>آکادمی EH Realty</b><span>آموزش ساخت‌یافته و رایگان ملکی — درس‌ها و آزمون‌ها به پنج زبان.</span></a></div>
     
       <section id="newsletter" style="padding-top:36px">

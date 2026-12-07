@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EH REALTY">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "EH Realty博客", "description": "关于加拿大/BC住房市场的注明来源分析与通俗指南——租赁、购买、出售，以及影响每一步的规定。", "url": "https://ehrealtybc.com/zh-blog", "inLanguage": "zh-CN", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "2026年温哥华平均租金：价格、空置率与两种租金的差距", "url": "https://ehrealtybc.com/zh-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "EH Realty博客", "description": "关于加拿大/BC住房市场的注明来源分析与通俗指南——租赁、购买、出售，以及影响每一步的规定。", "url": "https://ehrealtybc.com/zh-blog", "inLanguage": "zh-CN", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "2027年BC省首次购房者物业转让税：税率、8,000加元减免与860,000加元悬崖", "url": "https://ehrealtybc.com/zh-blog-bc-first-time-buyer-property-transfer-tax", "datePublished": "2026-12-07", "author": {"@type": "Organization", "name": "EH Realty"}}, {"@type": "BlogPosting", "headline": "2026年温哥华平均租金：价格、空置率与两种租金的差距", "url": "https://ehrealtybc.com/zh-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
     <link rel="stylesheet" href="fonts.css" />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>.sec-head h1{font-size:clamp(24px,3.4vw,34px)}</style>
@@ -481,6 +481,45 @@
       .skip-link:focus{top:0}
 header.hdr-b .langnav{display:inline-flex;gap:9px;margin-inline-start:10px;vertical-align:middle}
 header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+      /* SITE-HEADER-MOBILE-FIX (2026-11-26): the util bar is a
+         no-wrap flex row (Contact / Sign in / .langbox) inside
+         .wrap (20px side padding). Fix SB-1+SB-2 put the five-link
+         .langnav inside .langbox next to the <select>, taking the
+         pill's one-line min-content to ~330px and the bar's to
+         ~495px — wider than a phone's content box (~350px at a
+         390px viewport) — so the pill is crushed, its contents
+         stack and it balloons vertically while Contact and Sign in
+         are squeezed. At the page CSS's existing 640px breakpoint
+         the redundant .langnav is hidden (the <select> still
+         switches language and the links stay in the DOM for
+         crawlers), the remaining items are held on one line, and
+         the pill is allowed to shrink. Nothing outside this media
+         query changes; desktop rendering is untouched. */
+      @media (max-width:640px){
+        header.hdr-b .langnav{display:none}
+        .hb-util{gap:12px}
+        .hb-phone{white-space:nowrap}
+        header.hdr-b .hb-util .navbtn{white-space:nowrap}
+        header.hdr-b .langbox{min-width:0}
+        header.hdr-b .langbox select{min-width:0}
+      }
+      /* SMALL-HEADER-ES-360 (2026-11-29): QC Low on
+         SITE-HEADER-MOBILE-FIX - at phone widths the Spanish bar
+         (Contacto / Iniciar sesion / Espanol select) is ~396px of
+         one-line min-content against a 320px content box at 360px,
+         so the select is crushed and the Espanol label clips. Same
+         640px breakpoint as the prior fix: reclaim width inside
+         the bar only - tighter util gaps and pill padding, the
+         decorative globe svg hidden, Contact and Sign in set one
+         step smaller. The select itself is untouched, so Espanol
+         renders at its full natural width. Desktop unchanged. */
+      @media (max-width:640px){
+        .hb-util{gap:6px}
+        .hb-phone{font-size:12px;letter-spacing:.05em}
+        header.hdr-b .hb-util .navbtn{font-size:13px;padding:8px 6px}
+        header.hdr-b .langbox{padding:5px 6px}
+        header.hdr-b .langbox svg{display:none}
+      }
       /* CONCEPT-B-CSS:END */
     </style>
 <style>
@@ -583,7 +622,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     <main class="wrap" id="main" tabindex="-1"><div class="blog-index-wrap">
     <h1>EH Realty博客</h1><p style="max-width:65ch;color:var(--muted)">关于加拿大/BC住房市场的注明来源分析与通俗指南——租赁、购买、出售，以及影响每一步的规定。</p>
     <div class="b-chips"><span class="on">全部</span><span class="">市场分析</span><span class="">在BC租房</span><span class="">购房指南</span><span class="">出售</span><span class="">投资</span></div>
-    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="加拿大/BC大温哥华地区的一条住宅街道——本EH Realty指南所涵盖的租赁市场" /><div class="in"><span class="b-cat">在BC租房</span><h2>2026年温哥华平均租金：价格、空置率与两种租金的差距</h2><p>温哥华的平均租金是多少？CMHC数据显示两居室平均租金为2,364加元，空置率3.7%——为1988年以来最高。租金、涨幅上限及其对您的意义。</p><div class="b-meta"><span>2026-12-02</span><span>· 6 分钟阅读</span></div><a class="btn btn-line" href="zh-blog-average-rent-vancouver">阅读文章</a></div></article></div>
+    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="加拿大/BC大温哥华地区的一条住宅街道——本EH Realty指南所涵盖的租赁市场" /><div class="in"><span class="b-cat">购房指南</span><h2>2027年BC省首次购房者物业转让税：税率、8,000加元减免与860,000加元悬崖</h2><p>BC省首次购房者要交多少物业转让税？CMHC之外看省税：房价不超过835,000加元可省最高8,000加元——而到860,000加元减免完全消失。税率、实例、新建房屋减免、FHSA与购房者计划。</p><div class="b-meta"><span>2026-12-07</span><span>· 7 分钟阅读</span></div><a class="btn btn-line" href="zh-blog-bc-first-time-buyer-property-transfer-tax">阅读文章</a></div></article><article class="b-card"><img src="photos/hero.webp" alt="加拿大/BC大温哥华地区的一条住宅街道——本EH Realty指南所涵盖的租赁市场" /><div class="in"><span class="b-cat">在BC租房</span><h2>2026年温哥华平均租金：价格、空置率与两种租金的差距</h2><p>温哥华的平均租金是多少？CMHC数据显示两居室平均租金为2,364加元，空置率3.7%——为1988年以来最高。</p><div class="b-meta"><span>2026-12-02</span><span>· 6 分钟阅读</span></div><a class="btn btn-line" href="zh-blog-average-rent-vancouver">阅读文章</a></div></article></div>
     <h2>继续探索</h2><div class="b-rel"><a href="zh-listings"><b>搜索加拿大/BC在售房源</b><span>浏览大温哥华和菲沙河谷的最新房源。</span></a><a href="zh-market-pulse"><b>市场脉搏：加拿大/BC市场统计</b><span>基准价格、销量和库存，根据地产局数据更新。</span></a><a href="zh-buy-vs-rent"><b>买房与租房计算器</b><span>使用EH Realty的买与租对比工具计算您自己的数字。</span></a><a href="https://academy.ehrealtybc.com/"><b>EH Realty学院</b><span>免费、结构化的房地产学习——五种语言的课程和测验。</span></a></div>
     
       <section id="newsletter" style="padding-top:36px">

@@ -6,6 +6,30 @@
 // Consumed by the blog index renderer and the feed/sitemap generators.
 module.exports = [
   {
+    slug: "bc-first-time-buyer-property-transfer-tax",
+    datePublished: "2026-12-07",
+    dateModified: "2026-12-07",
+    category: { en: "Buying Guides", fa: "راهنمای خرید", hi: "खरीद गाइड", zh: "购房指南", es: "Guías de compra" },
+    image: "photos/hero.webp",
+    readingMinutes: 7,
+    title: {
+      en: "BC Property Transfer Tax for First-Time Buyers in 2027: Rates, the $8,000 Exemption and the $860,000 Cliff",
+      fa: "مالیات انتقال ملک در بریتیش کلمبیا برای خریداران خانه‌اولی در ۲۰۲۷: نرخ‌ها، معافیت ۸٬۰۰۰ دلاری و پرتگاه ۸۶۰٬۰۰۰ دلاری",
+      hi: "2027 में BC में पहली बार घर खरीदने वालों के लिए संपत्ति हस्तांतरण कर: दरें, $8,000 की छूट और $860,000 की सीमा",
+      zh: "2027年BC省首次购房者物业转让税：税率、8,000加元减免与860,000加元悬崖",
+      es: "Impuesto de transferencia de propiedad en BC para compradores primerizos en 2027: tasas, la exención de $8,000 y el corte de $860,000"
+    },
+    desc: {
+      en: "How much is BC property transfer tax for a first-time buyer? The exemption saves up to $8,000 on homes up to $835,000 — and disappears at $860,000.",
+      fa: "مالیات انتقال ملک در بریتیش کلمبیا برای خریدار خانه‌اولی چقدر است؟ معافیت تا ۸٬۰۰۰ دلار برای خانه‌های تا ۸۳۵٬۰۰۰ دلار — و در ۸۶۰٬۰۰۰ دلار کاملاً از بین می‌رود.",
+      hi: "BC में पहली बार घर खरीदने वाले को कितना संपत्ति हस्तांतरण कर देना होता है? $835,000 तक के घरों पर छूट से $8,000 तक की बचत — और $860,000 पर यह पूरी तरह समाप्त।",
+      zh: "BC省首次购房者要交多少物业转让税？房价不超过835,000加元可省最高8,000加元——而到860,000加元减免完全消失。",
+      es: "¿Cuánto impuesto de transferencia paga un comprador primerizo en BC? La exención ahorra hasta $8,000 en viviendas de hasta $835,000, y desaparece a los $860,000."
+    },
+    keyword: { en: "BC property transfer tax first-time buyer", fa: "مالیات انتقال ملک خریدار خانه‌اولی بریتیش کلمبیا", hi: "BC संपत्ति हस्तांतरण कर पहली बार खरीदने वाला", zh: "BC省首次购房者物业转让税", es: "impuesto de transferencia BC comprador primerizo" },
+    sources: ["Province of British Columbia — Property transfer tax", "Province of British Columbia — First time home buyers' program", "Province of British Columbia — Newly built home exemption", "Canada Revenue Agency — Opening your FHSAs", "Canada Revenue Agency — The Home Buyers' Plan"]
+  },
+  {
     slug: "average-rent-vancouver",
     datePublished: "2026-12-02",
     dateModified: "2026-12-02",

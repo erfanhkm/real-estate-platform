@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EH REALTY">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "EH Realty ब्लॉग", "description": "कनाडा/BC आवास बाज़ार पर स्रोत-सहित विश्लेषण और सरल गाइड — किराया, खरीद, बिक्री और हर कदम को आकार देने वाले नियम।", "url": "https://ehrealtybc.com/hi-blog", "inLanguage": "hi", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "2026 में वैंकूवर में औसत किराया: कीमतें, रिक्ति दर और दो-किरायों का अंतर", "url": "https://ehrealtybc.com/hi-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "EH Realty ब्लॉग", "description": "कनाडा/BC आवास बाज़ार पर स्रोत-सहित विश्लेषण और सरल गाइड — किराया, खरीद, बिक्री और हर कदम को आकार देने वाले नियम।", "url": "https://ehrealtybc.com/hi-blog", "inLanguage": "hi", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "2027 में BC में पहली बार घर खरीदने वालों के लिए संपत्ति हस्तांतरण कर: दरें, $8,000 की छूट और $860,000 की सीमा", "url": "https://ehrealtybc.com/hi-blog-bc-first-time-buyer-property-transfer-tax", "datePublished": "2026-12-07", "author": {"@type": "Organization", "name": "EH Realty"}}, {"@type": "BlogPosting", "headline": "2026 में वैंकूवर में औसत किराया: कीमतें, रिक्ति दर और दो-किरायों का अंतर", "url": "https://ehrealtybc.com/hi-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
     <link rel="stylesheet" href="fonts.css" />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>.sec-head h1{font-size:clamp(24px,3.4vw,34px)}</style>
@@ -481,6 +481,45 @@
       .skip-link:focus{top:0}
 header.hdr-b .langnav{display:inline-flex;gap:9px;margin-inline-start:10px;vertical-align:middle}
 header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+      /* SITE-HEADER-MOBILE-FIX (2026-11-26): the util bar is a
+         no-wrap flex row (Contact / Sign in / .langbox) inside
+         .wrap (20px side padding). Fix SB-1+SB-2 put the five-link
+         .langnav inside .langbox next to the <select>, taking the
+         pill's one-line min-content to ~330px and the bar's to
+         ~495px — wider than a phone's content box (~350px at a
+         390px viewport) — so the pill is crushed, its contents
+         stack and it balloons vertically while Contact and Sign in
+         are squeezed. At the page CSS's existing 640px breakpoint
+         the redundant .langnav is hidden (the <select> still
+         switches language and the links stay in the DOM for
+         crawlers), the remaining items are held on one line, and
+         the pill is allowed to shrink. Nothing outside this media
+         query changes; desktop rendering is untouched. */
+      @media (max-width:640px){
+        header.hdr-b .langnav{display:none}
+        .hb-util{gap:12px}
+        .hb-phone{white-space:nowrap}
+        header.hdr-b .hb-util .navbtn{white-space:nowrap}
+        header.hdr-b .langbox{min-width:0}
+        header.hdr-b .langbox select{min-width:0}
+      }
+      /* SMALL-HEADER-ES-360 (2026-11-29): QC Low on
+         SITE-HEADER-MOBILE-FIX - at phone widths the Spanish bar
+         (Contacto / Iniciar sesion / Espanol select) is ~396px of
+         one-line min-content against a 320px content box at 360px,
+         so the select is crushed and the Espanol label clips. Same
+         640px breakpoint as the prior fix: reclaim width inside
+         the bar only - tighter util gaps and pill padding, the
+         decorative globe svg hidden, Contact and Sign in set one
+         step smaller. The select itself is untouched, so Espanol
+         renders at its full natural width. Desktop unchanged. */
+      @media (max-width:640px){
+        .hb-util{gap:6px}
+        .hb-phone{font-size:12px;letter-spacing:.05em}
+        header.hdr-b .hb-util .navbtn{font-size:13px;padding:8px 6px}
+        header.hdr-b .langbox{padding:5px 6px}
+        header.hdr-b .langbox svg{display:none}
+      }
       /* CONCEPT-B-CSS:END */
     </style>
 <style>
@@ -583,7 +622,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     <main class="wrap" id="main" tabindex="-1"><div class="blog-index-wrap">
     <h1>EH Realty ब्लॉग</h1><p style="max-width:65ch;color:var(--muted)">कनाडा/BC आवास बाज़ार पर स्रोत-सहित विश्लेषण और सरल गाइड — किराया, खरीद, बिक्री और हर कदम को आकार देने वाले नियम।</p>
     <div class="b-chips"><span class="on">सभी</span><span class="">बाज़ार विश्लेषण</span><span class="">BC में किराया</span><span class="">खरीद गाइड</span><span class="">बिक्री</span><span class="">निवेश</span></div>
-    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="मेट्रो वैंकूवर, कनाडा/BC की एक आवासीय सड़क — इस EH Realty गाइड में शामिल किराया बाज़ार" /><div class="in"><span class="b-cat">BC में किराया</span><h2>2026 में वैंकूवर में औसत किराया: कीमतें, रिक्ति दर और दो-किरायों का अंतर</h2><p>वैंकूवर में औसत किराया कितना है? CMHC डेटा के अनुसार औसत दो-बेडरूम $2,364 है और रिक्ति दर 3.7% — 1988 के बाद सबसे अधिक। किराये, सीमा और आपके लिए इसका अर्थ।</p><div class="b-meta"><span>2026-12-02</span><span>· 6 मिनट में पढ़ें</span></div><a class="btn btn-line" href="hi-blog-average-rent-vancouver">लेख पढ़ें</a></div></article></div>
+    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="मेट्रो वैंकूवर, कनाडा/BC की एक आवासीय सड़क — इस EH Realty गाइड में शामिल किराया बाज़ार" /><div class="in"><span class="b-cat">खरीद गाइड</span><h2>2027 में BC में पहली बार घर खरीदने वालों के लिए संपत्ति हस्तांतरण कर: दरें, $8,000 की छूट और $860,000 की सीमा</h2><p>BC में पहली बार घर खरीदने वाले को कितना संपत्ति हस्तांतरण कर देना होता है? $835,000 तक के घरों पर छूट से $8,000 तक की बचत — और $860,000 पर यह पूरी तरह समाप्त। दरें, उदाहरण, नए घर की छूट, FHSA और होम बायर्स प्लान।</p><div class="b-meta"><span>2026-12-07</span><span>· 7 मिनट में पढ़ें</span></div><a class="btn btn-line" href="hi-blog-bc-first-time-buyer-property-transfer-tax">लेख पढ़ें</a></div></article><article class="b-card"><img src="photos/hero.webp" alt="मेट्रो वैंकूवर, कनाडा/BC की एक आवासीय सड़क — इस EH Realty गाइड में शामिल किराया बाज़ार" /><div class="in"><span class="b-cat">BC में किराया</span><h2>2026 में वैंकूवर में औसत किराया: कीमतें, रिक्ति दर और दो-किरायों का अंतर</h2><p>वैंकूवर में औसत किराया कितना है? CMHC डेटा के अनुसार औसत दो-बेडरूम $2,364 है और रिक्ति दर 3.7% — 1988 के बाद सबसे अधिक।</p><div class="b-meta"><span>2026-12-02</span><span>· 6 मिनट में पढ़ें</span></div><a class="btn btn-line" href="hi-blog-average-rent-vancouver">लेख पढ़ें</a></div></article></div>
     <h2>और देखें</h2><div class="b-rel"><a href="hi-listings"><b>कनाडा/BC में बिक्री के लिए घर खोजें</b><span>मेट्रो वैंकूवर और फ्रेज़र वैली की वर्तमान लिस्टिंग देखें।</span></a><a href="hi-market-pulse"><b>मार्केट पल्स: कनाडा/BC बाज़ार आंकड़े</b><span>बोर्ड डेटा से अपडेट किए गए बेंचमार्क मूल्य, बिक्री और इन्वेंटरी।</span></a><a href="hi-buy-vs-rent"><b>खरीद बनाम किराया कैलकुलेटर</b><span>EH Realty के टूल से अपने आंकड़े खुद जांचें।</span></a><a href="https://academy.ehrealtybc.com/"><b>EH Realty अकादमी</b><span>मुफ़्त, संरचित रियल-एस्टेट शिक्षा — पाँच भाषाओं में पाठ और क्विज़।</span></a></div>
     
       <section id="newsletter" style="padding-top:36px">

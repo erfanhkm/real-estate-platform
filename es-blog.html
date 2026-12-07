@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EH REALTY">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "El blog de EH Realty", "description": "Análisis con fuentes citadas y guías en lenguaje claro sobre el mercado de vivienda de Canadá/BC: alquiler, compra, venta y las normas que influyen en cada mudanza.", "url": "https://ehrealtybc.com/es-blog", "inLanguage": "es", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "Alquiler promedio en Vancouver en 2026: precios, vacancia y la brecha de dos alquileres", "url": "https://ehrealtybc.com/es-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "El blog de EH Realty", "description": "Análisis con fuentes citadas y guías en lenguaje claro sobre el mercado de vivienda de Canadá/BC: alquiler, compra, venta y las normas que influyen en cada mudanza.", "url": "https://ehrealtybc.com/es-blog", "inLanguage": "es", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "Impuesto de transferencia de propiedad en BC para compradores primerizos en 2027: tasas, la exención de $8,000 y el corte de $860,000", "url": "https://ehrealtybc.com/es-blog-bc-first-time-buyer-property-transfer-tax", "datePublished": "2026-12-07", "author": {"@type": "Organization", "name": "EH Realty"}}, {"@type": "BlogPosting", "headline": "Alquiler promedio en Vancouver en 2026: precios, vacancia y la brecha de dos alquileres", "url": "https://ehrealtybc.com/es-blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
     <link rel="stylesheet" href="fonts.css" />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>.sec-head h1{font-size:clamp(24px,3.4vw,34px)}</style>
@@ -481,6 +481,45 @@
       .skip-link:focus{top:0}
 header.hdr-b .langnav{display:inline-flex;gap:9px;margin-inline-start:10px;vertical-align:middle}
 header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+      /* SITE-HEADER-MOBILE-FIX (2026-11-26): the util bar is a
+         no-wrap flex row (Contact / Sign in / .langbox) inside
+         .wrap (20px side padding). Fix SB-1+SB-2 put the five-link
+         .langnav inside .langbox next to the <select>, taking the
+         pill's one-line min-content to ~330px and the bar's to
+         ~495px — wider than a phone's content box (~350px at a
+         390px viewport) — so the pill is crushed, its contents
+         stack and it balloons vertically while Contact and Sign in
+         are squeezed. At the page CSS's existing 640px breakpoint
+         the redundant .langnav is hidden (the <select> still
+         switches language and the links stay in the DOM for
+         crawlers), the remaining items are held on one line, and
+         the pill is allowed to shrink. Nothing outside this media
+         query changes; desktop rendering is untouched. */
+      @media (max-width:640px){
+        header.hdr-b .langnav{display:none}
+        .hb-util{gap:12px}
+        .hb-phone{white-space:nowrap}
+        header.hdr-b .hb-util .navbtn{white-space:nowrap}
+        header.hdr-b .langbox{min-width:0}
+        header.hdr-b .langbox select{min-width:0}
+      }
+      /* SMALL-HEADER-ES-360 (2026-11-29): QC Low on
+         SITE-HEADER-MOBILE-FIX - at phone widths the Spanish bar
+         (Contacto / Iniciar sesion / Espanol select) is ~396px of
+         one-line min-content against a 320px content box at 360px,
+         so the select is crushed and the Espanol label clips. Same
+         640px breakpoint as the prior fix: reclaim width inside
+         the bar only - tighter util gaps and pill padding, the
+         decorative globe svg hidden, Contact and Sign in set one
+         step smaller. The select itself is untouched, so Espanol
+         renders at its full natural width. Desktop unchanged. */
+      @media (max-width:640px){
+        .hb-util{gap:6px}
+        .hb-phone{font-size:12px;letter-spacing:.05em}
+        header.hdr-b .hb-util .navbtn{font-size:13px;padding:8px 6px}
+        header.hdr-b .langbox{padding:5px 6px}
+        header.hdr-b .langbox svg{display:none}
+      }
       /* CONCEPT-B-CSS:END */
     </style>
 <style>
@@ -583,7 +622,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     <main class="wrap" id="main" tabindex="-1"><div class="blog-index-wrap">
     <h1>El blog de EH Realty</h1><p style="max-width:65ch;color:var(--muted)">Análisis con fuentes citadas y guías en lenguaje claro sobre el mercado de vivienda de Canadá/BC: alquiler, compra, venta y las normas que influyen en cada mudanza.</p>
     <div class="b-chips"><span class="on">Todo</span><span class="">Análisis de mercado</span><span class="">Alquilar en BC</span><span class="">Guías de compra</span><span class="">Venta</span><span class="">Inversión</span></div>
-    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="Una calle residencial en Metro Vancouver, Canadá/BC: el mercado de alquiler que cubre esta guía de EH Realty" /><div class="in"><span class="b-cat">Alquilar en BC</span><h2>Alquiler promedio en Vancouver en 2026: precios, vacancia y la brecha de dos alquileres</h2><p>¿Cuál es el alquiler promedio en Vancouver? CMHC sitúa el promedio de dos dormitorios en $2,364 con una vacancia del 3.7%, la más alta desde 1988. Alquileres, topes y qué significan para ti.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 min de lectura</span></div><a class="btn btn-line" href="es-blog-average-rent-vancouver">Leer el artículo</a></div></article></div>
+    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="Una calle residencial en Metro Vancouver, Canadá/BC: el mercado de alquiler que cubre esta guía de EH Realty" /><div class="in"><span class="b-cat">Guías de compra</span><h2>Impuesto de transferencia de propiedad en BC para compradores primerizos en 2027: tasas, la exención de $8,000 y el corte de $860,000</h2><p>¿Cuánto impuesto de transferencia paga un comprador primerizo en BC? La exención ahorra hasta $8,000 en viviendas de hasta $835,000, y desaparece a los $860,000. Tasas, ejemplos, exención para vivienda nueva, FHSA y Plan de Compradores.</p><div class="b-meta"><span>2026-12-07</span><span>· 7 min de lectura</span></div><a class="btn btn-line" href="es-blog-bc-first-time-buyer-property-transfer-tax">Leer el artículo</a></div></article><article class="b-card"><img src="photos/hero.webp" alt="Una calle residencial en Metro Vancouver, Canadá/BC: el mercado de alquiler que cubre esta guía de EH Realty" /><div class="in"><span class="b-cat">Alquilar en BC</span><h2>Alquiler promedio en Vancouver en 2026: precios, vacancia y la brecha de dos alquileres</h2><p>¿Cuál es el alquiler promedio en Vancouver? CMHC sitúa el promedio de dos dormitorios en $2,364 con una vacancia del 3.7%, la más alta desde 1988.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 min de lectura</span></div><a class="btn btn-line" href="es-blog-average-rent-vancouver">Leer el artículo</a></div></article></div>
     <h2>Seguir explorando</h2><div class="b-rel"><a href="es-listings"><b>Buscar casas en venta en Canadá/BC</b><span>Explora los anuncios actuales en Metro Vancouver y el valle del Fraser.</span></a><a href="es-market-pulse"><b>Pulso del mercado: estadísticas de Canadá/BC</b><span>Precios de referencia, ventas e inventario, actualizados con datos de las juntas.</span></a><a href="es-buy-vs-rent"><b>Calculadora comprar vs. alquilar</b><span>Haz tus propios números con la herramienta de EH Realty.</span></a><a href="https://academy.ehrealtybc.com/"><b>Academia EH Realty</b><span>Aprendizaje inmobiliario gratuito y estructurado: lecciones y cuestionarios en cinco idiomas.</span></a></div>
     
       <section id="newsletter" style="padding-top:36px">

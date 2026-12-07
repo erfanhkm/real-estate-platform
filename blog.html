@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EH REALTY">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "The EH Realty Blog", "description": "Source-cited analysis and plain-language guides on the Canada/BC housing market — rentals, buying, selling and the rules that shape every move.", "url": "https://ehrealtybc.com/blog", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "Average Rent in Vancouver in 2026: Prices, Vacancy and the Two-Rent Gap", "url": "https://ehrealtybc.com/blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "name": "The EH Realty Blog", "description": "Source-cited analysis and plain-language guides on the Canada/BC housing market — rentals, buying, selling and the rules that shape every move.", "url": "https://ehrealtybc.com/blog", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "EH Realty", "logo": {"@type": "ImageObject", "url": "https://ehrealtybc.com/logo-full.6fb7b7b8.png"}}, "blogPost": [{"@type": "BlogPosting", "headline": "BC Property Transfer Tax for First-Time Buyers in 2027: Rates, the $8,000 Exemption and the $860,000 Cliff", "url": "https://ehrealtybc.com/blog-bc-first-time-buyer-property-transfer-tax", "datePublished": "2026-12-07", "author": {"@type": "Organization", "name": "EH Realty"}}, {"@type": "BlogPosting", "headline": "Average Rent in Vancouver in 2026: Prices, Vacancy and the Two-Rent Gap", "url": "https://ehrealtybc.com/blog-average-rent-vancouver", "datePublished": "2026-12-02", "author": {"@type": "Organization", "name": "EH Realty"}}]}</script>
     <link rel="stylesheet" href="fonts.css" />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>.sec-head h1{font-size:clamp(24px,3.4vw,34px)}</style>
@@ -481,6 +481,45 @@
       .skip-link:focus{top:0}
 header.hdr-b .langnav{display:inline-flex;gap:9px;margin-inline-start:10px;vertical-align:middle}
 header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+      /* SITE-HEADER-MOBILE-FIX (2026-11-26): the util bar is a
+         no-wrap flex row (Contact / Sign in / .langbox) inside
+         .wrap (20px side padding). Fix SB-1+SB-2 put the five-link
+         .langnav inside .langbox next to the <select>, taking the
+         pill's one-line min-content to ~330px and the bar's to
+         ~495px — wider than a phone's content box (~350px at a
+         390px viewport) — so the pill is crushed, its contents
+         stack and it balloons vertically while Contact and Sign in
+         are squeezed. At the page CSS's existing 640px breakpoint
+         the redundant .langnav is hidden (the <select> still
+         switches language and the links stay in the DOM for
+         crawlers), the remaining items are held on one line, and
+         the pill is allowed to shrink. Nothing outside this media
+         query changes; desktop rendering is untouched. */
+      @media (max-width:640px){
+        header.hdr-b .langnav{display:none}
+        .hb-util{gap:12px}
+        .hb-phone{white-space:nowrap}
+        header.hdr-b .hb-util .navbtn{white-space:nowrap}
+        header.hdr-b .langbox{min-width:0}
+        header.hdr-b .langbox select{min-width:0}
+      }
+      /* SMALL-HEADER-ES-360 (2026-11-29): QC Low on
+         SITE-HEADER-MOBILE-FIX - at phone widths the Spanish bar
+         (Contacto / Iniciar sesion / Espanol select) is ~396px of
+         one-line min-content against a 320px content box at 360px,
+         so the select is crushed and the Espanol label clips. Same
+         640px breakpoint as the prior fix: reclaim width inside
+         the bar only - tighter util gaps and pill padding, the
+         decorative globe svg hidden, Contact and Sign in set one
+         step smaller. The select itself is untouched, so Espanol
+         renders at its full natural width. Desktop unchanged. */
+      @media (max-width:640px){
+        .hb-util{gap:6px}
+        .hb-phone{font-size:12px;letter-spacing:.05em}
+        header.hdr-b .hb-util .navbtn{font-size:13px;padding:8px 6px}
+        header.hdr-b .langbox{padding:5px 6px}
+        header.hdr-b .langbox svg{display:none}
+      }
       /* CONCEPT-B-CSS:END */
     </style>
 <style>
@@ -583,7 +622,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     <main class="wrap" id="main" tabindex="-1"><div class="blog-index-wrap">
     <h1>The EH Realty Blog</h1><p style="max-width:65ch;color:var(--muted)">Source-cited analysis and plain-language guides on the Canada/BC housing market — rentals, buying, selling and the rules that shape every move.</p>
     <div class="b-chips"><span class="on">All</span><span class="">Market Analysis</span><span class="">Renting in BC</span><span class="">Buying Guides</span><span class="">Selling</span><span class="">Investing</span></div>
-    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="A residential street in Metro Vancouver, Canada/BC — the rental market covered in this EH Realty guide" /><div class="in"><span class="b-cat">Renting in BC</span><h2>Average Rent in Vancouver in 2026: Prices, Vacancy and the Two-Rent Gap</h2><p>What is the average rent in Vancouver? CMHC data puts the average two-bedroom at $2,364 with vacancy at 3.7% — the highest since 1988. Rents, caps and what they mean for you.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 min read</span></div><a class="btn btn-line" href="blog-average-rent-vancouver">Read the article</a></div></article></div>
+    <div class="b-cards"><article class="b-card"><img src="photos/hero.webp" alt="A residential street in Metro Vancouver, Canada/BC — the rental market covered in this EH Realty guide" /><div class="in"><span class="b-cat">Buying Guides</span><h2>BC Property Transfer Tax for First-Time Buyers in 2027: Rates, the $8,000 Exemption and the $860,000 Cliff</h2><p>How much is BC property transfer tax for a first-time buyer? The exemption saves up to $8,000 on homes up to $835,000 — and disappears at $860,000. Rates, worked examples, the newly built exemption, FHSA and the Home Buyers’ Plan.</p><div class="b-meta"><span>2026-12-07</span><span>· 7 min read</span></div><a class="btn btn-line" href="blog-bc-first-time-buyer-property-transfer-tax">Read the article</a></div></article><article class="b-card"><img src="photos/hero.webp" alt="A residential street in Metro Vancouver, Canada/BC — the rental market covered in this EH Realty guide" /><div class="in"><span class="b-cat">Renting in BC</span><h2>Average Rent in Vancouver in 2026: Prices, Vacancy and the Two-Rent Gap</h2><p>What is the average rent in Vancouver? CMHC data puts the average two-bedroom at $2,364 with vacancy at 3.7% — the highest since 1988.</p><div class="b-meta"><span>2026-12-02</span><span>· 6 min read</span></div><a class="btn btn-line" href="blog-average-rent-vancouver">Read the article</a></div></article></div>
     <h2>Keep exploring</h2><div class="b-rel"><a href="listings"><b>Search homes for sale in Canada/BC</b><span>Browse current listings across Metro Vancouver and the Fraser Valley.</span></a><a href="market-pulse"><b>Market Pulse: Canada/BC market statistics</b><span>Benchmark prices, sales and inventory, updated from board data.</span></a><a href="buy-vs-rent"><b>Buy vs Rent calculator</b><span>Run your own numbers with the EH Realty buy-versus-rent tool.</span></a><a href="https://academy.ehrealtybc.com/"><b>EH Realty Academy</b><span>Free, structured real-estate learning — lessons and quizzes in five languages.</span></a></div>
     
       <section id="newsletter" style="padding-top:36px">
