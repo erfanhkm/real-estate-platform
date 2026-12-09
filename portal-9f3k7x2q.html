@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-GWRaPWHag0s3dPPHBQ9O/QEWGadjyIKgTZuBUozsnn4=' 'sha256-qK1i+gP+tuMfarNpfnwqyRM9K5ePfpCAcxVnsDFFNHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-D5ixUwpNgkXw5wUJwofh0jb5deXVZVUB7Ak5YQyr5/A=' 'sha256-qDa+ctnpne/OfA1uikDiPn+/7HDMzsz+m+ztBHM31dU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5627,7 +5627,7 @@
       var age = (typeof d.ageSeconds === "number") ? (d.ageSeconds < 3600 ? Math.floor(d.ageSeconds / 60) + " min old" : d.ageSeconds < 86400 ? Math.floor(d.ageSeconds / 3600) + "h old" : Math.floor(d.ageSeconds / 86400) + "d old") : "";
       box.hidden = false;
       box.innerHTML = '<div class="card" style="margin-bottom:12px"><b>📰 EB digest:</b> ' + (d.generatedAt ? "generated " + esc(fmtDate(d.generatedAt)) + (age ? " · " + age : "") : "no digest generated yet") + (d.stale ? ' · <b style="color:#ef4444">STALE</b>' : "") + (inc !== null ? " · incidents in window: <b>" + num(inc) + "</b>" + (cnt.incidentsCapped ? " (list capped)" : "") : "") + ((d.digest && d.digest.headline) ? '<div style="margin-top:4px">' + esc(d.digest.headline) + "</div>" : "") + "</div>";
-    }).catch(function(){ var b = $("sysDigest"); if (b) { b.hidden = true; b.innerHTML = ""; } });
+    }).catch(function(){ var b = $("sysDigest"); if (b) { b.hidden = false; b.innerHTML = '<div class="card" style="margin-bottom:12px"><b>📰 EB digest:</b> Unavailable — could not load the digest.</div>'; } }); /* R10-S3 (H10): a failed load is not "no digest" */
   }
   function loadSystems(){
     loadSysManifest();
@@ -6106,8 +6106,8 @@
     ]).then(function(rs){
       var b = rs[0] || {}, ins = (rs[1] && rs[1].insights) || null, rad = (rs[2] && rs[2].radar) || null, q = (rs[3] && rs[3].quota) || null;
       var sys = (b.systems || []);
-      var h = intelRow("Systems", '<b>' + sys.length + '</b> registered · tick ' + (b.tick && b.tick.stale ? '<b style="color:#ef4444">STALE</b>' : 'fresh'));
-      h += intelRow("Radar items", '<b>' + (rad ? (rad.items || []).length : 0) + '</b>' + (rad ? ' · ' + esc(rad.date || '') : ''));
+      var h = (!rs[0] || rs[0].ok === false || !Array.isArray(rs[0].systems)) ? intelRow("Systems", 'Unavailable.') : intelRow("Systems", '<b>' + sys.length + '</b> registered · ' + ((b.degraded && (b.degraded.tickReadFailed || b.degraded.tickAbsent)) ? 'tick unknown' : ('tick ' + (b.tick && b.tick.stale ? '<b style="color:#ef4444">STALE</b>' : 'fresh')))); /* R10-S3 (H6) + gate M1/L3: board fetch failed (incl. a truthy {ok:false} error body — api() resolves r.json() for any non-401 status) — no fresh claim; a degraded tick (read failed / absent) on a successful fetch renders "tick unknown", never "tick fresh" */
+      h += intelRow("Radar items", rad ? ('<b>' + (rad.items || []).length + '</b>' + ' · ' + esc(rad.date || '')) : 'Unavailable.'); /* R10-S3 (H6): radar fetch failed — no fabricated 0 */
       h += intelRow("Latest insights", ins ? esc(ins.week || '') + ' · ' + (ins.insights || []).map(function(i){ return esc(i.id) + ' (' + esc(i.label) + ')'; }).join(' · ') : '—');
       h += intelRow("Quota weather", q && q.at ? esc(q.at) : '—');
       $("intelTwin").innerHTML = h;
@@ -8534,7 +8534,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=19645a3d61da", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=0f98b1530a4d", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
