@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-9DmZKYcoB/J6GaCuMNRroGVSbhDHe+MBdZisrUR9YNo=' 'sha256-g04CTC+DAD2OTKviHB5OsXqhCVFCIvxcN4p+sDAPuMc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-IE1Z5VRmO1/NxqIbFpd52ewnOQVOaK6rdMP8TbrMlpk=' 'sha256-rB2tcFGunG5Z+aZdOH8FgNXimYviI5fsgrR80yHuz8U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5548,21 +5548,34 @@
   // failed/held attempt names its state + class/reason. If the read
   // fails the line is emptied — the card never claims a send it
   // cannot see.
+  // GW-15-FIX (2026-12-09; GW-15 verdict M1/L1/L2): the route also
+  // returns total + truncated, and this line now speaks for its
+  // window only — when the queue is truncated to the newest 100, no
+  // wording here claims anything about records outside the window
+  // (the R10-S9 pattern: a slice is never presented as the whole).
+  // Timestamps compare via Date.parse (mixed ISO offsets cannot
+  // silently reorder the pick), and a sequence counter keeps a slow
+  // earlier response from overwriting a newer render's line.
+  var mtLastSendSeq = 0;
   function loadMtMailLastSend(){
     var el = $("mtMailLastSend"); if (!el) return;
+    var mySeq = ++mtLastSendSeq;
     api(API_URL, "/api/admin/mailq", { fresh: true }).then(function(d){
+      if (mySeq !== mtLastSendSeq) return; // a newer render owns the line now
       var t = $("mtMailLastSend"); if (!t) return;
       if (!d || !d.ok || !Array.isArray(d.mail)) { t.textContent = ""; return; }
+      var truncated = (typeof d.truncated === "boolean") ? d.truncated : (d.mail.length >= 100);
+      var total = (typeof d.total === "number") ? d.total : d.mail.length;
       var lastSent = null, lastTry = null;
       d.mail.forEach(function(r){
-        if (r.sent && r.sent_at && (!lastSent || String(r.sent_at) > String(lastSent.sent_at))) lastSent = r;
+        if (r.sent && r.sent_at) { var st = Date.parse(r.sent_at); if (!isNaN(st) && (!lastSent || st > lastSent.t)) lastSent = { t: st, at: r.sent_at }; }
         var ss = r.sendState;
-        if (ss && ss.at && (ss.state === "failed" || ss.state === "held") && (!lastTry || String(ss.at) > String(lastTry.at))) lastTry = { at: ss.at, state: ss.state, why: ss.reason || ss.errorClass || "" };
+        if (ss && ss.at && (ss.state === "failed" || ss.state === "held")) { var sa = Date.parse(ss.at); if (!isNaN(sa) && (!lastTry || sa > lastTry.t)) lastTry = { t: sa, at: ss.at, state: ss.state, why: ss.reason || ss.errorClass || "" }; }
       });
-      if (lastSent) { t.textContent = "Last send: " + fmtDate(lastSent.sent_at) + " \u2014 sent via Resend"; return; }
-      if (lastTry) { t.textContent = "Last send attempt: " + fmtDate(lastTry.at) + " \u2014 " + lastTry.state + (lastTry.why ? " (" + lastTry.why + ")" : "") + "; nothing has been sent yet"; return; }
-      t.textContent = "Last send: none yet \u2014 no mail has been sent through the platform mailer";
-    }).catch(function(){ var t = $("mtMailLastSend"); if (t) t.textContent = ""; });
+      if (lastSent) { t.textContent = truncated ? ("Last send (newest 100 of " + total + " queued records): " + fmtDate(lastSent.at) + " \u2014 sent via Resend") : ("Last send: " + fmtDate(lastSent.at) + " \u2014 sent via Resend"); return; }
+      if (lastTry) { t.textContent = "Last send attempt: " + fmtDate(lastTry.at) + " \u2014 " + lastTry.state + (lastTry.why ? " (" + lastTry.why + ")" : "") + (truncated ? "; no send in the newest 100 records" : "; nothing has been sent yet"); return; }
+      t.textContent = truncated ? ("Last send: none in the newest 100 records (of " + total + " queued) \u2014 older records are outside this window") : "Last send: none yet \u2014 no mail has been sent through the platform mailer";
+    }).catch(function(){ if (mySeq !== mtLastSendSeq) return; var t = $("mtMailLastSend"); if (t) t.textContent = ""; });
   }
   function renderMtMail(d){
     var box = $("mtMail"); if (!box) return;
@@ -8458,7 +8471,7 @@
         { kind: "Action", icon: "🗺", title: "Demand map", sub: "Portal action", hay: "demand map areas prospecting supply radar", act: function () { go("radar"); } },
         { kind: "Action", icon: "⚙️", title: "Automation rules", sub: "Portal action", hay: "rules automation triggers followup", act: function () { go("rules"); } },
         { kind: "Action", icon: "📖", title: "Reports & handbook", sub: "Portal action", hay: "report handbook pdf seller property generate files", act: function () { go("reports"); } },
-        { kind: "Action", icon: "▶️", title: "Run automations now", sub: "Portal action", hay: "run automations alerts reminders followups now", act: function () { if (gsRunBusy) return; gsRunBusy = true; api(API_URL, "/api/admin/followups/run", { method: "POST", body: "{}" }).then(function (d) { gsRunBusy = false; if (d && d.skipped) toast("Another run is already in progress — nothing new was queued.", true); else if (d && d.error) toast("Automations did not complete (" + d.error + ")", true); else if (d && d.ok) toast("Automations ran ✓"); else toast("Automations did not complete", true); }).catch(function () { gsRunBusy = false; toast("Automations could not run — network error", true); }); } }
+        { kind: "Action", icon: "▶️", title: "Run automations now", sub: "Portal action", hay: "run automations alerts reminders followups now", act: function () { if (gsRunBusy) return; gsRunBusy = true; api(API_URL, "/api/admin/followups/run", { method: "POST", body: "{}" }).then(function (d) { gsRunBusy = false; if (d && d.skipped) toast("Another run is already in progress — nothing new was queued."); else if (d && d.error) toast("Automations did not complete (" + d.error + ")", true); else if (d && d.ok) toast("Automations ran ✓"); else toast("Automations did not complete", true); }).catch(function () { gsRunBusy = false; toast("Automations could not run — network error", true); }); } }
       ];
       return api(API_URL, "/api/market-leads").then(function (d) {
         ((d && d.leads) || []).forEach(function (m) {
@@ -8518,7 +8531,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=f43999298728", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=204d59e55466", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");

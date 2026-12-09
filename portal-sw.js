@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (tag = sha256 of the canonical rename map + pre-bump portal-sw + _headers, first 12 hex — the SMALL-ASSET-VERSIONING formula) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-be6e5b92aa44'; // U37-FIX gate (2026-12-08): bumped for the U37-FIX deploy-gate portal change (guardian degraded state renders as an alert-level banner) (supersedes the R8-P1 bump) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-be6e5b92aa44'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-ee3eee1b9845'; // GW-15-FIX + GW-13 gate fold (2026-12-09): bumped for the shared site landing — GW-15 verdict fix round (mailer-card Last send line: window-honest wording on a truncated mailq read, Date.parse comparisons, response sequencing) and the GW-13 Low (GS automations skipped-run toast is informational, error flag removed) (supersedes the U37-FIX bump) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-ee3eee1b9845'; // P1: bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
