@@ -12,6 +12,17 @@
 # INCIDENT-PORTAL-LOGIN-2026-12-01 (Render CSP had blocked login).
 # The header set mirrors _headers in this repo; _headers stays as
 # the portable record for any future _headers-aware host.
+# 2026-12-08 (SPEED-1 item 3, header-only half): every content-hashed
+# asset family (stamp output, name.<8-hex-hash>.ext) now carries
+# Cache-Control: public, max-age=31536000, immutable — the bundle rule
+# was narrowed from /bundle-* to /bundle-*.*.js so the patterns only
+# ever match hashed names; unversioned files (fonts.css, track.js,
+# blog.js, portal-sw.js) are deliberately untouched. The same rules
+# were applied to the live service through the Render API (the
+# service's operative header store) and to _headers for the Pages
+# standby; owner latitude for header-only changes on content-hashed
+# assets granted 2026-12-08. Record:
+# packs/SPEED-1/ITEM3-IMPLEMENTATION.md.
 services:
   - type: web
     name: real-estate-platform
@@ -55,6 +66,33 @@ services:
       - path: /tours/*
         name: Cache-Control
         value: public, max-age=604800
-      - path: /bundle-*
+      - path: /bundle-*.*.js
         name: Cache-Control
-        value: public, max-age=2592000
+        value: public, max-age=31536000, immutable
+      - path: /learn-*.*.js
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /logo-*.*.png
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /app-icon-*.*.png
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /apple-touch-icon.*.png
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /favicon-*.*.png
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /portal-icon-*.*.png
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /manifest.*.webmanifest
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /manifest-*.*.webmanifest
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /portal-manifest.*.webmanifest
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
