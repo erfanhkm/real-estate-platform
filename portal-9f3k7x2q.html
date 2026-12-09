@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-IE1Z5VRmO1/NxqIbFpd52ewnOQVOaK6rdMP8TbrMlpk=' 'sha256-rB2tcFGunG5Z+aZdOH8FgNXimYviI5fsgrR80yHuz8U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-GWRaPWHag0s3dPPHBQ9O/QEWGadjyIKgTZuBUozsnn4=' 'sha256-qK1i+gP+tuMfarNpfnwqyRM9K5ePfpCAcxVnsDFFNHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6641,7 +6641,7 @@
   // ---------- viewings ----------
   $("vwRefresh").addEventListener("click", loadViewings);
   var VW_ST = ["new", "confirmed", "done", "cancelled"];
-  var vwConfirmBusy = {}; // R4-P1-3: per-viewing in-flight guard for the Confirm action only — confirming queues the visitor a confirmation email
+  var vwActBusy = {}; // R10-S1 (VIEW-RACE): per-viewing in-flight guard for ALL status actions — extends the R4-P1-3 Confirm-only guard (confirming queues the visitor a confirmation email) to Reopen / Mark done / Cancel as well: while any status PATCH for a viewing is in flight, every status button for that viewing is disabled and further clicks are no-ops, so the portal cannot fire two racing transitions at the worker
   function vwFail(){ // R5-P1-P07
     var list = $("vwList"); if (!list) return;
     if (list.children.length) { var n = $("vwNote"); if (n) n.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Viewing bookings could not load — the list shown is from an earlier load and may be stale. Try Refresh.</div>'; }
@@ -6665,11 +6665,14 @@
       }).join("") : '<div class="empty">No viewing requests yet.</div>');
       Array.prototype.forEach.call($("vwList").querySelectorAll("[data-vw]"), function(b){
         b.addEventListener("click", function(){
-          var vwId = b.getAttribute("data-vw"), vwSt = b.getAttribute("data-st"), vwConf = vwSt === "confirmed";
-          if (vwConf) { if (vwConfirmBusy[vwId]) return; vwConfirmBusy[vwId] = 1; b.disabled = true; } // R4-P1-3: a second Confirm click while one is in flight is a no-op
+          var vwId = b.getAttribute("data-vw"), vwSt = b.getAttribute("data-st");
+          if (vwActBusy[vwId]) return; // R10-S1: a second status click for this viewing while one is in flight is a no-op — any status, not just Confirm (was R4-P1-3 Confirm-only)
+          vwActBusy[vwId] = 1;
+          var vwBtns = Array.prototype.slice.call($("vwList").querySelectorAll("[data-vw]")).filter(function(x){ return x.getAttribute("data-vw") === vwId; });
+          vwBtns.forEach(function(x){ x.disabled = true; }); // R10-S1: ALL status buttons for this viewing are disabled for the flight, not only the clicked one
           api(API_URL, "/api/admin/viewings/" + encodeURIComponent(vwId), { method: "PATCH", body: JSON.stringify({ status: vwSt }) })
             .then(function(d){ if (d && d.ok) { toast("Viewing updated"); loadViewings(); } else toast("Could not update", true); }).catch(function(){ toast("Could not update", true); })
-            .then(function(){ if (vwConf) { delete vwConfirmBusy[vwId]; b.disabled = false; } }); // R4-P1-3: guard and button restored on settle (success or failure)
+            .then(function(){ delete vwActBusy[vwId]; vwBtns.forEach(function(x){ x.disabled = false; }); }); // R10-S1: guard and buttons restored on settle (success or failure)
         });
       });
     }).catch(function(){ vwFail(); }); // R5-P1-P07
@@ -8531,7 +8534,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=204d59e55466", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=19645a3d61da", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
