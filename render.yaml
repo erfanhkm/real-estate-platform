@@ -23,6 +23,12 @@
 # standby; owner latitude for header-only changes on content-hashed
 # assets granted 2026-12-08. Record:
 # packs/SPEED-1/ITEM3-IMPLEMENTATION.md.
+# 2026-12-08 (SPEED-1 fonts versioning, owner decision): fonts.css
+# now ships content-hashed (fonts.<8-hex-hash>.css) through the stamp
+# pipeline, so the /fonts.*.css rule below gives it the same
+# immutable year. The pattern requires the hash segment and never
+# matches the old unversioned name. Record:
+# packs/SPEED-1/FONTS-VERSIONING.md.
 services:
   - type: web
     name: real-estate-platform
@@ -94,5 +100,8 @@ services:
         name: Cache-Control
         value: public, max-age=31536000, immutable
       - path: /portal-manifest.*.webmanifest
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /fonts.*.css
         name: Cache-Control
         value: public, max-age=31536000, immutable

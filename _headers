@@ -53,3 +53,6 @@
 
 /portal-manifest.*.webmanifest
   Cache-Control: public, max-age=31536000, immutable
+
+/fonts.*.css
+  Cache-Control: public, max-age=31536000, immutable
