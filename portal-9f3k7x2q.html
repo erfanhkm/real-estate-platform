@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-4uC+6pY/R6p9nLbddjJfyK7EfYU1LSa6WYyZgtb+04g=' 'sha256-VfE+nAoh612LuzZBzpmfQSbilISCvY14LvxLcCnVUEI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Znz2CuxaZOAAuM50L236xSiPO/fBJiwUphPQ+F8Qm8Q=' 'sha256-ODKNmEYBtXuyN1RH3ivTSWl6Al+8pPwfyloSf6MHRk4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1618,6 +1618,7 @@
   // PMV2), discard, and the manual mark-sent. Mark-sent stays manual:
   // nothing in the portal ever transmits mail by itself.
   var mqItems = [];
+  var mqTotal = null, mqTruncated = false; // R10-S9a: server total + truncated flag from GET /api/admin/mailq — the loaded slice is never presented as the whole queue
   var mqReleaseBusy = {}; // R3-P-04: per-record in-flight guard for the mailq Release button
   var mqSentBusy = {}, mqDiscardBusy = {}; // R4-P1-4: the same per-record in-flight guard for the Mark-sent and Discard siblings R3-P-04 did not cover
   function mqBodyText(rec){ return rec.aiText || rec.body || ""; }
@@ -1722,13 +1723,16 @@
     }).catch(function(){ if (btn) { btn.disabled = false; btn.textContent = "Add past client"; } if (err) err.textContent = "Could not add — network error."; });
   });
 
-  function loadMailq(){
+  function loadMailq(more){
     var box = $("mqBody"); if (!box) return;
-    api(API_URL, "/api/admin/mailq").then(function(d){
-      if (!d || !d.ok) { box.innerHTML = '<div class="empty">Could not load the mail queue.</div>'; return; }
-      mqItems = d.mail || [];
+    var isMore = (more === true); // the Refresh button passes its click event — only an explicit true pages
+    api(API_URL, "/api/admin/mailq" + (isMore ? "?offset=" + mqItems.length : "")).then(function(d){
+      if (!d || !d.ok) { if (!isMore) box.innerHTML = '<div class="empty">Could not load the mail queue.</div>'; return; }
+      mqItems = isMore ? mqItems.concat(d.mail || []) : (d.mail || []);
+      mqTotal = (typeof d.total === "number") ? d.total : mqItems.length;
+      mqTruncated = !!d.truncated;
       renderMailq();
-    }).catch(function(){ box.innerHTML = '<div class="empty">Could not load the mail queue.</div>'; });
+    }).catch(function(){ if (!isMore) box.innerHTML = '<div class="empty">Could not load the mail queue.</div>'; });
   }
   function renderMailq(){
     var box = $("mqBody"); if (!box) return;
@@ -1765,14 +1769,16 @@
       return h;
     };
     var html = "";
-    if (unsent.length) html += '<h3 style="margin:4px 0 2px">Waiting for review (' + unsent.length + ")</h3>" + unsent.map(row).join("");
-    if (sent.length) html += '<h3 style="margin:14px 0 2px">Marked sent (' + sent.length + ")</h3>" + sent.map(row).join("");
+    if (mqTruncated) html += '<div class="empty" role="status" style="margin-bottom:10px">Showing newest ' + mqItems.length + " of " + (mqTotal === null ? "?" : mqTotal) + ' queued records — the list is truncated; older held mail is not in this window yet. <button class="ghost small" data-mq-more="1">Load more (next 100)</button></div>';
+    if (unsent.length) html += '<h3 style="margin:4px 0 2px">Waiting for review (' + unsent.length + (mqTruncated ? " shown" : "") + ")</h3>" + unsent.map(row).join("");
+    if (sent.length) html += '<h3 style="margin:14px 0 2px">Marked sent (' + sent.length + (mqTruncated ? " shown" : "") + ")</h3>" + sent.map(row).join("");
     box.innerHTML = html;
   }
   document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("[data-mq-sent],[data-mq-discard],[data-mq-release]") : null;
+    var t = e.target && e.target.closest ? e.target.closest("[data-mq-sent],[data-mq-discard],[data-mq-release],[data-mq-more]") : null;
     if (!t) return;
     var sentId = t.getAttribute("data-mq-sent"), disId = t.getAttribute("data-mq-discard"), relId = t.getAttribute("data-mq-release");
+    if (t.getAttribute("data-mq-more")) { loadMailq(true); return; }
     if (relId) {
       if (mqReleaseBusy[relId]) return; // R3-P-04: a release for this record is already in flight — a second click is a no-op
       if (!confirm("Send this email now via EH Realty mail? It is re-checked (do-not-contact, ban, gates) at send time.")) return;
@@ -4203,7 +4209,8 @@
       if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — first page only (truncated)"; $("sViewPend").title = "Count covers the first page — the full list was truncated"; } }
  else { subFailed.push("Viewings to confirm"); } subDone(); }).catch(function(){ subFailed.push("Viewings to confirm"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/mailq").then(function(d){
-      if (d && d.ok) $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length; else subFailed.push("Emails queued"); subDone();
+      if (d && d.ok) { $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length; if (d.truncated) { var mqL = $("sMailQ").parentNode && $("sMailQ").parentNode.querySelector(".l"); if (mqL) mqL.textContent = "Emails queued (unsent) — showing newest " + (d.mail || []).length + " of " + (typeof d.total === "number" ? d.total : "?") + " (truncated)"; $("sMailQ").title = "Count covers the loaded newest-100 window only — the full queue was truncated, so this is a lower bound"; } }
+      else { subFailed.push("Emails queued"); } subDone();
     }).catch(function(){ subFailed.push("Emails queued"); subDone(); }); // R5-P1-P07
     loadDesk();
     loadTraffic();
@@ -8331,9 +8338,11 @@
       var mid = ds.getAttribute("data-draft-save");
       var ta = $("puDraftEdit-" + mid);
       if (!ta) return;
+      var inPuModal = !!(ds.closest && ds.closest("#puModal")); // R10-S9b: the handler is shared — a save inside the modal keeps the modal path; a save in the Outbox refreshes the Outbox record
       api(API_URL, "/api/admin/brain/draft-edit", { method: "PUT", body: JSON.stringify({ mailId: mid, text: ta.value }) }).then(function (d) {
-        toast(d && d.ok ? (d.learned ? "Saved ✓ — the brain learned from your edit" : "Saved ✓") : "Could not save", !(d && d.ok));
-        if (d && d.ok) { puModalClose(); pbLoadMemory(); }
+        var issues = (d && Array.isArray(d.compliance)) ? d.compliance : [];
+        toast(d && d.ok ? (d.learned ? "Saved ✓ — the brain learned from your edit" : "Saved ✓") + (issues.length ? " Compliance: " + issues.join("; ") : "") : "Could not save", !(d && d.ok));
+        if (d && d.ok) { if (inPuModal) { puModalClose(); pbLoadMemory(); } else { loadMailq(); } }
       }).catch(function () { toast("Could not save", true); });
       return;
     }
@@ -8536,7 +8545,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=e2e0beea963f", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=667cf60aec5a", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
