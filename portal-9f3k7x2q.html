@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-D5ixUwpNgkXw5wUJwofh0jb5deXVZVUB7Ak5YQyr5/A=' 'sha256-qDa+ctnpne/OfA1uikDiPn+/7HDMzsz+m+ztBHM31dU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-4uC+6pY/R6p9nLbddjJfyK7EfYU1LSa6WYyZgtb+04g=' 'sha256-VfE+nAoh612LuzZBzpmfQSbilISCvY14LvxLcCnVUEI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2135,6 +2135,8 @@
       '<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="acTutorReplace"' + (tutConfigured ? ' checked' : '') + '><span>Replace existing keys</span></label>' +
       '<div class="hint">Free-tier keys for the Academy’s own Groq + Gemini accounts. Both fields are required every time — rotating means pasting the new pair. Stored server-side only; never shown again.</div></div>';
     if (ins && ins.ok) {
+      if (ins.degraded) h += '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Some tutor data could not be read — the totals below are partial and may be undercounted. Try Refresh.</div>'; // R10-S6 (H4): mirrors the portal's existing stale-note shape (class "empty", role="status")
+      var numT = function(v){ return (v === null || v === undefined) ? '—' : num(v); }; // R10-S6 (H4): an unreadable count renders as —, never as num(null) = 0
       
       // counters, from tutor-insights' credits block — today's units
       // vs the global cap with a usage bar, the per-provider split,
@@ -2149,23 +2151,23 @@
         if (!cr.configured) {
           h += '<div class="pu-mini">Not set up yet — no keys provisioned. The counters stay at zero until the tutor is provisioned; the caps below are the built-in defaults.</div>';
         }
-        var pctC = Math.min(100, Math.round(100 * (ct.globalUsed || 0) / Math.max(1, ct.globalCap || 1)));
-        h += '<div class="pu-mini">Used today: <b>' + num(ct.globalUsed) + ' / ' + num(ct.globalCap) + '</b> units · ' + num(ct.studentsActiveToday) + ' student(s) active · cap ' + num(cr.caps ? cr.caps.perStudentDay : 0) + ' / student / day</div>' +
+        var pctC = (ct.globalUsed === null || ct.globalUsed === undefined) ? 0 : Math.min(100, Math.round(100 * (ct.globalUsed || 0) / Math.max(1, ct.globalCap || 1)));
+        h += '<div class="pu-mini">Used today: <b>' + numT(ct.globalUsed) + ' / ' + num(ct.globalCap) + '</b> units · ' + num(ct.studentsActiveToday) + ' student(s) active · cap ' + num(cr.caps ? cr.caps.perStudentDay : 0) + ' / student / day</div>' +
           '<div style="background:#e9e4d8;height:8px;border-radius:4px;margin:4px 0;max-width:420px"><div style="width:' + pctC + '%;background:#b8860b;height:8px;border-radius:4px"></div></div>';
         var ppC = ct.perProvider || {}; var ppKeysC = Object.keys(ppC);
-        h += '<div class="pu-mini">By provider today: ' + (ppKeysC.length ? ppKeysC.map(function(k){ return esc(k) + ' ' + num(ppC[k]); }).join(' · ') : '—') + ' · Verification calls today: ' + num(ct.verifyCalls) + ' · Voice: ' + (ins.voice && ins.voice.enabled ? 'ON' : 'OFF') + ' (' + num(ct.voiceUsed) + ' used)</div>';
+        h += '<div class="pu-mini">By provider today: ' + (ppKeysC.length ? ppKeysC.map(function(k){ return esc(k) + ' ' + num(ppC[k]); }).join(' · ') : '—') + ' · Verification calls today: ' + numT(ct.verifyCalls) + ' · Voice: ' + (ins.voice && ins.voice.enabled ? 'ON' : 'OFF') + ' (' + numT(ct.voiceUsed) + ' used)</div>';
         if (cr.last7 && cr.last7.length) {
-          h += '<div class="pu-mini" style="margin-top:6px">Last 7 days (day · units used · verification calls):</div>' + cr.last7.map(function(r){ return '<div class="pu-mini" style="margin-left:10px">' + esc(r.day) + ' · ' + num(r.globalUsed) + ' · ' + num(r.verifyCalls) + '</div>'; }).join('');
+          h += '<div class="pu-mini" style="margin-top:6px">Last 7 days (day · units used · verification calls):</div>' + cr.last7.map(function(r){ return '<div class="pu-mini" style="margin-left:10px">' + esc(r.day) + ' · ' + numT(r.globalUsed) + ' · ' + numT(r.verifyCalls) + '</div>'; }).join('');
         }
         h += '<div class="pu-mini" style="margin-top:6px">Top students today:</div>' + (cr.topStudentsToday && cr.topStudentsToday.length ? cr.topStudentsToday.map(function(s){ return '<div class="pu-mini" style="margin-left:10px">• ' + esc(s.email) + ' — ' + num(s.units) + ' units</div>'; }).join('') : '<div class="pu-mini" style="margin-left:10px">No chat usage yet today.</div>');
         h += '</div>';
       }
       var v = ins.verify || {};
-      h += '<div style="margin-top:10px"><b>Verification pass (7d)</b><div class="pu-mini">' + num(v.drafts) + ' answers checked · ' + num(v.clean) + ' clean · ' + num(v.regenerated) + ' regenerated · ' + num(v.trimmed) + ' trimmed to supported claims · ' + num(v.inconclusive) + ' inconclusive · ' + num(v.skippedBudget) + ' skipped (budget)</div></div>';
-      h += '<div style="margin-top:10px"><b>Student feedback (7d)</b><div class="pu-mini">👍 ' + num(ins.feedback.up) + ' · 👎 ' + num(ins.feedback.down) + '</div>' +
+      h += '<div style="margin-top:10px"><b>Verification pass (7d)' + (ins.degraded ? ' (partial)' : '') + '</b><div class="pu-mini">' + num(v.drafts) + ' answers checked · ' + num(v.clean) + ' clean · ' + num(v.regenerated) + ' regenerated · ' + num(v.trimmed) + ' trimmed to supported claims · ' + num(v.inconclusive) + ' inconclusive · ' + num(v.skippedBudget) + ' skipped (budget)</div></div>';
+      h += '<div style="margin-top:10px"><b>Student feedback (7d)' + (ins.degraded ? ' (partial)' : '') + '</b><div class="pu-mini">👍 ' + num(ins.feedback.up) + ' · 👎 ' + num(ins.feedback.down) + '</div>' +
         (ins.feedback.downExcerpts && ins.feedback.downExcerpts.length ? '<div class="pu-mini" style="margin-top:4px">Down-voted answers:</div>' + ins.feedback.downExcerpts.map(function(x){ return '<div class="pu-mini" style="margin-left:10px">• ' + esc(String(x.excerpt || "").slice(0, 140)) + '</div>'; }).join("") : "") + '</div>';
-      h += '<div style="margin-top:10px"><b>Content gaps (7d): ' + num(ins.gaps.total7d) + '</b>' +
-        (ins.gaps.recent && ins.gaps.recent.length ? ins.gaps.recent.map(function(x){ return '<div class="pu-mini" style="margin-left:10px">• [' + esc(x.reason || "") + (x.lessonId ? " · " + esc(x.lessonId) : "") + '] ' + esc(String(x.q || "").slice(0, 160)) + '</div>'; }).join("") : '<div class="pu-mini">No uncovered questions logged — retrieval covered everything asked.</div>') + '</div>';
+      h += '<div style="margin-top:10px"><b>Content gaps (7d): ' + num(ins.gaps.total7d) + (ins.gaps.complete === false ? ' (partial — the gaps store could not be fully read)' : '') + '</b>' +
+        (ins.gaps.recent && ins.gaps.recent.length ? ins.gaps.recent.map(function(x){ return '<div class="pu-mini" style="margin-left:10px">• [' + esc(x.reason || "") + (x.lessonId ? " · " + esc(x.lessonId) : "") + '] ' + esc(String(x.q || "").slice(0, 160)) + '</div>'; }).join("") : (ins.gaps.complete === false ? '<div class="pu-mini">No uncovered questions were read, but the gaps store could not be fully read — coverage is unknown.</div>' : '<div class="pu-mini">No uncovered questions logged — retrieval covered everything asked.</div>')) + '</div>'; // R10-S6 (H4): the full-coverage sentence prints only when the gaps read is known-complete.
     } else {
       h += '<div class="empty" style="margin-top:10px">Insights unavailable right now.</div>';
     }
@@ -6574,7 +6576,7 @@
       if (m.key === "kv_backup" && m.extra.verifiedAgainstLog === false) ex += "⚠️ Stamp NOT verified against the backup log — treat its keys/bytes as unconfirmed. ";
       else if (m.key === "kv_backup" && m.extra.verifiedAgainstLog === true) ex += "Stamp verified against the backup log. ";
       if (m.key === "kv_backup" && m.extra.unverified) ex += "⚠️ Marked unverified. ";
-      if (m.key === "tutor_credits" && m.extra.perProvider) ex = "Groq " + (m.extra.perProvider.groq || 0) + " · Gemini " + (m.extra.perProvider.gemini || 0) + " · Workers AI " + (m.extra.perProvider["workers-ai"] || 0) + ". ";
+      if (m.key === "tutor_credits" && m.extra.perProvider) ex = "Groq " + puUsageNum(m, m.extra.perProvider.groq) + " · Gemini " + puUsageNum(m, m.extra.perProvider.gemini) + " · Workers AI " + puUsageNum(m, m.extra.perProvider["workers-ai"]) + ". "; // R10-S6 fix-pass (QC F1): a faulted (null) per-provider count renders "—" via the row's own puUsageNum guard, never a fabricated 0 via || 0; a genuine 0 still renders 0.
     }
     return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span>' + esc(m.label) + '</span><b>' + right + '</b></div>' + bar +
       '<div class="mut" style="margin-top:3px;font-size:12px">' + ex + esc(m.resetText || "") + (m.fallback ? " · " + esc(m.fallback) : "") + "</div>" +
@@ -8534,7 +8536,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=0f98b1530a4d", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=e2e0beea963f", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
