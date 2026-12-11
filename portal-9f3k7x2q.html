@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-aIkyfqG18Xu/hgwEhlVl21F5+Stf//XKfTSojc4Xpto=' 'sha256-sRFDgC5XOYZCxJGs9xJxdekM9fHxbG9MFUmRxrwkNBU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-bpTJUj4bW6vjDevPjPYVnd0R4xtoueTLTo1p6LcRMWM=' 'sha256-KBvt0LGzxIqQ6GyI8DUhaTKzvmWS+dNJ3OoEzJG7AWM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1688,6 +1688,17 @@
     if (!c) return;
     b.disabled = true;
     api(API_URL, "/api/admin/past-clients/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ paused: !c.paused }) }).then(function(r){
+      // LIVE06B-02 (verdict M2; owner decision 2026-12-09): when a
+      // past-client save could not be verified under concurrent
+      // writes, the worker answers 200 ok:true with the standing
+      // record plus applied:false — the change could not be
+      // CONFIRMED saved (a lagging verify can false-fail a write
+      // that did land); say so plainly and re-prompt from the
+      // refreshed list. A response
+      // without the flag behaves exactly as before. This check must
+      // precede the r.ok success branch (the flagged response is
+      // itself ok:true).
+      if (r && r.applied === false) { toast("Save could not be confirmed — it may already be saved. The list has been refreshed; please check before trying again.", true); loadPastClients(); return; }
       if (r && r.ok) { toast(c.paused ? "Client resumed — touches will be prepared again" : "Client paused — no touches will be prepared"); loadPastClients(); return; }
       toast("Could not update the client", true); loadPastClients();
     }).catch(function(){ toast("Could not update the client — network error", true); loadPastClients(); });
@@ -2686,6 +2697,19 @@
     });
     sdcStaleBanner(d.id); // GW-14R3-M3: keep the recovery banner up across re-renders while this deal is stale
   }
+  // LIVE-06 fix round 2 (verdict-LIVE06-02 M3; OWNER DECISION
+  // 2026-12-09, option الف): the deal PATCH answers exhaustion --
+  // three lost verify races -- with HTTP 200, ok:true and the
+  // standing record, plus the additive flag applied:false. That is
+  // the ONLY case the flag appears; a response without it means the
+  // patch applied, exactly as before. Both PATCH consumers check it
+  // and surface a visible save-not-confirmed state, instead of
+  // letting the reload silently present the standing record as a
+  // saved change. The flag means the save could not be CONFIRMED
+  // (the verify reads may have lagged a write that did land), so
+  // the copy never claims the change failed to apply (gate-fold,
+  // verdict-LIVE06-03 M1).
+  function sdcDealNotApplied(r) { return !!(r && r.applied === false); }
   var _sdcChain = {}; // R5-P1-P11: per-deal serialisation chain — patches for one deal run strictly in click order, each building its body from the latest settled sdcDeals state after the previous patch's reload; chains are keyed by deal id, so cross-deal parallelism is untouched
   var _sdcStale = {}; // GW-14R2-M2: deals whose post-patch reload failed with no merged response to settle from — queued builders for a stale deal DROP instead of PATCHing the whole conditions array from pre-patch state (the silent lost update); cleared by the next successful loadDeals
   var _dealsAuthFail = false; // GW-14R3-I2: set by loadDeals when its reload failed with the signed-out error — the session-expired flow owns the messaging then, so the stale toasts stay silent (the stale MARK itself still applies)
@@ -2796,7 +2820,8 @@
       var msg = $("dfMsg");
       var req = isNew ? api(API_URL, "/api/admin/deals", { method: "POST", body: JSON.stringify(body) }) : api(API_URL, "/api/admin/deals/" + encodeURIComponent(d.id), { method: "PATCH", body: JSON.stringify(body) });
       req.then(function (r) {
-        if (r && r.ok) { if (r.deal) sdcOpenId = r.deal.id; loadDeals(); }
+        if (sdcDealNotApplied(r)) { if (msg) msg.textContent = "Save could not be confirmed — it may already be saved. The current values are shown; check them before saving again."; toast("Save could not be confirmed — check the deal before saving again.", true); if (r.deal) sdcOpenId = r.deal.id; loadDeals(); } // LIVE-06 M3 + gate-fold (verdict-LIVE06-03 M1): exhaustion flag -> visible save-not-confirmed state + re-prompt; the flag means NOT CONFIRMED applied, not proven unapplied
+        else if (r && r.ok) { if (r.deal) sdcOpenId = r.deal.id; loadDeals(); }
         else if (msg) msg.textContent = "Could not save — " + s12ErrText(r && r.error) + (r && r.field ? " Check the " + r.field + " field." : "");
       }).catch(function () { if (msg) msg.textContent = "Could not save."; });
     });
@@ -8621,7 +8646,7 @@
       return r.json().then(function (j) { if (timer) clearTimeout(timer); if (!r.ok) { var eSt = new Error((j && typeof j.error === "string" && j.error) || ("load failed (" + r.status + ")")); eSt.status = r.status; throw eSt; } return j; }, function (e) { if (timer) clearTimeout(timer); var eSt2 = new Error(!r.ok ? ("load failed (" + r.status + ")") : "load failed (bad response)"); if (e && e.name === "SyntaxError") eSt2.status = r.status; throw eSt2; }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller. GW-14R2-L4: only a STRING j.error may become the message — a non-string error stringifies to "[object Object]", and server-shaped values are not the portal's to render. GW-14R3-H1: the abort timer now stays armed until the body read settles (round 1 cleared it at headers — the same stalled-body wedge as rawFetch). GW-14R5-M1: both throw sites on this line attach e.status = r.status, so an api2 caller can tell a definitive refusal from an unknown outcome the same way the deals chain can. GW-14R6-L1: the body-read throw attaches the status ONLY for a SyntaxError — exactly rawFetch's rule; the R5 code excepted only an AbortError, so a dropped stream (a TypeError) after headers carried a status here that rawFetch would not attach, planting the M1 misclassification in api2's next consumer; an abort or a dropped stream now keeps NO status, because its outcome really is unknown
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=6889327ea1b5", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=6e94c9523e1b", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");

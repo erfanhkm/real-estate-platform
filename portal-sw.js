@@ -1,8 +1,8 @@
 /* DP12-FIX-P0 (2026-11-30): all 13 page bundles changed (H1 signedIn gates + M5) and were renamed to content-true hash names; SITE_CACHE / PU_CACHE bumped to fresh asset-versioning identities (cache tags: since PA2-PORTAL the tag is the first 12 hex of sha256 of the whole portal HTML — the formula the PU_CACHE line below and build-stamps use; the rename-map formula named in this note's original DP12 text is superseded — do NOT re-derive the tag from it) so every pre-existing site-* and portal-* cache is deleted on activation and no stale bundle can survive. */
  
  
-var PU_CACHE = 'portal-av-624b3b6c1e85'; // GW-12 deploy-gate candidate (2026-12-11): the GW-12 delta (rounds 1-3, verdict GW-12R5 APPROVE WITH NOTES) rebased onto production HEAD 77bebeef (post-GW-14) with the R5 notes folded (L1 SW header tag-formula text; L2 loadMailq returns its chain + the Release settle net; I1 ac-stat-grid class) — tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
-var SITE_CACHE = 'site-av-624b3b6c1e85'; // bumped in lockstep with PU_CACHE (shared content-derived tag).
+var PU_CACHE = 'portal-av-d7534624fdeb'; // JOINT LIVE-06+06b gate fold, portal composition on head14 (2026-12-11): bumped for the joint section-7.1 portal change (LIVE-06 sdcDealNotApplied helper + dfSave applied:false branch + LIVE-06b past-client applied:false check, honest not-confirmed copy; the gatefold sdcPatchBuild toast is superseded by GW-14's landed settle handling) (supersedes the previous bump) -- tag = first 12 hex of sha256(build portal), PA2-PORTAL convention; every pre-existing portal-* cache retires on activate.
+var SITE_CACHE = 'site-av-d7534624fdeb'; // bumped in lockstep with PU_CACHE (shared content-derived tag).
 var PORTAL_PATH = ''; // Fix SB-0 (F-041): learned at runtime from the portal document — never a literal in this public file (see the header note)
 var PORTAL_META_CACHE = 'sw-meta-v1';
 async function learnPortalPath(p) {
