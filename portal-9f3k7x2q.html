@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-jM/NjFO+Zd5u21HVVanpkZ0WeImKPc5IBK2yHJakmT0=' 'sha256-vThD3CIympnm0hb5PUI8I1TTadM2KdzLhRfQf3Z8GTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-jnacqHA24tJJW0nh5n+h1f33sYxSfoaJ1NVteCaCVlc=' 'sha256-liNPBkKW3rgQdWz1NIzDI6iMtnS6fe5JZQKi8BPCUuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1548,22 +1548,23 @@
       timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, opts.timeoutMs);
     }
     var _tms = opts.timeoutMs; // P2 RC-10: the 401 retry must re-arm the caller timeout, not the 30 s default
+    var _wantStatus = !!opts._wantStatus; delete opts._wantStatus; // GW-14R6-I3: a caller may opt into a status-preserving read (see the resolve branch below); the flag is consumed here and never reaches fetch()
     delete opts.timeoutMs;
     var done = function(){ if (timer) clearTimeout(timer); };
     return fetch(base + path, opts).then(function(r){
-      done();
       if (r.status === 401){
+        done(); // GW-14R3-H1: neither 401 path reads the body (the GET retry re-enters rawFetch under its own timer; the mutation path throws) — the timer's coverage legitimately ends here
         var m401 = (opts.method || "GET").toUpperCase();
         if ((m401 === "GET" || m401 === "HEAD") && !opts._sr){
           // A-02: retry once ONLY for idempotent methods — a mutation
           // must never be replayed; it surfaces via sessionExpired().
           opts._sr = 1;
-          return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, Object.assign({}, opts, { timeoutMs: _tms })); });
+          return new Promise(function(res){ setTimeout(res, 900); }).then(function(){ return rawFetch(base, path, Object.assign({}, opts, { timeoutMs: _tms, _wantStatus: _wantStatus })); });
         }
         sessionExpired();
-        throw new Error("signed out");
+        var e401 = new Error("signed out"); e401.status = 401; throw e401; // GW-14R5-M1: the thrown error now CARRIES its HTTP status — the message stays exactly "signed out" (loadDeals' sign-out detection compares it), and consumers that need to tell a sign-out from an unknown outcome read e.status
       }
-      return r.json();
+      return r.json().then(function(j){ done(); if (_wantStatus && j && typeof j === "object") { try { Object.defineProperty(j, "_httpStatus", { value: r.status, enumerable: false, configurable: true }); } catch (e2) {} } return j; }, function(e){ done(); if (e && e.name === "SyntaxError" && e.status == null) e.status = r.status; throw e; }); // GW-14R3-H1: the abort timer stays ARMED until the body read settles — round 1 cleared it at headers, so a stalled body never aborted: a deal PATCH never settled, its _sdcChain link never resolved, and every later edit to that deal queued silently until reload (GW-14R2 verdict H1; the round-1 I-4 "no permanent wedge" settlement was wrong). GW-14R5-M1: the parse-failure branch above attaches the response's HTTP status to the rejection (e.status) — ONLY for a SyntaxError, which means the body arrived complete and is not JSON (a proxy/WAF 4xx refusal page, a 5xx error page): those used to reject status-less and be read downstream as "outcome unknown". An abort (the H1 shape above: the timer fires mid-body) or a dropped stream rejects with a non-SyntaxError and keeps NO status — its outcome really is unknown. GW-14R6-I3: the resolve branch above attaches the response status to the parsed body as a NON-ENUMERABLE _httpStatus property — ONLY when the caller passed opts._wantStatus (today exactly one caller does: the deals chain's PATCH, sdcPatchBuild). Every other caller's resolved value is byte-for-byte the shape it has always been (the property is invisible to Object.keys, JSON.stringify and spread), because rawFetch is portal-wide and a general status slot would need its own caller census (the round-5 I3 census, shape (a) — not taken; the owner chose shape (b), portal-narrow)
     }, function(e){ done(); throw e; });
   }
   function api(base, path, opts){
@@ -2575,8 +2576,10 @@
   }
   function loadDeals() {
     var _dp = api(API_URL, "/api/admin/deals", { fresh: true }).then(function (d) { // R5-P1-P11: the promise is returned so the per-deal chain can await the settle reload
-      if (d && d.ok) { sdcDeals = d.deals || []; renderDeals(); if (sdcOpenId) renderDealDetail(); }
-    }).catch(function () { var b = $("dealBoard"); if (b) b.innerHTML = '<div class="empty">Could not load deals.</div>'; });
+      if (d && d.ok) { sdcDeals = d.deals || []; _sdcStale = {}; _dealsAuthFail = false; renderDeals(); if (sdcOpenId) renderDealDetail(); return true; } // GW-14R2-M2: resolve a success flag so the per-deal chain can tell a settled reload from a swallowed failure; a settled reload also clears every stale mark
+      _dealsAuthFail = false; // GW-14R3-I2: a refusal is not a sign-out
+      return false; // GW-14R2-M2: ok:false — state was NOT refreshed
+    }).catch(function (e) { _dealsAuthFail = !!(e && e.message === "signed out"); var b = $("dealBoard"); if (b) b.innerHTML = '<div class="empty">Could not load deals.</div>'; return false; }); // GW-14R2-M2: a rejection resolves false too — never a silent success. GW-14R3-I2: remember when the failure was a sign-out, so sdcStaleMark can keep its toast silent
     loadCmaList();
     return _dp;
   }
@@ -2659,7 +2662,9 @@
     $("sdcCondAdd").addEventListener("click", function () {
       var label = $("sdcCondLabel").value.trim(); if (!label) return;
       var due = $("sdcCondDue").value || ""; // R5-P1-P11: intended values captured at click time; the array itself is read from the latest settled state inside the builder
-      sdcPatchBuild(d.id, function (latest) { var conds = (latest.conditions || []).slice(); conds.push({ key: "", label: label, due: due, done: false }); return { conditions: conds }; });
+      $("sdcCondLabel").value = ""; $("sdcCondDue").value = ""; // GW-14R2-L1: consume the inputs at click time — a fast double-click then reads an empty label and returns, instead of appending the same condition twice
+      var restoreCond = function () { var li = $("sdcCondLabel"), di = $("sdcCondDue"); if (li && !li.value) li.value = label; if (di && !di.value) di.value = due; }; // GW-14R3-M2: put the typed values back (without clobbering anything typed since) when the add did not land
+      sdcPatchBuild(d.id, function (latest) { var conds = (latest.conditions || []).slice(); conds.push({ key: "", label: label, due: due, done: false }); return { conditions: conds }; }).then(function (res) { if (res && res.authFail) { restoreCond(); return; } if (!(res && res.ok && res.applied !== false)) { restoreCond(); if (res && (res.unknown || res.applied === false) && !_dealsAuthFail) toast(_sdcStale[d.id] ? "Not confirmed saved — it may already be saved, and this deal could not be reloaded. Press Refresh on the Deals pane before retrying." : "Not confirmed saved — it may already be saved. Check the list before retrying.", true); } }, function () { restoreCond(); }); // GW-14R3-M2: round 1 consumed the inputs at click and lost them whenever the add failed — a rejected patch, an ok:false / applied:false refusal, or a stale-deal drop (all settle without a landed deal). A landed add keeps them cleared. GW-14R4-M-B: two of those settles mean the condition MAY already be on the server — the request rejected after it was sent (res.unknown, tagged by the chain) or the worker answered applied:false (not confirmed applied). The typed text is still restored for the retry, but the restore now carries the check-the-list-first guidance, so a blind retry cannot silently duplicate the condition; the definitive settles (landed, an ok:false refusal, a drop where nothing was sent) restore without the note. GW-14R5-M1: an authFail settle (the PATCH was refused with a 401 — the session is over) returns before the guidance: the session-expired flow owns that moment. GW-14R6-L2: the authFail settle now restores the inputs SILENTLY before returning — the R5 reading silently lost the typed condition whenever the session-expired flow kept the DOM and the operator signed back in (the inputs are consumed at click time, so "staying as the click left them" meant empty); the restore fires no toast and the guidance stays gated on !_dealsAuthFail below (GW-14R3-I2's rule — the same gating as the two stale toasts), so the session-expired flow still owns the messaging. GW-14R5-L2: when this deal stands stale at handler time (the settle's own reload failed), the guidance points at the pane's Refresh instead of the list — the list on screen is the stale one and a retry would be dropped — and because toast() is a single slot, this handler toast is the one that survives the stale mark's "Reload failed" toast, so the Refresh instruction is the final visible text
     });
     box.querySelectorAll("[data-cond]").forEach(function (cb) {
       cb.addEventListener("change", function () {
@@ -2674,19 +2679,54 @@
         sdcPatch(d.id, { checklistSet: { stage: parts[0], key: parts[1], done: cb.checked } });
       });
     });
+    sdcStaleBanner(d.id); // GW-14R3-M3: keep the recovery banner up across re-renders while this deal is stale
   }
   var _sdcChain = {}; // R5-P1-P11: per-deal serialisation chain — patches for one deal run strictly in click order, each building its body from the latest settled sdcDeals state after the previous patch's reload; chains are keyed by deal id, so cross-deal parallelism is untouched
+  var _sdcStale = {}; // GW-14R2-M2: deals whose post-patch reload failed with no merged response to settle from — queued builders for a stale deal DROP instead of PATCHing the whole conditions array from pre-patch state (the silent lost update); cleared by the next successful loadDeals
+  var _dealsAuthFail = false; // GW-14R3-I2: set by loadDeals when its reload failed with the signed-out error — the session-expired flow owns the messaging then, so the stale toasts stay silent (the stale MARK itself still applies)
+  function sdcStaleMark(id) { if (!_sdcStale[id]) { _sdcStale[id] = true; if (!_dealsAuthFail) toast("Reload failed — refresh before editing this deal", true); } sdcStaleBanner(id); if (sdcOpenId === id && $("sdcStageSel")) sdcRerenderDetailCarried(); } // GW-14R2-M2: one toast per stale episode. GW-14R3-I2: on a signed-out failure the session-expired flow owns the message — the toast is suppressed but the mark (and the banner) still apply. GW-14R3-M3: the mark also raises the in-pane recovery banner. GW-14R5-L2: the mark now ALSO re-renders the open detail from settled state (the carried re-render) — on this path nothing re-rendered, so a native control kept displaying the value whose PATCH had just failed, the GW-14R3 M-C symptom on the rejection path M-C did not cover; the re-render is skipped while the Edit-deal form is mounted (no #sdcStageSel), whose uncommitted fields a re-render would destroy
+  function sdcStaleBanner(id) { // GW-14R3-M3: a persistent in-pane recovery control for a stale deal — a Refresh button that calls loadDeals (a successful reload clears the stale mark and re-renders, dropping the banner). Inserted as a DOM node so the open detail's inputs and listeners are untouched; renderDealDetail re-raises it after every render while the mark stands
+    if (!_sdcStale[id] || sdcOpenId !== id || $("sdcStaleBanner")) return;
+    var box = $("dealDetail"); if (!box) return;
+    var div = document.createElement("div");
+    div.id = "sdcStaleBanner"; div.className = "card"; div.style.cssText = "border-color:#f87171;margin-bottom:10px"; // GW-14R4-L-B: the portal's established error red — #b3261e on the .card background (--panel #161513) measures ≈2.8:1, below WCAG AA for normal text; #f87171 on the same background measures ≈6.6:1 (both measured on the real rendered bytes in the round-3 render evidence)
+    div.innerHTML = '<b style="color:#f87171">⚠️ This deal could not be reloaded — edits are paused.</b> <span class="mut">A change may not have saved. Reload the deal to resume editing.</span> <button class="ghost small" id="sdcStaleRefresh" type="button">Refresh deal</button>';
+    box.insertBefore(div, box.firstChild);
+    var rb = $("sdcStaleRefresh"); if (rb) rb.addEventListener("click", function () { loadDeals(); });
+  }
+  function sdcRerenderDetailCarried() { // GW-14R5-L1: re-render the open deal detail from settled sdcDeals state WITHOUT losing the operator's uncommitted state. The round-4 L1 census of everything the detail can hold at drop/mark time: the condition label + due inputs (text typed but not yet added — carried by value), focus (carried by element id for ANY focused element that has one — the stage select and the stale-banner Refresh button included, not only the label input; the round-4 census text said "label input only", which the code never matched) + the text cursor (the selection range is carried for the label input only), and the window scroll position (carried explicitly). GW-14R6-L3: the focus restore passes { preventScroll: true } (a bare focus() can scroll the element into view) and the scroll restore is unconditional (the R5 if (_sy) skipped it exactly when scrollY was 0 — the one state a focus()-driven scroll would have falsified). The stage <select> and the condition/checklist checkboxes are NOT carried: their displayed values ARE edits in flight, and settled state is the truth the re-render exists to show (their builders captured the intended values at click time, so a queued toggle still applies its intent when its chain link runs). Callers gate on the detail view being mounted (#sdcStageSel present): while the Edit-deal form is mounted in the same box, its fields are uncommitted operator work and no re-render may run
+    var _lbl = $("sdcCondLabel"), _due = $("sdcCondDue");
+    var _lv = _lbl ? _lbl.value : "", _dv = _due ? _due.value : "";
+    var _fid = "", _ss = null, _se = null;
+    var _ae = (typeof document !== "undefined") ? document.activeElement : null;
+    if (_ae && _ae.id) { _fid = _ae.id; if (_fid === "sdcCondLabel" && typeof _ae.selectionStart === "number") { _ss = _ae.selectionStart; _se = _ae.selectionEnd; } }
+    var _sy = (typeof window !== "undefined" && typeof window.scrollY === "number") ? window.scrollY : 0;
+    renderDealDetail();
+    var _l2 = $("sdcCondLabel"), _d2 = $("sdcCondDue");
+    if (_l2 && _lv) _l2.value = _lv;
+    if (_d2 && _dv) _d2.value = _dv;
+    if (_fid) { var _f2 = $(_fid); if (_f2 && _f2.focus) { try { _f2.focus({ preventScroll: true }); } catch (e) { _f2.focus(); } if (_fid === "sdcCondLabel" && _ss !== null && _f2.setSelectionRange) { try { _f2.setSelectionRange(_ss, _se); } catch (e) {} } } }
+    try { window.scrollTo(0, _sy); } catch (e) {} // GW-14R6-L3: unconditional — the R5 if (_sy) skipped the restore exactly when scrollY was 0
+  }
   function sdcPatch(id, body) { return sdcPatchBuild(id, function () { return body; }); } // plain patches (stage, checklistSet) route through the same per-deal chain with a constant builder
   function sdcPatchBuild(id, build) {
     var prev = _sdcChain[id] || Promise.resolve();
     var run = prev.then(function () {
+      if (_sdcStale[id]) { if (!_dealsAuthFail) toast("Edit not saved — this deal could not be reloaded. Press Refresh on the Deals pane, then retry.", true); if (sdcOpenId === id && $("sdcStageSel")) sdcRerenderDetailCarried(); return null; } // GW-14R2-M2: an earlier link's reload failed — this deal's settled state is not trustworthy; drop the builder rather than overwrite server truth. GW-14R3-M3: the drop is no longer silent — every dropped edit tells the operator and names the recovery (the pane's Refresh button, wired to loadDeals, clears the stale mark on success). GW-14R4-M-C: the drop also re-renders the open detail from settled sdcDeals state — a native <select>/checkbox displays the operator's unsaved value from the moment it changes, so without the re-render the control kept showing the dropped value next to the "Edit not saved" toast (GW-14R3 verdict M-C); text typed into the condition inputs is carried across the re-render, since those keystrokes are not the dropped edit. renderDealDetail's own end hook re-raises the stale banner. GW-14R5-L1: the inline carry is replaced by sdcRerenderDetailCarried(), which carries EVERYTHING the round-4 L1 census found the detail can hold uncommitted (the condition inputs' values, focus + the text cursor, the window scroll position) instead of only the two values, and the re-render is gated on the detail view actually being mounted (#sdcStageSel present) — while the Edit-deal form is mounted in the same box, the drop leaves it untouched
       var latest = null; sdcDeals.forEach(function (x) { if (x.id === id) latest = x; });
       if (!latest) return null; // the deal is gone from the settled state — send nothing
       var body = build(latest);
       if (!body) return null;
-      return api(API_URL, "/api/admin/deals/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(body) }).then(function (r) {
-        return loadDeals().then(function () { return r; }, function () { return r; }); // a reload shows server truth, awaited so the next chain link builds from settled state
-      }, function () { return loadDeals().then(function () { return null; }, function () { return null; }); });
+      return api(API_URL, "/api/admin/deals/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(body), _wantStatus: true }).then(function (r) {
+        var _rst = r && typeof r._httpStatus === "number" ? r._httpStatus : null; // GW-14R6-I3: the status this chain opted into preserving (null when the read carried none — e.g. the call joined an identical in-flight PATCH issued without the opt-in, or the body was not an object and took no slot)
+        if (!((r && typeof r === "object") && (r.ok === true || (_rst !== null && _rst >= 400 && _rst <= 499)))) return loadDeals().catch(() => false).then(function (ok) { if (!ok) sdcStaleMark(id); return { ok: false, unknown: true }; }); // GW-14R7-M1: the RESOLVED side now MIRRORS the rejection side (GW-14R6 verdict M1 — the R6 rule classed a resolved body unknown only at _rst >= 500 and let everything else settle "as its body says"). A resolved answer settles from its body ONLY when the body is an object with ok === true, or an object whose preserved status is 400–499 (the worker's definitive refusals — GW-14R6-I3's resolved 4xx, unchanged); EVERYTHING else settles UNKNOWN after the same reload + stale-mark the rejection branch runs: a resolved 5xx (the catch-alls' { ok: false, error: "server" }, which can follow a landed write — the GW-14R6-I3 case, unchanged); a 2xx/3xx body without ok: true (per E-14 the worker's only 2xx PATCH answer is { ok: true, deal }, so such a body did not come from the worker — it is the intermediary population of the R5 M1, arriving on the resolved side); a body whose read carried no status (the dedupe seam — E-11 names the one non-chain direct PATCH caller, dfSave: if this call joined its identical in-flight PATCH, the body classifies unknown; the GW-14R6 reviewer accepted this side effect — unknown is the safe direction, at the cost of one extra check-the-list toast); and a null or primitive body. The null case is the sharp one: rawFetch attaches no slot to a non-object body, and before this fold the chain passed that null through untouched — the same value this link itself returns for dropped-at-entry / deal-gone / builder-declined, where NOTHING was sent. The two nulls are different facts and stay apart by construction: the no-send nulls return from the link function WITHOUT the api() call ever being made, while a body that arrived over the wire — null included — exists only inside this .then, where it is converted to the tagged unknown; a null reaching a consumer of this chain can therefore only be a no-send null
+        var merged = false;
+        if (r && r.ok && r.applied !== false && r.deal && r.deal.id === id) { // GW-14R2-M2: the PATCH response carries the full updated deal (worker contract: dealPublic(upd)) — merge it, so this deal is settled even if the reload below fails. applied:false (the LIVE-06b posture) confirms nothing was applied, so it never merges
+          sdcDeals = sdcDeals.map(function (x) { return x.id === id ? r.deal : x; });
+          merged = true;
+        }
+        return loadDeals().then(function (ok) { if (!ok && r && r.ok && !merged) sdcStaleMark(id); return r; }); // a reload shows server truth, awaited so the next chain link builds from settled state; GW-14R2-M2: a failed reload after a landed patch with nothing merged leaves the deal stale — mark it so queued builders drop
+      }, function (err) { var _st = err && typeof err.status === "number" ? err.status : null; var _authFail = _st === 401 || (err && err.message === "signed out"); var _unknown = !_authFail && !(_st !== null && _st >= 400 && _st <= 499); return loadDeals().then(function (ok) { if (!ok) sdcStaleMark(id); var _res = { ok: false }; if (_unknown) _res.unknown = true; if (_authFail) _res.authFail = true; return _res; }); }); // GW-14R2-M2: the request itself rejected — the patch may or may not have landed server-side; only a settled reload could say, and it just failed. GW-14R4-M-B: the rejection now resolves a TAGGED unknown outcome ({ ok: false, unknown: true }) instead of null — null also means dropped-at-entry / deal-gone / builder-declined, where nothing was ever sent, and a consumer could not tell the two apart. Every other caller of this chain ignores the resolved value (E-11 census), so the tag changes no other behaviour. GW-14R5-M1: the branch now CLASSIFIES the rejection on the status the GW-14R5-M1 plumbing attaches (rawFetch + api2): unknown ONLY when the rejection carries no status (abort, timeout, network failure) or a 5xx status. GW-14R6-M1: that rule ALSO classed a 2xx/3xx status as definitive — but rawFetch attaches the status to every SyntaxError, and a 2xx with an unparseable body (an empty 200/204, an intermediary's HTML answering on a 200) proves the response was malformed, not that the PATCH was refused: the worker has already saved such a PATCH before it answers (dealSyncTasks + the LEADS.put complete before the 200), so a definitive settle invited the blind retry that duplicates the condition — GW-14R4 M-B's case, arriving through the rejection side. The classification is now: definitive ONLY when the status is 400–499; 1xx, 2xx, 3xx, 5xx and no-status are all unknown; a 4xx rejection resolves as a DEFINITIVE refusal ({ ok: false }, no tag — the same settle a resolved ok:false body produces); a 401 / "signed out" rejection resolves { ok: false, authFail: true }, so the consumer can leave that settle to the session-expired flow. The reload still runs on every rejection, so settled state and the stale mark behave exactly as before
     });
     _sdcChain[id] = run.then(function () {}, function () {}); // settle-both-ways link: a failed patch can never wedge the chain
     return run;
@@ -4045,6 +4085,8 @@
   $("radarToggle").addEventListener("change", function(){
     var on = $("radarToggle").checked;
     var seq = ++_radarSeq;
+    var hadFocus = document.activeElement === $("radarToggle"); // GW-14R2-I3: disabling a focused checkbox drops keyboard focus to <body> — remember it so the settle below can restore it
+    var focusHome = $("radarToggle").parentElement; // GW-14R3-L2: the toggle's container — at settle time, focus resting on <body> or here means the user has not moved on; focus anywhere else is the user's
     $("radarToggle").disabled = true; // mirrors the Today-page toggle: inert for one round-trip, so clicks cannot interleave
     api(API_URL, "/api/radar-settings", { method: "PUT", body: JSON.stringify({ enabled: on }) })
       .then(function(d){
@@ -4053,7 +4095,7 @@
         else { $("radarToggle").checked = !on; toast("Could not save the switch", true); }
       })
       .catch(function(){ if (seq !== _radarSeq) return; $("radarToggle").checked = !on; toast("Could not save the switch", true); })
-      .then(function(){ if (seq === _radarSeq) $("radarToggle").disabled = false; });
+      .then(function(){ if (seq === _radarSeq) { $("radarToggle").disabled = false; if (hadFocus) { var ae = document.activeElement; if (!ae || ae === document.body || ae === focusHome || ae === $("radarToggle")) $("radarToggle").focus(); } } }); // GW-14R2-I3: focus restored after the round-trip; _radarSeq stays as defence in depth for the checked-state writes. GW-14R3-L2: restore ONLY if the user has not moved on — round 1 restored unconditionally and stole focus back from wherever the user had tabbed or clicked during the round-trip
   });
   function kindLabel(k){
     return k === "seller" ? "🏷️ Seller (FSBO)" : k === "pair" ? "🔗 Matched pair" : "🛒 Buyer looking";
@@ -4189,7 +4231,9 @@
   }
 
   // ---------- overview ----------
+  var _ovSeq = 0; // GW-14R2-I5: loadOverview call sequence — only the newest call may write the combined stale note under the stats grid
   function loadOverview(){
+    var ovSeq = ++_ovSeq; // GW-14R2-I5: a slower older call must not overwrite a newer call's note (the crmLoadSeq pattern); the sub-fetch tile writes stay last-writer-wins, as before
     var byStage = { new:0, contacted:0, viewing:0, offer:0, closed:0, dropped:0 };
     leads.forEach(function(l){ if (byStage[l.stage] != null) byStage[l.stage]++; });
     $("stTotal").textContent = (leadsTotal !== null) ? leadsTotal : leads.length; // R3-P-02: the server total captured by loadLeads, not the loaded page length
@@ -4204,7 +4248,7 @@
       return '<div class="tourrow"><div><b>' + esc(l.name) + '</b> <span class="mut">' + esc(l.intent) + (l.city ? " · " + esc(l.city) : "") + '</span></div><span class="stage s-' + esc(l.stage) + '">' + esc(l.stage) + '</span></div>';
     }).join("") : '<div class="empty">No leads yet — they appear here as soon as someone sends the contact form.</div>';
     var subFailed = [], subPending = 3; // R5-P1-P07: one combined stale note under the stats grid for the three sub-fetches
-    function subDone(){ if (--subPending) return; var n = $("ovSubNote"); if (n) n.innerHTML = subFailed.length ? '<div class="empty" role="status" style="margin-bottom:10px">⚠️ ' + subFailed.join(", ") + ' could not load — the tiles shown are from an earlier load and may be stale. Try Refresh.</div>' : ""; }
+    function subDone(){ if (--subPending) return; if (ovSeq !== _ovSeq) return; var n = $("ovSubNote"); if (n) n.innerHTML = subFailed.length ? '<div class="empty" role="status" style="margin-bottom:10px">⚠️ ' + subFailed.join(", ") + ' could not load — the tiles shown are from an earlier load and may be stale. Try Refresh.</div>' : ""; }
     api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) { var uTot = (typeof d.total === "number") ? d.total : d.count; $("sUsers").textContent = uTot; if (d.truncated || (typeof d.indexTotal === "number" && d.indexTotal > uTot)) { var uL = $("sUsers").parentNode && $("sUsers").parentNode.querySelector(".l"); if (uL) uL.textContent = "Registered visitors — showing first " + num(d.count) + " of " + num(typeof d.indexTotal === "number" ? d.indexTotal : uTot) + " (truncated)"; } } else { subFailed.push("Registered visitors"); } subDone(); }).catch(function(){ subFailed.push("Registered visitors"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/viewings?status=new&limit=1000").then(function(d){
       if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — the list is truncated; the count may be incomplete"; $("sViewPend").title = "Only the first page of the list is shown — with more than 1,000 viewings the count itself may be incomplete too"; } }
@@ -6626,14 +6670,16 @@
   }
   $("mtRun").addEventListener("click", runMaint);
 
+  var _nlHasData = false; // GW-14R2-L2: set once a subscriber list has actually rendered, so a failure annotates real prior data instead of claiming an earlier load that never happened (the _deskHasData pattern; the container's innerHTML cannot tell data from the error text a first failure left in it)
   function nlFail(){ // R5-P1-P07
     var g = $("nlGroups");
-    if (g && g.innerHTML) { var n = $("nlNote"); if (n) n.innerHTML = '<div class="empty" role="status">⚠️ Newsletter subscribers could not load — the numbers shown are from an earlier load and may be stale. Try Refresh.</div>'; }
+    if (_nlHasData) { var n = $("nlNote"); if (n) n.innerHTML = '<div class="empty" role="status">⚠️ Newsletter subscribers could not load — the numbers shown are from an earlier load and may be stale. Try Refresh.</div>'; }
     else if (g) g.innerHTML = '<div class="empty">Could not load subscribers.</div>';
   }
   function loadNewsletter(){
     api(API_URL, "/api/admin/newsletter").then(function(d){
       if (!d || !d.ok) { nlFail(); return; } // R5-P1-P07
+      _nlHasData = true; // GW-14R2-L2
       var nn = $("nlNote"); if (nn) nn.innerHTML = ""; // R5-P1-P07: success clears the stale note
       $("nlTotal").textContent = (typeof d.total === "number") ? d.total : d.count;
       if (d.truncated) { var nL = $("nlTotal").parentNode && $("nlTotal").parentNode.querySelector(".l"); if (nL) nL.textContent = "Total subscribers — list truncated"; }
@@ -6666,14 +6712,16 @@
   $("vwRefresh").addEventListener("click", loadViewings);
   var VW_ST = ["new", "confirmed", "done", "cancelled"];
   var vwActBusy = {}; // R10-S1 (VIEW-RACE): per-viewing in-flight guard for ALL status actions — extends the R4-P1-3 Confirm-only guard (confirming queues the visitor a confirmation email) to Reopen / Mark done / Cancel as well: while any status PATCH for a viewing is in flight, every status button for that viewing is disabled and further clicks are no-ops, so the portal cannot fire two racing transitions at the worker
+  var _vwHasData = false; // GW-14R2-L2: set once a viewing list has actually rendered (the _deskHasData pattern; list.children cannot tell data from the error div a first failure left behind)
   function vwFail(){ // R5-P1-P07
     var list = $("vwList"); if (!list) return;
-    if (list.children.length) { var n = $("vwNote"); if (n) n.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Viewing bookings could not load — the list shown is from an earlier load and may be stale. Try Refresh.</div>'; }
+    if (_vwHasData) { var n = $("vwNote"); if (n) n.innerHTML = '<div class="empty" role="status" style="margin-bottom:10px">⚠️ Viewing bookings could not load — the list shown is from an earlier load and may be stale. Try Refresh.</div>'; }
     else list.innerHTML = '<div class="empty">Could not load viewing bookings — try Refresh.</div>';
   }
   function loadViewings(){
     api(API_URL, "/api/admin/viewings").then(function(d){
       if (!d || !d.ok) { vwFail(); return; } // R5-P1-P07
+      _vwHasData = true; // GW-14R2-L2
       var vwN = $("vwNote"); if (vwN) vwN.innerHTML = ""; // R5-P1-P07: success clears the stale note
       var list = d.viewings || [];
       var vwTrunc = (d.truncated || (typeof d.total === "number" && d.total > list.length)) ? '<div class="empty" style="margin-bottom:10px">Showing first ' + list.length + " of " + (typeof d.total === "number" ? d.total : list.length) + " viewings — list truncated.</div>" : "";
@@ -6766,8 +6814,8 @@
   function loadLeads(){
     api(API_URL, "/api/leads", { fresh: true }).then(function(d){
       if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; _leadsStale = false; } else if (!leads.length) toast("Could not load leads", true); else _leadsStale = true; // R5-P1-P07: ok:false with a prior list — annotate it, still re-render
-      renderLeads(); loadOverview();
-    }).catch(function(){ if (!leads.length) toast("Could not load leads", true); else { _leadsStale = true; renderLeads(); loadOverview(); } }); // R5-P1-P07: a rejected refresh also re-renders with the stale annotation (was: nothing re-rendered at all)
+      renderLeads(); if (d && d.ok) loadOverview(); // GW-14R3-L1: the overview fan-out runs only when fresh leads actually landed — round 1 removed it from the rejection catch (M-1) but the ok:false branch still ran it unconditionally, and a refused refresh leaves the leads array just as unchanged
+    }).catch(function(){ if (!leads.length) toast("Could not load leads", true); else { _leadsStale = true; renderLeads(); } }); // R5-P1-P07: a rejected refresh also re-renders with the stale annotation (was: nothing re-rendered at all). GW-14R2-M1: the catch no longer calls loadOverview() — a rejected refresh leaves the leads array unchanged, so the overview tiles gain nothing from a reload, and fanning out 5+ more requests (users/viewings/mailq/desk/traffic) into a worker that just failed only deepens a quota / rate-limit outage
   }
   function renderLeadSources(){
     var el = $("leadSourcesBody"); if (!el) return;
@@ -6878,6 +6926,10 @@
       _bulkDelBusy = false; var bdBtn2 = $("bulkDel"); if (bdBtn2) bdBtn2.disabled = false; // R5-P1-P12(i): restored on settle
       leadSel = {};
       toast(failed ? ("Deleted with " + failed + " failure(s)") : (sel.length + " lead" + (sel.length === 1 ? "" : "s") + " deleted ✓"), !!failed);
+      loadLeads();
+    }).catch(function(){ // GW-14R2-I2c: a link can still reject the chain — a synchronous throw inside api() bypasses the per-link catch — so the latch is released on this branch too, or the button stays disabled until reload (the uploadFiles P-12(ii) both-branches pattern)
+      _bulkDelBusy = false; var bdBtn3 = $("bulkDel"); if (bdBtn3) bdBtn3.disabled = false;
+      toast("Bulk delete stopped early — check the list, then retry", true);
       loadLeads();
     });
   });
@@ -8556,12 +8608,11 @@
     var ctl = null, timer = null;
     if (typeof AbortController !== "undefined") { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opts.timeoutMs || 30000); }
     return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ctl ? ctl.signal : undefined }).then(function (r) {
-      if (timer) clearTimeout(timer);
-      if (r.status === 401) { if (window.__ehSessionExpired) { window.__ehSessionExpired(); } else { try { sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); } catch (e) {} var av = document.getElementById("appView"); if (av) av.hidden = true; var lv = document.getElementById("loginView"); if (lv) lv.hidden = false; var le = document.getElementById("loginErr"); if (le) le.textContent = "Your session expired — sign in again."; } throw new Error("signed out"); } // R5-P1-P08: delegate to the main script's one session-expired flow via its bridge; the manual path stays verbatim as a defensive fallback
-      return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
+      if (r.status === 401) { if (timer) clearTimeout(timer); if (window.__ehSessionExpired) { window.__ehSessionExpired(); } else { try { sessionStorage.removeItem("admin_token"); sessionStorage.removeItem("adv_token"); } catch (e) {} var av = document.getElementById("appView"); if (av) av.hidden = true; var lv = document.getElementById("loginView"); if (lv) lv.hidden = false; var le = document.getElementById("loginErr"); if (le) le.textContent = "Your session expired — sign in again."; } var e401b = new Error("signed out"); e401b.status = 401; throw e401b; } // R5-P1-P08: delegate to the main script's one session-expired flow via its bridge; the manual path stays verbatim as a defensive fallback. GW-14R5-M1: the sign-out error carries status 401, exactly as rawFetch's does
+      return r.json().then(function (j) { if (timer) clearTimeout(timer); if (!r.ok) { var eSt = new Error((j && typeof j.error === "string" && j.error) || ("load failed (" + r.status + ")")); eSt.status = r.status; throw eSt; } return j; }, function (e) { if (timer) clearTimeout(timer); var eSt2 = new Error(!r.ok ? ("load failed (" + r.status + ")") : "load failed (bad response)"); if (e && e.name === "SyntaxError") eSt2.status = r.status; throw eSt2; }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller. GW-14R2-L4: only a STRING j.error may become the message — a non-string error stringifies to "[object Object]", and server-shaped values are not the portal's to render. GW-14R3-H1: the abort timer now stays armed until the body read settles (round 1 cleared it at headers — the same stalled-body wedge as rawFetch). GW-14R5-M1: both throw sites on this line attach e.status = r.status, so an api2 caller can tell a definitive refusal from an unknown outcome the same way the deals chain can. GW-14R6-L1: the body-read throw attaches the status ONLY for a SyntaxError — exactly rawFetch's rule; the R5 code excepted only an AbortError, so a dropped stream (a TypeError) after headers carried a status here that rawFetch would not attach, planting the M1 misclassification in api2's next consumer; an abort or a dropped stream now keeps NO status, because its outcome really is unknown
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=8ccfcd8c53be", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=8e769ca87036", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
