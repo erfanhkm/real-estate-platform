@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-jnacqHA24tJJW0nh5n+h1f33sYxSfoaJ1NVteCaCVlc=' 'sha256-liNPBkKW3rgQdWz1NIzDI6iMtnS6fe5JZQKi8BPCUuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-aIkyfqG18Xu/hgwEhlVl21F5+Stf//XKfTSojc4Xpto=' 'sha256-sRFDgC5XOYZCxJGs9xJxdekM9fHxbG9MFUmRxrwkNBU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -140,6 +140,8 @@
     #loginView button { min-height: 44px; }
     .pu-filters label { min-width: 0; }
     .pu-row { flex-wrap: wrap; }
+    /* GW-12 M3 (round-2 correction, verdict GW-12R2 M1): of the four rules the R3-P-07 tablet-band narrowing dropped at ≤760px, only the !important Academy stat-grid is restated here — it is the one rule that ever took effect. The other three (.pu-board overflow-x, .pu-col min-width, .pu-col h3 font-size) were dead in EVERY state (the base rules later in this stylesheet override them at equal specificity — pre-R3, post-narrowing and post-fold alike) and are not restated; making them live would be a new behaviour decision, not a restoration. .stats is deliberately NOT restated — this block's own repeat(2,1fr) stands. */
+    #page-academy .ac-stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
     #detail table:not(.kv), #puModal table:not(.kv) { display: block; overflow-x: auto; max-width: 100%; }
     #detail table.kv td, #puModal table.kv td { word-break: break-word; }
     #navOthers:not([hidden]) { display: flex; flex-direction: row; gap: 6px; }
@@ -149,7 +151,7 @@
   /* P2 RD-14/RD-15: tablet breakpoint + board fit + focus visibility */
   @media (min-width: 761px) and (max-width: 1024px) {
     .stats { grid-template-columns: repeat(3, 1fr); }
-    #page-academy [style*="repeat(4,1fr)"] { grid-template-columns: repeat(2, 1fr) !important; }
+    #page-academy .ac-stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
     .pu-board { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
     .pu-col { min-width: 0; }
     .pu-col h3 { font-size: 12px; }
@@ -858,7 +860,7 @@
         <div><h1>Academy</h1><div class="mut">EH REALTY ACADEMY enrolments — activate student profiles, set access windows (standard default 6 months), extend, block, reset progress. Access closes automatically at the end of the window; status is computed live from the stored end date.</div></div>
         <button class="ghost small" id="acRefresh">Refresh</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
+      <div class="ac-stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
         <div class="card" style="margin:0"><div style="font-size:24px;font-weight:800" id="acStatTotal">–</div><div class="mut" style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Total students</div></div>
         <div class="card" style="margin:0"><div style="font-size:24px;font-weight:800" id="acStatActive">–</div><div class="mut" style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Active</div></div>
         <div class="card" style="margin:0"><div style="font-size:24px;font-weight:800" id="acStatExpiring">–</div><div class="mut" style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Expiring ≤ 14 days</div></div>
@@ -1509,10 +1511,12 @@
   
   // repeats; a RE-entry to the Academy tab uses this same cache (R3-P-01)
   
-  var _pcache = {}, _reval = {}, _inflight = {}, _mutInflight = {}, currentPage = "today", _cacheGen = 0; // R3-P-03: _inflight holds pending GET promises for in-flight coalescing // R4-P1-1: _mutInflight holds pending mutation promises for in-flight dedupe (identical method+URL+body only)
+  var _pcache = {}, _reval = {}, _inflight = {}, _mutInflight = {}, currentPage = "today", _cacheGen = 0, _genByBase = {}; // R3-P-03: _inflight holds pending GET promises for in-flight coalescing // R4-P1-1: _mutInflight holds pending mutation promises for in-flight dedupe (identical method+URL+body only)
   (function(){ try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} })();
   function cacheStore(key, d){ _pcache[key] = { t: Date.now(), d: d }; }
-  function cacheClear(){ _pcache = {}; _cacheGen++; try { gsItems = null; } catch(e){} try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} }
+  function cacheGenFor(base){ return _cacheGen + ":" + (_genByBase[base] || 0); } // GW-12R3 L1: the composite cache generation for a base — the global component (bumped by cacheClear on any mutation) plus that base's own component (bumped only by a scoped clear of that base)
+  function cacheClear(){ _pcache = {}; _inflight = {}; _cacheGen++; try { gsItems = null; } catch(e){} try { var ks = []; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf("pc1:") === 0) ks.push(k); } ks.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} }
+  function cacheClearAcademy(){ for (var k in _pcache) { if (k.indexOf(ACADEMY_API_URL) === 0) delete _pcache[k]; } for (var k2 in _inflight) { if (k2.indexOf(ACADEMY_API_URL) === 0) delete _inflight[k2]; } for (var k3 in _reval) { if (k3.indexOf(ACADEMY_API_URL) === 0) delete _reval[k3]; } _genByBase[ACADEMY_API_URL] = (_genByBase[ACADEMY_API_URL] || 0) + 1; } // GW-12R2 L1 + GW-12R3 L1: Academy-scoped invalidation for the Refresh handler — only Academy cache entries are dropped, and only the Academy base's generation component advances (api() captures _cacheGen + the per-base component), so an Academy response in flight at the click still cannot re-cache over the refreshed entries, while a non-Academy response in flight at the click caches normally on settle (round 2 bumped the global _cacheGen, which cost it one extra fetch). gsItems and the pc1: keys are untouched because they are not Academy data (GW-12R3 M1 census: gsItems is the main-API search index; pc1: is a dead legacy keyspace with no writer or reader). cacheClear stays the mutation path's full flush.
   function clone(d){ return d == null ? d : JSON.parse(JSON.stringify(d)); }
   function portalBusy(){
     if (currentPage === "site" || currentPage === "listings") return true;
@@ -1588,20 +1592,20 @@
     }
     var key = base + path;
     if (opts.fresh) { delete _pcache[key]; delete _inflight[key]; } // R3-P-03: a fresh call never joins an older in-flight request
-    var gen = _cacheGen;
+    var gen = cacheGenFor(base); // GW-12R3 L1: composite generation for this base (see cacheGenFor)
     var hit = _pcache[key];
     if (hit) {
       if (Date.now() - hit.t > 45000 && !_reval[key]) {
         _reval[key] = 1;
         rawFetch(base, path, {}).then(function(d){
           delete _reval[key];
-          if (gen === _cacheGen && d && d.ok && JSON.stringify(d) !== JSON.stringify(hit.d)) { cacheStore(key, d); if (!portalBusy()) go(currentPage); }
+          if (gen === cacheGenFor(base) && d && d.ok && JSON.stringify(d) !== JSON.stringify(hit.d)) { cacheStore(key, d); if (!portalBusy()) go(currentPage); }
         }).catch(function(){ delete _reval[key]; });
       }
       return Promise.resolve(clone(hit.d));
     }
     if (_inflight[key]) return _inflight[key].then(function(d){ return clone(d); }); // R3-P-03: an identical GET is already in flight — share its one network call
-    var _p = rawFetch(base, path, opts).then(function(d){ if (_inflight[key] === _p) delete _inflight[key]; if (gen === _cacheGen && d && d.ok) cacheStore(key, d); return d; }, function(e){ if (_inflight[key] === _p) delete _inflight[key]; throw e; });
+    var _p = rawFetch(base, path, opts).then(function(d){ if (_inflight[key] === _p) delete _inflight[key]; if (gen === cacheGenFor(base) && d && d.ok) cacheStore(key, d); return d; }, function(e){ if (_inflight[key] === _p) delete _inflight[key]; throw e; });
     _inflight[key] = _p;
     return _p.then(function(d){ return clone(d); });
   }
@@ -1728,7 +1732,7 @@
   function loadMailq(more){
     var box = $("mqBody"); if (!box) return;
     var isMore = (more === true); // the Refresh button passes its click event — only an explicit true pages
-    api(API_URL, "/api/admin/mailq" + (isMore ? "?offset=" + mqItems.length : "")).then(function(d){
+    return api(API_URL, "/api/admin/mailq" + (isMore ? "?offset=" + mqItems.length : "")).then(function(d){
       if (!d || !d.ok) { if (!isMore) box.innerHTML = '<div class="empty">Could not load the mail queue.</div>'; return; }
       mqItems = isMore ? mqItems.concat(d.mail || []) : (d.mail || []);
       mqTotal = (typeof d.total === "number") ? d.total : mqItems.length;
@@ -1785,15 +1789,16 @@
       if (mqReleaseBusy[relId]) return; // R3-P-04: a release for this record is already in flight — a second click is a no-op
       if (!confirm("Send this email now via EH Realty mail? It is re-checked (do-not-contact, ban, gates) at send time.")) return;
       mqReleaseBusy[relId] = 1; t.disabled = true;
+      var mqKeepDisabled = false; // GW-12 L3: set on sent/deduped — the button then stays disabled until loadMailq's re-render replaces it
       api(API_URL, "/api/admin/mailq/" + encodeURIComponent(relId) + "/release", { method: "POST", body: "{}" }).then(function(d){
-        if (d && d.sent) toast("Sent ✅");
-        else if (d && d.deduped) toast("Already sent — not sent again");
+        if (d && d.sent) { mqKeepDisabled = true; toast("Sent ✅"); }
+        else if (d && d.deduped) { mqKeepDisabled = true; toast("Already sent — not sent again"); }
         else if (d && d.error === "not_configured") toast("Mail is not configured yet (provider key not provisioned)", true);
         else if (d && d.error === "held") toast("Held at re-check: " + (d.reason || ""), true);
         else if (d && d.error === "send_failed") toast("Send failed (" + (d.errorClass || "provider") + ") — record kept, Release retries", true);
         else toast("Release result unknown — refreshing", true);
-        loadMailq();
-      }).catch(function(){ toast("Release failed — check the record state", true); loadMailq(); }).then(function(){ delete mqReleaseBusy[relId]; t.disabled = false; }); // R3-P-04: guard and button restored on settle (success or failure)
+        var mqReload = loadMailq(); if (mqKeepDisabled && mqReload && typeof mqReload.then === "function") mqReload.then(function(){ if (t.isConnected) t.disabled = false; }); // GW-12R5 L2: on sent/deduped the button stays disabled until loadMailq's re-render replaces it; if the reload settles WITHOUT replacing it (its row is still present), re-enable it on settle — a settled reload must never leave a live button disabled until reload
+      }).catch(function(){ toast("Release failed — check the record state", true); loadMailq(); }).then(function(){ delete mqReleaseBusy[relId]; if (!mqKeepDisabled) t.disabled = false; }); // R3-P-04 + GW-12 L3: the guard is released on settle (success or failure); the button is re-enabled too, EXCEPT on sent/deduped, where it stays disabled until the re-render replaces it
       return;
     }
     if (sentId) {
@@ -2556,7 +2561,7 @@
   var acProdSel = $("acProduct");
   if (acProdSel) acProdSel.addEventListener("change", function(){ $("acMonths").value = AC_DEFAULT_MONTHS[acProdSel.value] || 6; });
   var acToggle = $("acAddToggle"); if (acToggle) acToggle.addEventListener("click", function(){ var c = $("acAddCard"); c.hidden = !c.hidden; if (!c.hidden) $("acEmail").focus(); });
-  var acRefBtn = $("acRefresh"); if (acRefBtn) acRefBtn.addEventListener("click", function(){ loadAcademy(); });
+  var acRefBtn = $("acRefresh"); if (acRefBtn) acRefBtn.addEventListener("click", function(){ cacheClearAcademy(); loadAcademy(); }); // GW-12 M2 + GW-12R2 L1: Refresh is the manual refresh — it forces fresh Academy data via the Academy-scoped clear; plain re-entry stays cached (R3-P-01), and non-Academy cache entries survive the click
   
   // ONLY the students list — the old per-keystroke full loadAcademy()
   // re-ran the overview scan and all five cards on every character.
@@ -3165,6 +3170,11 @@
         '<div style="height:5px;background:var(--panel2);border-radius:3px;margin-top:3px"><div style="height:5px;width:' + pct + '%;background:var(--acc);border-radius:3px"></div></div></div>';
     }).join("");
   }
+  function paintLeadsTile(){
+    var tl = $("tLeads"); if (!tl) return;
+    tl.textContent = (leadsTotal !== null) ? leadsTotal : leads.length; // R3-P-02: the server total captured by loadLeads, not the loaded page length
+    var tLL = tl.parentNode && tl.parentNode.querySelector(".l"); if (tLL) tLL.textContent = leadsTruncated ? "Leads received (all time) — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "Leads received (all time)"; tl.title = leadsTruncated ? "The lead list was truncated — this tile shows the server total" : "";
+  }
   function loadStats(){
     api(API_URL, "/api/admin/stats?days=14").then(function(d){
       var sNote = $("statsNote");
@@ -3178,8 +3188,7 @@
       $("tListing").textContent = ev.listing_view || 0;
       $("tTour").textContent = ev.tour_view || 0;
       $("tChat").textContent = ev.chat_open || 0;
-      $("tLeads").textContent = (leadsTotal !== null) ? leadsTotal : leads.length; // R3-P-02: the server total captured by loadLeads, not the loaded page length
-      var tLL = $("tLeads").parentNode && $("tLeads").parentNode.querySelector(".l"); if (tLL) tLL.textContent = leadsTruncated ? "Leads received (all time) — list truncated (server total " + (leadsTotal === null ? "?" : leadsTotal) + ")" : "Leads received (all time)"; $("tLeads").title = leadsTruncated ? "The lead list was truncated — this tile shows the server total" : "";
+      paintLeadsTile(); // R3-P-02 + GW-12 I2: the tile paint lives in paintLeadsTile — loadStats paints it here, loadLeads re-paints it when leads arrive
       var max = 1;
       (d.series || []).forEach(function(s){ if (s.views > max) max = s.views; });
       $("dayBars").innerHTML = (d.series || []).map(function(s){
@@ -5566,7 +5575,7 @@
   }
   function paintMtQueueError(){
     var mq = $("mtQueue"); if (!mq || mq.innerHTML) return; // never clobber a successful render
-    mq.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="empty">Could not load the maintenance report \u2014 check your connection, then reopen this page.</div></div>';
+    mq.innerHTML = '<div class="card" style="margin-bottom:12px"><div class="empty">Could not display the maintenance report \u2014 try reopening this page.</div></div>';
   }
   function loadMaint(){
     loadMtMail(); // MAINT-FIX-1: the mailer card loads FIRST and independently — it is never gated on the maintenance report fetch again
@@ -5579,7 +5588,7 @@
       renderMaint(d.last, d.log);
       loadMtAi();
       loadMtUsageSplit();
-    }).catch(function(){ paintMtQueueError(); });
+    }).catch(function(e){ console.error(e); paintMtQueueError(); }); // GW-12 L1: the exception is logged, never discarded — a code error must not masquerade as a connection problem
   }
   
   // MAIL-PROVISION-UI (2026-12-01): the EB-5 mailer card. cfg:mail is
@@ -6813,7 +6822,7 @@
   var _leadsStale = false; // R5-P1-P07: set by a failed refresh with a prior list; renderLeads annotates #leadCount until the next success
   function loadLeads(){
     api(API_URL, "/api/leads", { fresh: true }).then(function(d){
-      if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; _leadsStale = false; } else if (!leads.length) toast("Could not load leads", true); else _leadsStale = true; // R5-P1-P07: ok:false with a prior list — annotate it, still re-render
+      if (d && d.ok) { leads = d.leads || []; leadsTotal = (typeof d.total === "number") ? d.total : leads.length; leadsTruncated = !!d.truncated; _leadsStale = false; paintLeadsTile(); /* GW-12 I2: the Traffic tile re-renders when leads arrive */ } else if (!leads.length) toast("Could not load leads", true); else _leadsStale = true; // R5-P1-P07: ok:false with a prior list — annotate it, still re-render
       renderLeads(); if (d && d.ok) loadOverview(); // GW-14R3-L1: the overview fan-out runs only when fresh leads actually landed — round 1 removed it from the rejection catch (M-1) but the ok:false branch still ran it unconditionally, and a refused refresh leaves the leads array just as unchanged
     }).catch(function(){ if (!leads.length) toast("Could not load leads", true); else { _leadsStale = true; renderLeads(); } }); // R5-P1-P07: a rejected refresh also re-renders with the stale annotation (was: nothing re-rendered at all). GW-14R2-M1: the catch no longer calls loadOverview() — a rejected refresh leaves the leads array unchanged, so the overview tiles gain nothing from a reload, and fanning out 5+ more requests (users/viewings/mailq/desk/traffic) into a worker that just failed only deepens a quota / rate-limit outage
   }
@@ -8612,7 +8621,7 @@
       return r.json().then(function (j) { if (timer) clearTimeout(timer); if (!r.ok) { var eSt = new Error((j && typeof j.error === "string" && j.error) || ("load failed (" + r.status + ")")); eSt.status = r.status; throw eSt; } return j; }, function (e) { if (timer) clearTimeout(timer); var eSt2 = new Error(!r.ok ? ("load failed (" + r.status + ")") : "load failed (bad response)"); if (e && e.name === "SyntaxError") eSt2.status = r.status; throw eSt2; }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller. GW-14R2-L4: only a STRING j.error may become the message — a non-string error stringifies to "[object Object]", and server-shaped values are not the portal's to render. GW-14R3-H1: the abort timer now stays armed until the body read settles (round 1 cleared it at headers — the same stalled-body wedge as rawFetch). GW-14R5-M1: both throw sites on this line attach e.status = r.status, so an api2 caller can tell a definitive refusal from an unknown outcome the same way the deals chain can. GW-14R6-L1: the body-read throw attaches the status ONLY for a SyntaxError — exactly rawFetch's rule; the R5 code excepted only an AbortError, so a dropped stream (a TypeError) after headers carried a status here that rawFetch would not attach, planting the M1 misclassification in api2's next consumer; an abort or a dropped stream now keeps NO status, because its outcome really is unknown
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=8e769ca87036", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=6889327ea1b5", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
