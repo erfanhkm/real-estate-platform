@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Znz2CuxaZOAAuM50L236xSiPO/fBJiwUphPQ+F8Qm8Q=' 'sha256-ODKNmEYBtXuyN1RH3ivTSWl6Al+8pPwfyloSf6MHRk4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-jM/NjFO+Zd5u21HVVanpkZ0WeImKPc5IBK2yHJakmT0=' 'sha256-vThD3CIympnm0hb5PUI8I1TTadM2KdzLhRfQf3Z8GTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -719,9 +719,9 @@
       <div class="card">
         <h2 style="margin-top:0">Brand &amp; contact</h2>
         <div class="lfgrid">
-          <label class="lf" for="st_brand"><span>Business name shown on the site</span><input id="st_brand" placeholder="EH REALTY"></label>
-          <label class="lf" for="st_email"><span>Public contact email</span><input id="st_email" placeholder="erfanbcrealestate@gmail.com"></label>
-          <label class="lf" for="st_phone"><span>Public phone (optional)</span><input id="st_phone" placeholder="604-…"></label>
+          <label class="lf" for="st_brand"><span>Business name shown on the site</span><input id="st_brand" placeholder="EH REALTY" maxlength="60"></label>
+          <label class="lf" for="st_email"><span>Public contact email</span><input id="st_email" placeholder="erfanbcrealestate@gmail.com" maxlength="80"></label>
+          <label class="lf" for="st_phone"><span>Public phone (optional)</span><input id="st_phone" placeholder="604-…" maxlength="30"></label>
           <label class="lf" for="st_rate"><span>Default mortgage rate (%) for calculators</span><input id="st_rate" type="number" min="0.5" max="15" step="0.01" placeholder="4.79"></label>
         </div>
       </div>
@@ -731,7 +731,7 @@
         <div class="lfgrid">
           <label class="lf" for="st_slotStart"><span>First slot</span><input id="st_slotStart" type="time"></label>
           <label class="lf" for="st_slotEnd"><span>Last slot</span><input id="st_slotEnd" type="time"></label>
-          <label class="lf" for="st_slotStep"><span>Every (minutes)</span><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
+          <label class="lf" for="st_slotStep"><span>Every (minutes, 5–120)</span><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
         </div>
       </div>
       <div class="card">
@@ -745,29 +745,29 @@
           </div>
         </div>
         <div class="lfgrid">
-          <label class="lf" for="st_heroTitle_en"><span>Headline (English)</span><input id="st_heroTitle_en"></label>
-          <label class="lf" for="st_heroTitle_fa"><span>Headline (فارسی)</span><input id="st_heroTitle_fa" dir="rtl"></label>
-          <label class="lf" for="st_heroTitle_hi"><span>Headline (हिन्दी)</span><input id="st_heroTitle_hi"></label>
-          <label class="lf" for="st_heroTitle_zh"><span>Headline (中文)</span><input id="st_heroTitle_zh"></label>
-          <label class="lf" for="st_heroTitle_es"><span>Headline (Español)</span><input id="st_heroTitle_es"></label>
+          <label class="lf" for="st_heroTitle_en"><span>Headline (English)</span><input id="st_heroTitle_en" maxlength="160"></label>
+          <label class="lf" for="st_heroTitle_fa"><span>Headline (فارسی)</span><input id="st_heroTitle_fa" dir="rtl" maxlength="160"></label>
+          <label class="lf" for="st_heroTitle_hi"><span>Headline (हिन्दी)</span><input id="st_heroTitle_hi" maxlength="160"></label>
+          <label class="lf" for="st_heroTitle_zh"><span>Headline (中文)</span><input id="st_heroTitle_zh" maxlength="160"></label>
+          <label class="lf" for="st_heroTitle_es"><span>Headline (Español)</span><input id="st_heroTitle_es" maxlength="160"></label>
         </div>
         <div class="lfgrid" style="margin-top:10px">
-          <label class="lf" for="st_heroSub_en"><span>Sub-headline (English)</span><textarea id="st_heroSub_en" rows="2"></textarea></label>
-          <label class="lf" for="st_heroSub_fa"><span>Sub-headline (فارسی)</span><textarea id="st_heroSub_fa" rows="2" dir="rtl"></textarea></label>
-          <label class="lf" for="st_heroSub_hi"><span>Sub-headline (हिन्दी)</span><textarea id="st_heroSub_hi" rows="2"></textarea></label>
-          <label class="lf" for="st_heroSub_zh"><span>Sub-headline (中文)</span><textarea id="st_heroSub_zh" rows="2"></textarea></label>
-          <label class="lf" for="st_heroSub_es"><span>Sub-headline (Español)</span><textarea id="st_heroSub_es" rows="2"></textarea></label>
+          <label class="lf" for="st_heroSub_en"><span>Sub-headline (English)</span><textarea id="st_heroSub_en" rows="2" maxlength="300"></textarea></label>
+          <label class="lf" for="st_heroSub_fa"><span>Sub-headline (فارسی)</span><textarea id="st_heroSub_fa" rows="2" dir="rtl" maxlength="300"></textarea></label>
+          <label class="lf" for="st_heroSub_hi"><span>Sub-headline (हिन्दी)</span><textarea id="st_heroSub_hi" rows="2" maxlength="300"></textarea></label>
+          <label class="lf" for="st_heroSub_zh"><span>Sub-headline (中文)</span><textarea id="st_heroSub_zh" rows="2" maxlength="300"></textarea></label>
+          <label class="lf" for="st_heroSub_es"><span>Sub-headline (Español)</span><textarea id="st_heroSub_es" rows="2" maxlength="300"></textarea></label>
         </div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Announcement bar</h2>
         <div class="mut" style="margin-bottom:10px">Shown at the top of every page (e.g. an open house). Leave all four empty to hide the bar.</div>
         <div class="lfgrid">
-          <label class="lf" for="st_ann_en"><span>Announcement (English)</span><input id="st_ann_en"></label>
-          <label class="lf" for="st_ann_fa"><span>Announcement (فارسی)</span><input id="st_ann_fa" dir="rtl"></label>
-          <label class="lf" for="st_ann_hi"><span>Announcement (हिन्दी)</span><input id="st_ann_hi"></label>
-          <label class="lf" for="st_ann_zh"><span>Announcement (中文)</span><input id="st_ann_zh"></label>
-          <label class="lf" for="st_ann_es"><span>Announcement (Español)</span><input id="st_ann_es"></label>
+          <label class="lf" for="st_ann_en"><span>Announcement (English)</span><input id="st_ann_en" maxlength="240"></label>
+          <label class="lf" for="st_ann_fa"><span>Announcement (فارسی)</span><input id="st_ann_fa" dir="rtl" maxlength="240"></label>
+          <label class="lf" for="st_ann_hi"><span>Announcement (हिन्दी)</span><input id="st_ann_hi" maxlength="240"></label>
+          <label class="lf" for="st_ann_zh"><span>Announcement (中文)</span><input id="st_ann_zh" maxlength="240"></label>
+          <label class="lf" for="st_ann_es"><span>Announcement (Español)</span><input id="st_ann_es" maxlength="240"></label>
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -790,6 +790,7 @@
         <div class="stat"><div class="n" id="nlFa">–</div><div class="l">فارسی (Farsi)</div></div>
         <div class="stat"><div class="n" id="nlHi">–</div><div class="l">हिन्दी (Hindi)</div></div>
         <div class="stat"><div class="n" id="nlZh">–</div><div class="l">中文 (Chinese)</div></div>
+        <div class="stat"><div class="n" id="nlEs">–</div><div class="l">Español (Spanish)</div></div>
       </div>
       <div id="nlNote" class="mut" role="status"></div>
       <div id="nlGroups"></div>
@@ -1719,7 +1720,7 @@
     api(API_URL, "/api/admin/past-clients", { method: "POST", body: JSON.stringify(payload) }).then(function(r){
       if (btn) { btn.disabled = false; btn.textContent = "Add past client"; }
       if (r && r.ok) { toast("Past client added ✓"); pcAddForm.reset(); loadPastClients(); return; }
-      if (err) err.textContent = "Could not add — check the fields (" + ((r && r.error) || "error") + ").";
+      if (err) err.textContent = "Could not add — " + s12ErrText(r && r.error) + (r && r.field ? " Check the " + r.field + " field." : " Check the fields and try again.");
     }).catch(function(){ if (btn) { btn.disabled = false; btn.textContent = "Add past client"; } if (err) err.textContent = "Could not add — network error."; });
   });
 
@@ -2371,7 +2372,7 @@
     if (acActBusy[acKey]) return Promise.resolve(null); // R4-P1-2: the identical action is already in flight — re-entry is a no-op until it settles
     acActBusy[acKey] = 1;
     return api(ACADEMY_API_URL, "/api/admin/academy/students/" + encodeURIComponent(email) + "/" + action, { method: "POST", body: JSON.stringify(body || {}) }).then(function(d){
-      if (!d || d.error) { toast("Action failed — " + ((d && d.error) || "try again"), true); return d; }
+      if (!d || d.error) { toast("Action failed — " + s12ErrText(d && d.error), true); return d; }
       toast(okMsg, false); loadAcademy(); if (acDetail && acDetail.student && acDetail.student.email === email) acOpenDetail(email);
       return d;
     }).catch(function(){ toast("Action failed — try again", true); }).then(function(d){ delete acActBusy[acKey]; return d; }); // R4-P1-2: guard cleared on settle (success or failure)
@@ -2505,14 +2506,14 @@
         if (d && d.ok && d.sent === false) toast("Invite queued — it is waiting in the Outbox");
         else if (d && d.ok) toast("Invite sent ✓");
         else if (d && d.error === "not_configured") { acMailConfigured = false; toast("Mail is not configured yet — provision it first", true); }
-        else toast("Could not resend the invite" + (d && d.error ? " — " + d.error : ""), true);
+        else toast("Could not resend the invite — " + s12ErrText(d && d.error), true);
         di.disabled = false; di.textContent = "Resend invite"; acPaintInvite(); /* R5-P1-P09: explicit re-enable on settle; the paint that follows re-disables when blocked / mail not configured */
       }).catch(function(){ toast("Could not resend the invite — network error", true); di.disabled = false; di.textContent = "Resend invite"; acPaintInvite(); /* R5-P1-P09: explicit re-enable on settle; the paint that follows re-disables when blocked / mail not configured */ });
     }); acLoadMailStatus(); acPaintInvite(); }
     var ddel = $("acDDelete"); if (ddel) ddel.addEventListener("click", function(){
       if (!confirm("Delete the Academy profile for " + s.email + " permanently? Enrolment is removed; progress is kept unless you also purge it.")) return;
       var purge = confirm("Also delete their progress, mistake bank and readiness? OK = delete everything, Cancel = keep progress data.");
-      api(ACADEMY_API_URL, "/api/admin/academy/students/" + encodeURIComponent(s.email) + (purge ? "?purgeProgress=1" : ""), { method: "DELETE" }).then(function(d){ if (d && d.ok) { toast("Deleted ✓"); dr.hidden = true; acDetail = null; loadAcademy(); } else toast("Could not delete" + (d && d.error ? " — " + d.error : ""), true); }).catch(function(){ toast("Could not delete", true); }); // R4-P1-6: success only on an ok response — on refusal the drawer stays open and the student stays listed
+      api(ACADEMY_API_URL, "/api/admin/academy/students/" + encodeURIComponent(s.email) + (purge ? "?purgeProgress=1&confirm=" + encodeURIComponent(s.email) : ""), { method: "DELETE" }).then(function(d){ if (d && d.ok) { toast("Deleted ✓"); dr.hidden = true; acDetail = null; loadAcademy(); } else toast("Could not delete — " + s12ErrText(d && d.error), true); }).catch(function(){ toast("Could not delete — network error", true); }); // R4-P1-6: success only on an ok response — on refusal the drawer stays open and the student stays listed
     });
     if (focusExtend) { var f = dr.querySelector("[data-ac-extn]"); if (f) f.focus(); }
   }
@@ -2751,7 +2752,7 @@
       var req = isNew ? api(API_URL, "/api/admin/deals", { method: "POST", body: JSON.stringify(body) }) : api(API_URL, "/api/admin/deals/" + encodeURIComponent(d.id), { method: "PATCH", body: JSON.stringify(body) });
       req.then(function (r) {
         if (r && r.ok) { if (r.deal) sdcOpenId = r.deal.id; loadDeals(); }
-        else if (msg) msg.textContent = "Could not save (" + ((r && r.error) || "error") + (r && r.field ? ": " + r.field : "") + ")";
+        else if (msg) msg.textContent = "Could not save — " + s12ErrText(r && r.error) + (r && r.field ? " Check the " + r.field + " field." : "");
       }).catch(function () { if (msg) msg.textContent = "Could not save."; });
     });
   }
@@ -2818,7 +2819,7 @@
       sdcCma.subject = subj;
       api(API_URL, "/api/admin/cma/candidates", { method: "POST", body: JSON.stringify({ subject: subj }) }).then(function (r) {
         if (r && r.ok) { sdcCma.candidates = r.candidates || []; sdcCma.subject = r.subject; renderCmaCands(); }
-        else { var m = $("cfMsg"); if (m) m.textContent = "Could not rank comparables (" + ((r && r.error) || "error") + ")."; }
+        else { var m = $("cfMsg"); if (m) m.textContent = "Could not rank comparables — " + s12ErrText(r && r.error) + (r && r.field ? " Check the " + r.field + " field." : ""); }
       }).catch(function () { var m = $("cfMsg"); if (m) m.textContent = "Could not rank comparables."; });
     });
     $("cfCreate").addEventListener("click", function () { sdcCmaCreate(); });
@@ -2887,7 +2888,7 @@
       if (r && r.ok) {
         if (msg) msg.textContent = "Created: " + sdcMoney(r.report.indicated.low) + " – " + sdcMoney(r.report.indicated.high) + (r.report.sampleData ? " (sample data)" : "");
         sdcCma = null; $("cmaBox").innerHTML = ""; loadCmaList();
-      } else if (msg) msg.textContent = "Could not create (" + ((r && r.error) || "error") + (r && r.mls ? ": " + r.mls : "") + ")";
+      } else if (msg) msg.textContent = "Could not create — " + s12ErrText(r && r.error) + (r && r.error === "unknown_comp" && r.mls ? " Comparable " + r.mls + " is no longer in the catalogue." : "") + (r && r.field ? " Check the " + r.field + " field." : "");
     }).catch(function () { if (msg) msg.textContent = "Could not create."; });
   }
   function sdcDlCmaPdf(id) {
@@ -4206,7 +4207,7 @@
     function subDone(){ if (--subPending) return; var n = $("ovSubNote"); if (n) n.innerHTML = subFailed.length ? '<div class="empty" role="status" style="margin-bottom:10px">⚠️ ' + subFailed.join(", ") + ' could not load — the tiles shown are from an earlier load and may be stale. Try Refresh.</div>' : ""; }
     api(API_URL, "/api/admin/users").then(function(d){ if (d && d.ok) { var uTot = (typeof d.total === "number") ? d.total : d.count; $("sUsers").textContent = uTot; if (d.truncated || (typeof d.indexTotal === "number" && d.indexTotal > uTot)) { var uL = $("sUsers").parentNode && $("sUsers").parentNode.querySelector(".l"); if (uL) uL.textContent = "Registered visitors — showing first " + num(d.count) + " of " + num(typeof d.indexTotal === "number" ? d.indexTotal : uTot) + " (truncated)"; } } else { subFailed.push("Registered visitors"); } subDone(); }).catch(function(){ subFailed.push("Registered visitors"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/viewings?status=new&limit=1000").then(function(d){
-      if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — first page only (truncated)"; $("sViewPend").title = "Count covers the first page — the full list was truncated"; } }
+      if (d && d.ok) { $("sViewPend").textContent = (typeof d.total === "number") ? d.total : (d.viewings || []).length; if (d.truncated) { var vL = $("sViewPend").parentNode && $("sViewPend").parentNode.querySelector(".l"); if (vL) vL.textContent = "Viewings to confirm — the list is truncated; the count may be incomplete"; $("sViewPend").title = "Only the first page of the list is shown — with more than 1,000 viewings the count itself may be incomplete too"; } }
  else { subFailed.push("Viewings to confirm"); } subDone(); }).catch(function(){ subFailed.push("Viewings to confirm"); subDone(); }); // R5-P1-P07
     api(API_URL, "/api/admin/mailq").then(function(d){
       if (d && d.ok) { $("sMailQ").textContent = (d.mail || []).filter(function(m){ return !m.sent; }).length; if (d.truncated) { var mqL = $("sMailQ").parentNode && $("sMailQ").parentNode.querySelector(".l"); if (mqL) mqL.textContent = "Emails queued (unsent) — showing newest " + (d.mail || []).length + " of " + (typeof d.total === "number" ? d.total : "?") + " (truncated)"; $("sMailQ").title = "Count covers the loaded newest-100 window only — the full queue was truncated, so this is a lower bound"; } }
@@ -5269,7 +5270,7 @@
     if (!sl || !sl.start || !sl.end) return null;
     var toMin = function(x){ var p = String(x).split(":"); return (+p[0]) * 60 + (+p[1]); };
     var a = toMin(sl.start), b = toMin(sl.end), step = Math.round(+sl.step) || 30, out = [];
-    if (!(step >= 5 && step <= 240)) step = 30;
+    if (!(step >= 5 && step <= 120)) step = 30;
     if (!(a < b)) return null;
     for (var t = a; t <= b && out.length < 200; t += step) out.push(String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"));
     return out.length ? out : null;
@@ -5323,10 +5324,12 @@
     var langObj = function(prefix){
       return { en: v(prefix + "_en"), fa: v(prefix + "_fa"), hi: v(prefix + "_hi"), zh: v(prefix + "_zh"), es: v(prefix + "_es") }; 
     };
+    var stepTxt = v("st_slotStep"), stepNum = Math.round(Number(stepTxt));
+    if (stepTxt !== "" && !(stepNum >= 5 && stepNum <= 120)) { $("stErr").textContent = "Slot step must be between 5 and 120 minutes."; return; } // R10-S12R #3: an out-of-range typed step was silently coerced to 30; the worker's ceiling is 120 (cleanSettings) — say so instead
     var settings = {
       brand: v("st_brand"), email: v("st_email"), phone: v("st_phone"),
       rate: v("st_rate") === "" ? null : Number(v("st_rate")),
-      slots: { start: $("st_slotStart").value || "08:00", end: $("st_slotEnd").value || "19:00", step: (function(n){ n = Math.round(n); return n >= 5 && n <= 240 ? n : 30; })(Number(v("st_slotStep"))) },
+      slots: { start: $("st_slotStart").value || "08:00", end: $("st_slotEnd").value || "19:00", step: (function(n){ n = Math.round(n); return n >= 5 && n <= 120 ? n : 30; })(Number(v("st_slotStep"))) },
       hero: { title: langObj("st_heroTitle"), sub: langObj("st_heroSub") },
       announcement: langObj("st_ann"),
       heroPhoto: stOrigHeroPhoto
@@ -5404,6 +5407,14 @@
     if (n > 0) { b.setAttribute("style", "background:#fdeeda;color:#8a5a00"); b.textContent = "🔒 Owner times only · " + n + " date" + (n > 1 ? "s" : ""); }
     else { b.setAttribute("style", "background:#201D18;color:#E6CB7E"); b.textContent = "🟢 Open — all standard slots"; }
   }
+  function avCompare(sent, returned, dropped) { // R10-S12b: pure sent-vs-returned comparison — sent/returned are [{date, times:[..]}]; dropped is the worker's additive count (may be null on older responses)
+    var sD = (sent || []).length, sS = 0, rD = (returned || []).length, rS = 0;
+    (sent || []).forEach(function (r) { sS += (r.times || []).length; });
+    (returned || []).forEach(function (r) { rS += (r.times || []).length; });
+    var dDates = Math.max(0, sD - rD), dSlots = Math.max(0, sS - rS);
+    var partial = dDates > 0 || dSlots > 0 || (typeof dropped === "number" && dropped > 0);
+    return { sentDates: sD, sentSlots: sS, keptDates: rD, keptSlots: rS, droppedDates: dDates, droppedSlots: dSlots, workerDropped: (typeof dropped === "number" ? dropped : null), partial: partial };
+  }
   $("lstAvail").addEventListener("click", function(e){
     var btn = e.target.closest("[data-act]");
     if (!btn) return;
@@ -5424,15 +5435,18 @@
         .catch(function(){ toast("Could not clear", true); });
     }
     if (act === "save") {
-      var dates = [];
+      var dates = [], noTimeRows = 0;
       Array.prototype.forEach.call(card.querySelectorAll(".avrow"), function(row){
         var dv = row.querySelector(".av-date").value;
         var times = [];
         Array.prototype.forEach.call(row.querySelectorAll(".av-t"), function(cb){ if (cb.checked) times.push(cb.value); });
         if (dv && times.length) dates.push({ date: dv, times: times });
+        else if (dv) noTimeRows++; // R10-S12b: a dated row with no time ticked is not sent — it is counted and named in the warning below, never silently dropped
       });
+      var emptyWipe = false;
+      if (!dates.length && noTimeRows > 0) { if (!confirm("No time is ticked on any of the " + noTimeRows + " date row(s) — saving now will clear this listing's set availability. Continue?")) return; emptyWipe = true; } // R10-S12R #6: an all-unticked save wipes the listing's availability (pre-existing worker behaviour) — it must be a deliberate confirmed clear, never a misleading "partly saved — kept 0 of 0"
       api(API_URL, "/api/admin/availability/" + encodeURIComponent(mls), { method: "POST", body: JSON.stringify({ dates: dates }) })
-        .then(function(d){ if (d && d.ok) { toast(dates.length ? "Availability saved ✓" : "Availability cleared ✓"); avBadgeSet(card, dates.length); setTimeout(loadAvail, 2500); } else toast("Could not save", true); })
+        .then(function(d){ if (d && d.ok) { var cmp = avCompare(dates, d.dates || [], (typeof d.dropped === "number" ? d.dropped : null)); if ((cmp.partial || noTimeRows) && !emptyWipe) { var bits = []; if (cmp.droppedDates) bits.push(cmp.droppedDates + " date(s) not kept"); if (cmp.droppedSlots) bits.push(cmp.droppedSlots + " time slot(s) not kept"); if (!cmp.droppedDates && !cmp.droppedSlots && cmp.workerDropped) bits.push(cmp.workerDropped + " row(s)/time(s) discarded by the server"); if (noTimeRows) bits.push(noTimeRows + " date row(s) had no time ticked and were not sent"); toast("Availability partly saved — kept " + cmp.keptDates + " of " + cmp.sentDates + " date(s): " + bits.join("; ") + ". Past dates, duplicates and more than 12 slots per day are not kept.", true); } else toast(dates.length ? "Availability saved ✓" : "Availability cleared ✓"); avBadgeSet(card, cmp.keptDates); setTimeout(loadAvail, 2500); } else toast("Could not save", true); })
         .catch(function(){ toast("Could not save", true); });
     }
   });
@@ -5878,7 +5892,7 @@
     return api(API_URL, "/api/admin/eb/itsupport/cards/ack", { method: "POST", body: JSON.stringify({ cardId: cardId }) }).then(function(d){
       if (d && d.ok) return d;
       var reason = (d && (d.reason || d.error)) || "failed";
-      alert("Dismiss refused: " + reason);
+      alert("Dismiss refused: " + s12ErrText(reason));
       return d;
     }).catch(function(){ alert("Dismiss failed — please retry."); });
   }
@@ -5887,7 +5901,7 @@
     return api(API_URL, "/api/admin/eb/inbox/act", { method: "POST", body: JSON.stringify(body) }).then(function(d){
       if (d && d.ok) return d;
       var reason = (d && (d.reason || d.error)) || "failed";
-      alert("Action refused: " + reason + (reason === "compliance_blocked" ? " — this item is compliance-blocked. Apply the EB-2 lint override from the Protection tab first, then approve." : ""));
+      alert("Action refused: " + s12ErrText(reason));
       return d;
     }).catch(function(){ alert("Action failed — please retry."); });
   }
@@ -5982,7 +5996,7 @@
     api(API_URL, "/api/admin/eb/inbox/act", { method: "POST", body: JSON.stringify({ refs: refs, action: "approve" }) }).then(function(d){
       var res = (d && d.results) || [];
       var okN = res.filter(function(r){ return r.ok; }).length;
-      if (msg) msg.innerHTML = '<span class="mut">Batch: ' + okN + '/' + res.length + ' approved.' + res.filter(function(r){ return !r.ok; }).map(function(r){ return ' ' + esc(r.ref) + ' refused (' + esc(r.reason || r.outcome || "") + ')'; }).join("") + '</span>';
+      if (msg) msg.innerHTML = '<span class="mut">Batch: ' + okN + '/' + res.length + ' approved.' + res.filter(function(r){ return !r.ok; }).map(function(r){ return ' ' + esc(r.ref) + ' refused (' + esc(s12ErrText(r.reason || r.outcome || "")) + ')'; }).join("") + '</span>';
       loadControl();
     }).catch(function(){ if (msg) msg.innerHTML = '<span class="mut">Batch failed — please retry.</span>'; });
   });
@@ -6627,6 +6641,7 @@
       $("nlFa").textContent = (d.byLang || {}).fa || 0;
       $("nlHi").textContent = (d.byLang || {}).hi || 0;
       $("nlZh").textContent = (d.byLang || {}).zh || 0;
+      $("nlEs").textContent = (d.byLang || {}).es || 0;
       var subs = d.subscribers || [];
       $("nlGroups").innerHTML = NL_LANGS.map(function(pair){
         var rows = subs.filter(function(s){ return s.lang === pair[0]; });
@@ -7903,7 +7918,7 @@
         return '<div class="pu-row"><span>📄 <b>' + esc(f.name) + '</b><br><span class="pu-mini">' + esc(f.type) + " · " + Math.round(f.size / 1024) + " KB" + (f.mls ? " · " + esc(f.mls) : " · standalone") + " · " + esc(fmtDate(f.at)) + '</span></span><span><button class="ghost small" data-file-dl="' + esc(f.id) + '">Download</button> ' + (f.aiSummary ? '<button class="ghost small" data-file-sumview="' + esc(f.id) + '">🧠 AI summary ✓</button>' : '<button class="ghost small" data-file-sum="' + esc(f.id) + '">🧠 Summarise with AI</button>') + ' <button class="ghost small" data-file-del="' + esc(f.id) + '">Delete</button></span></div>';
       }).join("") : '<div class="empty">No files for this selection.</div>';
       Array.prototype.forEach.call($("puFilesList").querySelectorAll("[data-file-dl]"), function (b) { b.addEventListener("click", function () { puFetchFileBlob(b.getAttribute("data-file-dl")).then(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "file"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }); }); });
-      Array.prototype.forEach.call($("puFilesList").querySelectorAll("[data-file-del]"), function (b) { b.addEventListener("click", function () { if (!confirm("Delete this file?")) return; api(API_URL, "/api/admin/files/" + encodeURIComponent(b.getAttribute("data-file-del")), { method: "DELETE" }).then(function () { puLoadFiles(); }); }); });
+      Array.prototype.forEach.call($("puFilesList").querySelectorAll("[data-file-del]"), function (b) { b.addEventListener("click", function () { if (!confirm("Delete this file?")) return; api(API_URL, "/api/admin/files/" + encodeURIComponent(b.getAttribute("data-file-del")), { method: "DELETE" }).then(function (d) { if (d && d.ok) { toast("File deleted ✓"); puLoadFiles(); } else toast("Could not delete the file — " + s12ErrText(d && d.error), true); }).catch(function () { toast("Could not delete the file — network error", true); }); }); });
       Array.prototype.forEach.call($("puFilesList").querySelectorAll("[data-file-sum]"), function (b) { b.addEventListener("click", function () { puFileSummarise(b.getAttribute("data-file-sum")); }); });
       Array.prototype.forEach.call($("puFilesList").querySelectorAll("[data-file-sumview]"), function (b) { b.addEventListener("click", function () { var f = puFilesCache.filter(function (x) { return x.id === b.getAttribute("data-file-sumview"); })[0]; if (f && f.aiSummary) puModalOpen("🧠 AI summary — " + f.name, '<div class="pu-mini" style="margin-bottom:6px">Key facts from your file · via ' + esc(f.aiSummary.via || "") + " · " + esc(fmtDate(f.aiSummary.at)) + '</div><ul>' + (f.aiSummary.facts || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + puSummaryNote(f.aiSummary)); }); });
     }).catch(function () { $("puFilesList").innerHTML = '<div class="empty">Could not load files.</div>'; });
@@ -8039,7 +8054,8 @@
   }
   
   // screen — the trace speaks plain language; unknown codes pass through.
-  var PB_ERR_TEXT = { suppressed: "suppressed — this address never receives agent mail", not_found: "not found — the record does not exist", lead_closed: "the lead is closed or dropped", invalid_date: "that date is not usable for a follow-up", validation: "the request was incomplete", rejected: "the action was rejected", failed: "the step failed", skipped: "skipped", ai_unavailable: "the AI service is unavailable right now", brain_cap: "the daily AI cap is reached", not_configured: "the AI channel is not configured", ai: "the AI service is unavailable right now", ai_down: "the AI service is unavailable right now", error: "something went wrong", rate_limit: "too many requests — wait a moment", transcribe_failed: "transcription failed", ai_not_configured: "the AI channel is not configured yet", no_stats: "no market statistics are stored yet", conflict: "the record changed underneath — reload and retry", too_large: "the file is too large", no_photos: "this listing has no photos yet — add photos before generating a video pack" };
+  var PB_ERR_TEXT = { suppressed: "suppressed — this address never receives agent mail", not_found: "not found — the record does not exist", lead_closed: "the lead is closed or dropped", invalid_date: "that date is not usable for a follow-up", validation: "the request was incomplete", rejected: "the action was rejected", failed: "the step failed", skipped: "skipped", ai_unavailable: "the AI service is unavailable right now", brain_cap: "the daily AI cap is reached", not_configured: "the AI channel is not configured", ai: "the AI service is unavailable right now", ai_down: "the AI service is unavailable right now", error: "something went wrong", rate_limit: "too many requests — wait a moment", transcribe_failed: "transcription failed", ai_not_configured: "the AI channel is not configured yet", no_stats: "no market statistics are stored yet", conflict: "the record changed underneath — reload and retry", too_large: "the file is too large", no_photos: "this listing has no photos yet — add photos before generating a video pack", confirm_required: "confirmation is required — the student's email must be sent as the confirmation", purge_partial: "the purge only partly completed — some data may remain; try again", student_blocked: "the student is blocked", invalid_window: "that access window is not valid — check the dates", storage_unavailable: "storage is temporarily unavailable — please try again in a moment", unknown_comp: "one of the comparables is no longer in the catalogue", compliance_blocked: "compliance-blocked — apply the EB-2 lint override from the Protection tab first, then approve", consent_blocked: "the recipient has not consented, or has opted out — sending is blocked", outside_24h_window: "the 24-hour WhatsApp window has closed — the recipient must message first", send_failed: "the send failed — please try again", already_sent: "this item was already sent", surface_not_actionable: "this item cannot be acted on from here", not_draft: "this asset is no longer a draft — it was already decided", not_candidate: "this promise is no longer a candidate — it was already decided", not_proposed: "this item was already decided", no_fix_attached: "no fix is attached to this card", fix_not_found: "the attached fix could not be found", execution_failed: "the fix could not be executed", not_low_risk: "not low-risk — batch approve only covers low-risk items", corrupt: "the stored record is damaged", held: "the item is still held", bad_id: "that record id is not valid", delete_failed: "the delete failed — storage is unavailable right now", unauthorized: "your session has expired — sign in again" };
+  function s12ErrText(code) { var c = String(code || ""); if (!c) return "something went wrong — please try again"; if (PB_ERR_TEXT[c]) return PB_ERR_TEXT[c]; if (c.indexOf("fix_") === 0) return "the attached fix is no longer in a state that can be approved"; if (typeof console !== "undefined" && console.warn) console.warn("s12ErrText: unmapped error code", c); return "the action was refused — please reload and try again"; } // R10-S12d: sentence mapper for the audited surfaces — unknown tokens fall back to a generic sentence, never the raw token alone
   function pbErrText(code) { var c = String(code || ""); return PB_ERR_TEXT[c] || c || "rejected"; }
   function puRenderCopy(rec, proposed) {
     var box = $("puCopyBox");
@@ -8545,7 +8561,7 @@
       return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("load failed (" + r.status + ")")); return j; }, function () { if (!r.ok) throw new Error("load failed (" + r.status + ")"); throw new Error("load failed (bad response)"); }); // R5-P1-P08: parse the body before judging, so the server's own error reaches the caller
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=667cf60aec5a", { updateViaCache: "none" }).catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/portal-sw.js?v=8ccfcd8c53be", { updateViaCache: "none" }).catch(function () {}); }
   /* Fix SB-0 (F-041): teach the service worker this document's path at runtime — the path itself is no longer written into the public portal-sw.js file. */
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.ready.then(function (reg) { var w = reg.active || reg.waiting || reg.installing; var msg = { type: "eh-portal-path", path: location.pathname }; if (w) { try { w.postMessage(msg); } catch (e) {} } if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage(msg); } catch (e) {} } }); } catch (e) {} }
   var chip = document.createElement("div");
