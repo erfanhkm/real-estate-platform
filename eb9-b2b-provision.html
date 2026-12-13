@@ -9,6 +9,7 @@
   body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 560px; padding: 0 1rem; color: #1a1a1a; }
   h1 { font-size: 1.25rem; }
   .note { background: #fff8e1; border: 1px solid #e0c66a; padding: .6rem .8rem; border-radius: 6px; font-size: .9rem; }
+  .authwarn { background: #fdecea; border: 1px solid #d66; padding: .6rem .8rem; border-radius: 6px; font-size: .9rem; margin-top: 1rem; }
   label { display: block; margin-top: 1.2rem; font-weight: 600; font-size: .9rem; }
   input[type="password"] { width: 100%; box-sizing: border-box; padding: .5rem; margin-top: .3rem; font-size: 1rem; }
   .fixed { background: #f2f2f2; border: 1px solid #ccc; border-radius: 6px; padding: .6rem .8rem; margin-top: 1rem; font-size: .9rem; }
@@ -20,7 +21,9 @@
 </head>
 <body>
 <h1>EB-9 — Academy B2 account #2 provisioning (internal, one-time)</h1>
-<p class="note">This page provisions the Academy B2 account-#2 credentials (cfg:b2b) into the worker. It only works from the signed-in <strong>owner session</strong> on this site. Values are sent once to the provision API and are never stored by this page. Run <strong>Provision keyId</strong> first, then <strong>Provision appKey</strong>.</p>
+<p class="note">This page provisions the Academy B2 account-#2 credentials (cfg:b2b) into the worker. It works only in a tab where the <strong>admin portal</strong> has been signed in: the page reads the portal's sign-in token from this tab's session storage and sends it as the Authorization header. The token is never displayed or stored by this page, and the provision values are sent once to the provision API and are never stored. Run <strong>Provision keyId</strong> first, then <strong>Provision appKey</strong>.</p>
+
+<div id="authState" class="authwarn" style="display:none">Admin portal sign-in required: open the admin portal in THIS tab, sign in, then return to this page in the same tab.</div>
 
 <div class="fixed">
   Bucket: <code>eh-academy-videos-2</code><br>
@@ -43,12 +46,32 @@
   var BUCKET = "eh-academy-videos-2";
   var ENDPOINT = "s3.ca-east-006.backblazeb2.com";
   var result = document.getElementById("result");
+  var authState = document.getElementById("authState");
   var btnKeyId = document.getElementById("btnKeyId");
   var btnAppKey = document.getElementById("btnAppKey");
+  var keyIdDone = false;
 
   function show(text) { result.textContent = text; }
 
+  function getToken() {
+    try { return sessionStorage.getItem("admin_token") || ""; } catch (e) { return ""; }
+  }
+
+  function applyAuthState() {
+    var has = !!getToken();
+    authState.style.display = has ? "none" : "block";
+    btnKeyId.disabled = !has;
+    btnAppKey.disabled = !(has && keyIdDone);
+    return has;
+  }
+
   async function provision(part, input, btn) {
+    var token = getToken();
+    if (!token) {
+      applyAuthState();
+      show("No admin token in this tab. Sign in to the admin portal in THIS tab first, then return to this page in the same tab.");
+      return;
+    }
     var value = input.value;
     if (!value) { show("Nothing to send: the " + part + " field is empty."); return; }
     btn.disabled = true;
@@ -57,7 +80,7 @@
       var res = await fetch(API, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ part: part, value: value, bucket: BUCKET, endpoint: ENDPOINT })
       });
       var text = await res.text();
@@ -66,17 +89,18 @@
         extra = "\n\n409 — another provision call is in flight (or this part is already provisioned with a different value). If it says in_flight, wait a moment and retry the SAME part with the SAME value.";
       }
       show("HTTP " + res.status + " — " + part + "\n" + text + extra);
-      if (part === "keyId" && res.ok) { btnAppKey.disabled = false; }
+      if (part === "keyId" && res.ok) { keyIdDone = true; }
     } catch (e) {
       show("Network error while provisioning " + part + ": " + (e && e.message ? e.message : e));
     } finally {
       input.value = "";
-      btn.disabled = false;
+      applyAuthState();
     }
   }
 
   btnKeyId.addEventListener("click", function () { provision("keyId", document.getElementById("keyId"), btnKeyId); });
   btnAppKey.addEventListener("click", function () { provision("appKey", document.getElementById("appKey"), btnAppKey); });
+  applyAuthState();
 })();
 </script>
 </body>
