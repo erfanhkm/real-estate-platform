@@ -6,6 +6,30 @@
 // Consumed by the blog index renderer and the feed/sitemap generators.
 module.exports = [
   {
+    slug: "bc-home-flipping-tax",
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+    category: { en: "Selling", fa: "فروش", hi: "बिक्री", zh: "出售", es: "Venta" },
+    image: "photos/hero.webp",
+    readingMinutes: 7,
+    title: {
+      en: "BC Home Flipping Tax in 2027: The 20% Rate, the 730-Day Clock and the $20,000 Deduction",
+      fa: "مالیات فروش سریع ملک در بریتیش کلمبیا در ۲۰۲۷: نرخ ۲۰٪، ساعت ۷۳۰ روزه و کسر ۲۰٬۰۰۰ دلاری",
+      hi: "2027 में BC होम फ़्लिपिंग टैक्स: 20% दर, 730-दिन की घड़ी और $20,000 की कटौती",
+      zh: "2027年BC省房屋快炒税：20%税率、730天时钟与$20,000扣除",
+      es: "Impuesto de BC a la reventa rápida de viviendas en 2027: la tasa del 20%, el reloj de 730 días y la deducción de $20,000"
+    },
+    desc: {
+      en: "How does the BC home flipping tax work? Sell a BC home within 365 days and 20% of the profit is taxed; the rate then falls daily to zero at 730 days.",
+      fa: "مالیات فروش سریع ملک در بریتیش کلمبیا چگونه کار می‌کند؟ فروش خانه در ۳۶۵ روز نخست یعنی ۲۰٪ سود مشمول مالیات است؛ سپس نرخ هر روز کم می‌شود تا در روز ۷۳۰ به صفر برسد.",
+      hi: "BC होम फ़्लिपिंग टैक्स कैसे काम करता है? BC का घर 365 दिनों के भीतर बेचें तो लाभ का 20% कर लगता है; फिर दर हर दिन घटकर 730 दिनों पर शून्य हो जाती है।",
+      zh: "BC省房屋快炒税如何运作？365天内出售BC省房屋，利润的20%将被征税；此后税率每日下降，到730天归零。",
+      es: "¿Cómo funciona el impuesto de BC a la reventa rápida? Vende una vivienda en BC dentro de 365 días y el 20% de la ganancia paga impuestos; luego la tasa baja cada día hasta cero a los 730 días."
+    },
+    keyword: { en: "BC home flipping tax", fa: "مالیات فروش سریع ملک بریتیش کلمبیا", hi: "BC होम फ़्लिपिंग टैक्स", zh: "BC省房屋快炒税", es: "impuesto BC reventa rápida viviendas" },
+    sources: ["Province of British Columbia — BC home flipping tax", "Canada Revenue Agency — Residential property flipping rule"]
+  },
+  {
     slug: "bc-first-time-buyer-property-transfer-tax",
     datePublished: "2026-12-07",
     dateModified: "2026-12-07",
