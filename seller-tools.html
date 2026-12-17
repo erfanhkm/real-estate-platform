@@ -653,25 +653,9 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
           </div>
           <div class="panel" style="margin-top:24px">
             <h3 style="font-size:21px" data-i18n="hv_title">What is my home worth?</h3>
-            <p class="note" style="margin-top:6px" data-i18n="hv_sub">A free instant asking-price range for your home, calculated only from comparable homes currently listed on this site — the same data our search uses. It is a starting point, not an appraisal. Erfan will follow up with you personally.</p>
-            <form id="hvForm" style="margin-top:16px">
-              <div class="calc-inputs">
-                <div class="field wide"><label for="hvAddress" data-i18n="hv_address">Street address</label><input id="hvAddress" type="text" autocomplete="address-line1" dir="auto" /></div>
-                <div class="field"><label for="hvCity" data-i18n="f_city">City</label><select id="hvCity"></select></div>
-                <div class="field"><label for="hvType" data-i18n="m_type">Property type</label><select id="hvType"></select></div>
-                <div class="field"><label for="hvBeds" data-i18n="d_beds">Bedrooms</label><input id="hvBeds" type="text" inputmode="numeric" /></div>
-                <div class="field"><label for="hvBaths" data-i18n="m_baths">Bathrooms</label><input id="hvBaths" type="text" inputmode="decimal" /></div>
-                <div class="field"><label for="hvSqft" data-i18n="dg_sqft">Interior size (sq ft)</label><input id="hvSqft" type="text" inputmode="numeric" /></div>
-                <div class="field"><label for="hvName" data-i18n="l_name">Full name</label><input id="hvName" type="text" autocomplete="name" dir="auto" /></div>
-                <div class="field"><label for="hvEmail" data-i18n="l_email">Email</label><input id="hvEmail" type="email" autocomplete="email" dir="ltr" /></div>
-                <div class="field"><label for="hvPhone" data-i18n="hv_phone">Phone (optional if you gave an email)</label><input id="hvPhone" type="tel" autocomplete="tel" dir="ltr" /></div>
-                <div class="field"><label data-i18n="nl_captcha">Security check</label><div class="cf-turnstile" data-sitekey="0x4AAAAAAFbCjECJ3G_8xgJE" data-size="flexible"></div></div>
-              </div>
-              <input type="text" id="hvHoney" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-              <div style="margin-top:16px"><button class="btn btn-spruce" type="submit" id="hvBtn" data-i18n="hv_btn">Get my estimate</button></div>
-              <p class="note" style="margin:10px 0 0"><span data-i18n="hv_privacy">Privacy: what you enter here is handled as follows. (1) Home valuation: your name, property address, city, phone, email and the property details you give (type, bedrooms, bathrooms, floor area) are stored in this site's lead database so Erfan can prepare your asking-price range and contact you about it. They are kept until you ask for their deletion or Erfan removes them, and they are never sold. To delete them, send the same email and property address you submitted through the deletion form at the bottom of this page (or ask Erfan directly) — deletion is permanent. (2) Property report: the postal code and address you enter are sent to this site's server, which passes them to public data services (OpenStreetMap and the City of Vancouver open data) to build the report. The text you type is not kept; the map location found for it is cached, under a coded key rather than the address itself, for up to 30 days so repeat lookups are faster.</span> <a href="#footer" data-i18n="hv_privacy_link">Contact &amp; site information</a></p>
-            </form>
-            <div id="hvOut" role="status" aria-live="polite" style="margin-top:16px"></div>
+            <p class="note" style="margin-top:6px" data-i18n="hv_sub">This educational estimator is paused while the site runs on sample listing data, and it is not accepting requests. How a range is normally built: from the asking prices of comparable homes — same city, same type, similar size. Treat any such range as a learning aid only: it is not an appraisal or a valuation, and EH REALTY does not prepare asking-price opinions or follow up on requests.</p>
+            
+            
           </div>
           <div class="panel" style="margin-top:24px" id="property-report">
             <h3 style="font-size:21px" data-i18n="pr_title">Property &amp; neighbourhood report</h3>
@@ -683,7 +667,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
                 <div class="field wide"><label for="prAddress"><span data-i18n="hv_address">Street address</span> <span class="note" data-i18n="pr_optional">(optional — adds the property record)</span></label><input id="prAddress" type="text" autocomplete="address-line1" dir="auto" maxlength="140" /></div>
               </div>
               <div style="margin-top:16px"><button class="btn btn-spruce" type="submit" id="prBtn" data-i18n="pr_btn">Build my report</button></div>
-              <p class="note" style="margin-top:10px" data-i18n="pr_privacy">Privacy: what you enter here is handled as follows. (1) Home valuation: your name, property address, city, phone, email and the property details you give (type, bedrooms, bathrooms, floor area) are stored in this site's lead database so Erfan can prepare your asking-price range and contact you about it. They are kept until you ask for their deletion or Erfan removes them, and they are never sold. To delete them, send the same email and property address you submitted through the deletion form at the bottom of this page (or ask Erfan directly) — deletion is permanent. (2) Property report: the postal code and address you enter are sent to this site's server, which passes them to public data services (OpenStreetMap and the City of Vancouver open data) to build the report. The text you type is not kept; the map location found for it is cached, under a coded key rather than the address itself, for up to 30 days so repeat lookups are faster.</p>
+              <p class="note" style="margin-top:10px" data-i18n="pr_privacy">Privacy: what you enter here is handled as follows. (1) Home valuation: the valuation request form is not offered on this page and no valuation data is collected here. If you submitted a valuation request in the past, it was stored in this site's lead database and is never sold; you can delete it with the deletion form at the bottom of this page. (2) Property report: the postal code and address you enter are sent to this site's server, which passes them to public data services (OpenStreetMap and the City of Vancouver open data) to build the report. The text you type is not kept; the map location found for it is cached, under a coded key rather than the address itself, for up to 30 days so repeat lookups are faster.</p>
             </form>
             <div id="prOut" role="status" aria-live="polite" style="margin-top:16px"></div>
           </div>
@@ -727,7 +711,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
         <p><span data-i18n="contact_text">For general questions about the tools, guides and listings on this site, email:</span><br />
         <a class="mail" href="mailto:info@ehrealtybc.com">info@ehrealtybc.com</a></p><p class="fb-phone"><a href="contact"><span data-i18n="nav_contact">Contact</span></a></p></div>
         </div>
-        <div class="fb-bot"><p class="licence-line" data-i18n="footer_licence">EH REALTY is the real estate practice of Erfan Hakimian in British Columbia. This website provides general market and property information; it is not an appraisal or a guarantee of value.</p><p data-i18n="rights">© 2026 EH REALTY — British Columbia, Canada</p><p class="fb-legal"><a href="privacy" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms" data-i18n="foot_terms">Terms of Use</a></p></div>
+        <div class="fb-bot"><p class="licence-line" data-i18n="footer_licence">EH REALTY is Erfan Hakimian's real estate platform in British Columbia — homes, tools and learning. This website provides general market and property information; it is not an appraisal or a guarantee of value.</p><p data-i18n="rights">© 2026 EH REALTY — British Columbia, Canada</p><p class="fb-legal"><a href="privacy" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms" data-i18n="foot_terms">Terms of Use</a></p></div>
       </div>
     </footer>
     <!-- CONCEPT-B-FOOTER:END -->
@@ -760,9 +744,9 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
     </div>
 
     <script>window.PAGE_OF = {"listings":"listings","calculator":"mortgage-calculator","buyvsrent":"buy-vs-rent","afford":"affordability","invest":"investor-analysis","match":"ai-assistant#match","assistant":"ai-assistant#assistant","seller-tools":"#seller-tools","market-pulse":"market-pulse","guide":"first-time-buyers","fhsa":"first-time-buyers#fhsa","knowledge":"knowledge-centre","newsletter":"/#newsletter","contact":"contact"};</script>
-    <script src="bundle-shared.e66616ff.js"></script>
-<script src="bundle-seller-i18n.163f3274.js"></script>
-    <script src="bundle-page-seller-tools.5e40c707.js"></script>
+    <script src="bundle-shared.6463b3cd.js"></script>
+<script src="bundle-seller-i18n.bcd65ba2.js"></script>
+    <script src="bundle-page-seller-tools.b0df6a06.js"></script>
   <script src="/track.js" defer></script>
 </body>
 </html>

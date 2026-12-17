@@ -653,25 +653,9 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
           </div>
           <div class="panel" style="margin-top:24px">
             <h3 style="font-size:21px" data-i18n="hv_title">خانه‌ام چقدر می‌ارزد؟</h3>
-            <p class="note" style="margin-top:6px" data-i18n="hv_sub">یک بازه‌ی رایگان و فوری از قیمت درخواستی خانه‌تان، که فقط از روی خانه‌های مشابهی که همین حالا در این سایت فهرست شده‌اند محاسبه می‌شود — همان داده‌ای که جستجوی سایت از آن استفاده می‌کند. این فقط یک نقطه‌ی شروع است، نه ارزیابی رسمی. عرفان شخصاً با شما پیگیری می‌کند.</p>
-            <form id="hvForm" style="margin-top:16px">
-              <div class="calc-inputs">
-                <div class="field wide"><label for="hvAddress" data-i18n="hv_address">نشانی خیابان</label><input id="hvAddress" type="text" autocomplete="address-line1" dir="auto" /></div>
-                <div class="field"><label for="hvCity" data-i18n="f_city">شهر</label><select id="hvCity"></select></div>
-                <div class="field"><label for="hvType" data-i18n="m_type">نوع ملک</label><select id="hvType"></select></div>
-                <div class="field"><label for="hvBeds" data-i18n="d_beds">اتاق خواب</label><input id="hvBeds" type="text" inputmode="numeric" /></div>
-                <div class="field"><label for="hvBaths" data-i18n="m_baths">حمام</label><input id="hvBaths" type="text" inputmode="decimal" /></div>
-                <div class="field"><label for="hvSqft" data-i18n="dg_sqft">زیربنا (فوت مربع)</label><input id="hvSqft" type="text" inputmode="numeric" /></div>
-                <div class="field"><label for="hvName" data-i18n="l_name">نام کامل</label><input id="hvName" type="text" autocomplete="name" dir="auto" /></div>
-                <div class="field"><label for="hvEmail" data-i18n="l_email">ایمیل</label><input id="hvEmail" type="email" autocomplete="email" dir="ltr" /></div>
-                <div class="field"><label for="hvPhone" data-i18n="hv_phone">تلفن (اگر ایمیل داده‌اید اختیاری است)</label><input id="hvPhone" type="tel" autocomplete="tel" dir="ltr" /></div>
-                <div class="field"><label data-i18n="nl_captcha">تأیید امنیتی</label><div class="cf-turnstile" data-sitekey="0x4AAAAAAFbCjECJ3G_8xgJE" data-size="flexible"></div></div>
-              </div>
-              <input type="text" id="hvHoney" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-              <div style="margin-top:16px"><button class="btn btn-spruce" type="submit" id="hvBtn" data-i18n="hv_btn">دریافت تخمین</button></div>
-              <p class="note" style="margin:10px 0 0"><span data-i18n="hv_privacy">حریم خصوصی: آنچه اینجا وارد می‌کنید این‌گونه مدیریت می‌شود. (۱) ارزیابی خانه: نام، نشانی ملک، شهر، تلفن، ایمیل و جزئیات ملکی که می‌دهید (نوع، تعداد اتاق‌خواب و حمام، متراژ) در پایگاه داده‌ی سرنخ‌های این سایت ذخیره می‌شود تا عرفان بازه‌ی قیمت درخواستی‌تان را آماده کند و درباره‌اش با شما تماس بگیرد. این اطلاعات تا وقتی نگه داشته می‌شود که خودتان حذفشان را بخواهید یا عرفان حذفشان کند، و هرگز فروخته نمی‌شود. برای حذف، همان ایمیل و نشانی ملکی را که ثبت کرده‌اید از طریق فرم حذف پایین همین صفحه بفرستید (یا مستقیم از عرفان بخواهید) — حذف دائمی است. (۲) گزارش ملک: کد پستی و نشانی‌ای که وارد می‌کنید به سرور این سایت فرستاده می‌شود و سرور آن‌ها را برای ساختن گزارش به سرویس‌های داده‌ی عمومی (OpenStreetMap و داده‌های باز شهر ونکوور) می‌دهد. متنی که تایپ می‌کنید نگه داشته نمی‌شود؛ موقعیت نقشه‌ای که برایش پیدا می‌شود، با یک کلید رمزی به‌جای خود نشانی، تا ۳۰ روز نگه داشته می‌شود تا جستجوهای تکراری سریع‌تر شوند.</span> <a href="#footer" data-i18n="hv_privacy_link">اطلاعات تماس و سایت</a></p>
-            </form>
-            <div id="hvOut" role="status" aria-live="polite" style="margin-top:16px"></div>
+            <p class="note" style="margin-top:6px" data-i18n="hv_sub">این تخمین‌زن آموزشی تا وقتی سایت با داده‌ی نمونه‌ی فایل‌ها کار می‌کند متوقف است و درخواستی نمی‌پذیرد. بازه‌ی قیمت معمولاً این‌طور ساخته می‌شود: از روی قیمت‌های درخواستی خانه‌های مشابه — همان شهر، همان نوع، اندازه‌ی نزدیک. هر بازه‌ای از این دست را فقط یک ابزار یادگیری بدانید: ارزیابی رسمی یا ارزش‌گذاری نیست و EH REALTY نظر قیمت درخواستی آماده نمی‌کند و درخواستی را پیگیری نمی‌کند.</p>
+            
+            
           </div>
           <div class="panel" style="margin-top:24px" id="property-report">
             <h3 style="font-size:21px" data-i18n="pr_title">گزارش ملک و محله</h3>
@@ -683,7 +667,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
                 <div class="field wide"><label for="prAddress"><span data-i18n="hv_address">نشانی خیابان</span> <span class="note" data-i18n="pr_optional">(اختیاری — سابقه‌ی ملک را اضافه می‌کند)</span></label><input id="prAddress" type="text" autocomplete="address-line1" dir="auto" maxlength="140" /></div>
               </div>
               <div style="margin-top:16px"><button class="btn btn-spruce" type="submit" id="prBtn" data-i18n="pr_btn">گزارشم را بساز</button></div>
-              <p class="note" style="margin-top:10px" data-i18n="pr_privacy">حریم خصوصی: آنچه اینجا وارد می‌کنید این‌گونه مدیریت می‌شود. (۱) ارزیابی خانه: نام، نشانی ملک، شهر، تلفن، ایمیل و جزئیات ملکی که می‌دهید (نوع، تعداد اتاق‌خواب و حمام، متراژ) در پایگاه داده‌ی سرنخ‌های این سایت ذخیره می‌شود تا عرفان بازه‌ی قیمت درخواستی‌تان را آماده کند و درباره‌اش با شما تماس بگیرد. این اطلاعات تا وقتی نگه داشته می‌شود که خودتان حذفشان را بخواهید یا عرفان حذفشان کند، و هرگز فروخته نمی‌شود. برای حذف، همان ایمیل و نشانی ملکی را که ثبت کرده‌اید از طریق فرم حذف پایین همین صفحه بفرستید (یا مستقیم از عرفان بخواهید) — حذف دائمی است. (۲) گزارش ملک: کد پستی و نشانی‌ای که وارد می‌کنید به سرور این سایت فرستاده می‌شود و سرور آن‌ها را برای ساختن گزارش به سرویس‌های داده‌ی عمومی (OpenStreetMap و داده‌های باز شهر ونکوور) می‌دهد. متنی که تایپ می‌کنید نگه داشته نمی‌شود؛ موقعیت نقشه‌ای که برایش پیدا می‌شود، با یک کلید رمزی به‌جای خود نشانی، تا ۳۰ روز نگه داشته می‌شود تا جستجوهای تکراری سریع‌تر شوند.</p>
+              <p class="note" style="margin-top:10px" data-i18n="pr_privacy">حریم خصوصی: آنچه اینجا وارد می‌کنید این‌گونه مدیریت می‌شود. (۱) ارزیابی خانه: فرم درخواست ارزیابی در این صفحه ارائه نمی‌شود و هیچ داده‌ی ارزیابی‌ای اینجا جمع‌آوری نمی‌شود. اگر در گذشته درخواست ارزیابی ثبت کرده‌اید، در پایگاه داده‌ی سرنخ‌های این سایت ذخیره شده و هرگز فروخته نمی‌شود؛ می‌توانید با فرم حذف پایین همین صفحه آن را حذف کنید. (۲) گزارش ملک: کد پستی و نشانی‌ای که وارد می‌کنید به سرور این سایت فرستاده می‌شود و سرور آن‌ها را برای ساختن گزارش به سرویس‌های داده‌ی عمومی (OpenStreetMap و داده‌های باز شهر ونکوور) می‌دهد. متنی که تایپ می‌کنید نگه داشته نمی‌شود؛ موقعیت نقشه‌ای که برایش پیدا می‌شود، با یک کلید رمزی به‌جای خود نشانی، تا ۳۰ روز نگه داشته می‌شود تا جستجوهای تکراری سریع‌تر شوند.</p>
             </form>
             <div id="prOut" role="status" aria-live="polite" style="margin-top:16px"></div>
           </div>
@@ -727,7 +711,7 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
         <p><span data-i18n="contact_text">برای پرسش‌های عمومی درباره‌ی ابزارها، راهنماها و فایل‌های این سایت، ایمیل بزنید:</span><br />
         <a class="mail" href="mailto:info@ehrealtybc.com">info@ehrealtybc.com</a></p><p class="fb-phone"><a href="fa-contact"><span data-i18n="nav_contact">تماس</span></a></p></div>
         </div>
-        <div class="fb-bot"><p class="licence-line" data-i18n="footer_licence">«EH REALTY» دفتر املاک عرفان حکیمیان در بریتیش کلمبیا است. این وب‌سایت اطلاعات عمومی بازار و ملک را ارائه می‌دهد؛ ارزیابی رسمی یا تضمین ارزش نیست.</p><p data-i18n="rights">© 2026 EH REALTY — بریتیش‌کلمبیا، کانادا</p><p class="fb-legal"><a href="fa-privacy" data-i18n="foot_privacy">حریم خصوصی</a> · <a href="fa-terms" data-i18n="foot_terms">شرایط استفاده</a></p></div>
+        <div class="fb-bot"><p class="licence-line" data-i18n="footer_licence">«EH REALTY» پلتفرم املاک عرفان حکیمیان در بریتیش کلمبیا است — خانه، ابزار و یادگیری. این وب‌سایت اطلاعات عمومی بازار و ملک را ارائه می‌دهد؛ ارزیابی رسمی یا تضمین ارزش نیست.</p><p data-i18n="rights">© 2026 EH REALTY — بریتیش‌کلمبیا، کانادا</p><p class="fb-legal"><a href="fa-privacy" data-i18n="foot_privacy">حریم خصوصی</a> · <a href="fa-terms" data-i18n="foot_terms">شرایط استفاده</a></p></div>
       </div>
     </footer>
     <!-- CONCEPT-B-FOOTER:END -->
@@ -761,9 +745,9 @@ header.hdr-b .langnav a{color:#C9A24B;font-size:12px;font-weight:600;letter-spac
 
     <script>try{localStorage.setItem("erfan-re-lang","fa")}catch(e){}</script>
     <script>window.PAGE_OF = {"listings":"fa-listings","calculator":"fa-mortgage-calculator","buyvsrent":"fa-buy-vs-rent","afford":"fa-affordability","invest":"fa-investor-analysis","match":"fa-ai-assistant#match","assistant":"fa-ai-assistant#assistant","seller-tools":"#seller-tools","market-pulse":"fa-market-pulse","guide":"fa-first-time-buyers","fhsa":"fa-first-time-buyers#fhsa","knowledge":"fa-knowledge-centre","newsletter":"fa-index#newsletter","contact":"fa-contact"};</script>
-    <script src="bundle-shared.e66616ff.js"></script>
-<script src="bundle-seller-i18n.163f3274.js"></script>
-    <script src="bundle-page-seller-tools.5e40c707.js"></script>
+    <script src="bundle-shared.6463b3cd.js"></script>
+<script src="bundle-seller-i18n.bcd65ba2.js"></script>
+    <script src="bundle-page-seller-tools.b0df6a06.js"></script>
   <script src="/track.js" defer></script>
 </body>
 </html>
