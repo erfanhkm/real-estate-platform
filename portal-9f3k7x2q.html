@@ -878,12 +878,13 @@
           <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px"><span class="mut">Student email</span><input type="email" id="acEmail" required placeholder="student@example.com" autocomplete="off"></label>
           <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px"><span class="mut">Name (optional)</span><input type="text" id="acName" placeholder="e.g. Ali Moghadam" maxlength="120" autocomplete="off"></label>
           <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Product</span><select id="acProduct"><option value="exam_pass">Exam Pass</option><option value="exam_pass_shield">Exam Pass + Rewrite Shield</option><option value="math_track">Math Track</option></select></label>
+          <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Second language (videos)</span><select id="acSecondLang"><option value="">English only</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="zh">中文 (Chinese)</option><option value="es">Español (Spanish)</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px;width:110px"><span class="mut">Months</span><input type="number" id="acMonths" value="6" min="1" max="60" step="1"></label>
           <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Custom end date (optional)</span><input type="datetime-local" id="acExpires"></label>
           <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px"><span class="mut">Note (optional)</span><input type="text" id="acNote" placeholder="e.g. e-transfer received" maxlength="500"></label>
           <button type="submit">Activate</button>
         </form>
-        <div class="hint">Months are prefilled with the product default (Exam Pass 6 · Shield 6 · Math Track 4) and stay editable; a custom end date overrides the month count. The 6-month standard is approved; the Math Track 4-month prefill is a working default.</div>
+        <div class="hint">Months are prefilled with the product default (Exam Pass 6 · Shield 6 · Math Track 4) and stay editable; a custom end date overrides the month count. The 6-month standard is approved; the Math Track 4-month prefill is a working default. Second language: English is always included — the pick here is the ONE extra video language the student can switch to in the player (only where that lesson’s video exists in it). It can be changed later from the student’s drawer.</div>
       </div>
       <div class="card"><div id="acBody"><div class="empty">Loading…</div></div><div id="acMore" style="margin-top:10px"></div></div>
       <div class="card" id="acDrawer" hidden></div>
@@ -2377,7 +2378,7 @@
         '<button class="ghost small" data-ac-ext="' + esc(s.email) + '">Extend</button> ' +
         (s.status === "blocked" ? '<button class="ghost small" data-ac-unblock="' + esc(s.email) + '">Unblock</button>' : '<button class="ghost small" data-ac-block="' + esc(s.email) + '">Block</button>') + ' ' +
         '<button class="ghost small" data-ac-invite="' + esc(s.email) + '">Copy invite link</button>';
-      return "<tr><td><b>" + esc(s.email) + "</b>" + (s.name ? '<br><span class="mut">' + esc(s.name) + "</span>" : "") + "</td><td>" + esc(AC_PROD[s.product] || s.product || "") + "</td><td>" + acPill(s) + "</td><td>" + win + "</td><td>" + (s.progressPct === null || s.progressPct === undefined ? "—" : s.progressPct + "%") + "</td><td>" + (s.readiness === null || s.readiness === undefined ? "—" : s.readiness) + "</td><td>" + (s.mistakeCount === null || s.mistakeCount === undefined ? "—" : s.mistakeCount) + "</td><td>" + (s.lastActiveAt ? esc(fmtDate(s.lastActiveAt)) : "—") + '</td><td style="white-space:normal">' + acts + "</td></tr>";
+      return "<tr><td><b>" + esc(s.email) + "</b>" + (s.name ? '<br><span class="mut">' + esc(s.name) + "</span>" : "") + "</td><td>" + esc(AC_PROD[s.product] || s.product || "") + (s.secondLang ? '<br><span class="mut">videos EN + ' + esc(s.secondLang.toUpperCase()) + "</span>" : "") + "</td><td>" + acPill(s) + "</td><td>" + win + "</td><td>" + (s.progressPct === null || s.progressPct === undefined ? "—" : s.progressPct + "%") + "</td><td>" + (s.readiness === null || s.readiness === undefined ? "—" : s.readiness) + "</td><td>" + (s.mistakeCount === null || s.mistakeCount === undefined ? "—" : s.mistakeCount) + "</td><td>" + (s.lastActiveAt ? esc(fmtDate(s.lastActiveAt)) : "—") + '</td><td style="white-space:normal">' + acts + "</td></tr>";
     }).join("");
     box.innerHTML = acNote + '<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Product</th><th>Status</th><th>Access window</th><th>Progress</th><th>Readiness</th><th>Mistakes</th><th>Last active</th><th>Actions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     if (moreBox) moreBox.innerHTML = acCursor ? '<button class="ghost small" id="acLoadMore">Load more</button>' : "";
@@ -2466,8 +2467,9 @@
     var extBaseIso = extBaseFuture ? s.expiresAt : new Date().toISOString();
     var baseLabel = extBaseFuture ? "from current expiry (" + fmtDate(s.expiresAt || "") + ")" : "from today (previous window ended " + fmtDate(s.expiresAt || "") + ")";
     var h = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + esc(s.email) + '</h2><button class="ghost small" id="acDrawerClose">Close</button></div>';
-    h += '<div class="mut" style="margin:4px 0 10px">' + esc(AC_PROD[s.product] || s.product || "") + " · " + acPill(s) + " · window " + esc(fmtDate(s.activatedAt || "")) + " → " + esc(fmtDate(s.expiresAt || "")) + " · " + (s.accessMonths || "—") + " months · source " + esc(s.source || "manual") + (s.note ? " · note: " + esc(s.note) : "") + (s.blockReason ? ' · block reason: ' + esc(s.blockReason) : "") + "</div>";
+    h += '<div class="mut" style="margin:4px 0 10px">' + esc(AC_PROD[s.product] || s.product || "") + " · " + acPill(s) + " · window " + esc(fmtDate(s.activatedAt || "")) + " → " + esc(fmtDate(s.expiresAt || "")) + " · " + (s.accessMonths || "—") + " months · source " + esc(s.source || "manual") + (s.secondLang ? " · videos EN + " + esc(s.secondLang.toUpperCase()) : " · videos EN only") + (s.note ? " · note: " + esc(s.note) : "") + (s.blockReason ? ' · block reason: ' + esc(s.blockReason) : "") + "</div>";
     h += '<div style="border-top:1px solid var(--line);padding-top:10px"><b>Extend access</b> <span class="mut">— new window runs ' + esc(baseLabel) + '</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="ghost small" data-ac-extn="1">+1 month</button><button class="ghost small" data-ac-extn="3">+3 months</button><button class="ghost small" data-ac-extn="6">+6 months</button><input type="number" id="acExtMonths" min="1" max="60" step="1" placeholder="months" style="width:90px"><button class="ghost small" id="acExtCustom">Extend</button><input type="datetime-local" id="acExtDate"><button class="ghost small" id="acExtDateBtn">Set end date</button></div><div class="mut" id="acExtPreview" style="margin-top:6px"></div></div>';
+    h += '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:12px"><b>Video language</b> <span class="mut">— English is always included; the student can also switch to the one extra language picked here</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><select id="acDLang"><option value=""' + (!s.secondLang ? " selected" : "") + '>English only</option><option value="fa"' + (s.secondLang === "fa" ? " selected" : "") + '>فارسی (Persian)</option><option value="hi"' + (s.secondLang === "hi" ? " selected" : "") + '>हिन्दी (Hindi)</option><option value="zh"' + (s.secondLang === "zh" ? " selected" : "") + '>中文 (Chinese)</option><option value="es"' + (s.secondLang === "es" ? " selected" : "") + '>Español (Spanish)</option></select><button class="ghost small" id="acDLangSave">Save language</button></div></div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
       (s.status === "blocked" ? '<button class="ghost small" id="acDUnblock">Unblock</button>' : '<button class="ghost small" id="acDBlock">Block</button>') +
       '<button class="ghost small" id="acDReset">Reset progress</button>' +
@@ -2481,7 +2483,7 @@
     if (mk.length) h += '<h3 style="margin:14px 0 4px">Mock exams</h3>' + mk.map(function(a){ return '<div class="pu-mini">' + esc(a.mockId) + " · " + esc(fmtDate(a.at)) + " · " + a.scorePct + "%</div>"; }).join("");
     if (acDetail.mistakes) h += '<h3 style="margin:14px 0 4px">Mistake bank</h3><div class="pu-mini">' + acDetail.mistakes.count + " open mistakes" + (acDetail.mistakes.topConcepts && acDetail.mistakes.topConcepts.length ? " · top: " + acDetail.mistakes.topConcepts.map(function(c){ return esc(c.concept) + " (" + c.count + ")"; }).join(", ") : "") + "</div>";
     var at = acDetail.auditTrail || [];
-    if (at.length) h += '<h3 style="margin:14px 0 4px">Audit trail</h3>' + at.map(function(a){ return '<div class="pu-mini">' + esc(fmtDate(a.at || "")) + " · " + esc(a.action || "") + (a.detail && a.detail.months ? " · +" + a.detail.months + " months" : "") + (a.detail && a.detail.reason ? " · " + esc(a.detail.reason) : "") + "</div>"; }).join("");
+    if (at.length) h += '<h3 style="margin:14px 0 4px">Audit trail</h3>' + at.map(function(a){ return '<div class="pu-mini">' + esc(fmtDate(a.at || "")) + " · " + esc(a.action || "") + (a.detail && a.detail.months ? " · +" + a.detail.months + " months" : "") + (a.detail && a.detail.secondLang ? " · second language " + esc(a.detail.secondLang) : "") + (a.detail && a.detail.reason ? " · " + esc(a.detail.reason) : "") + "</div>"; }).join("");
     dr.innerHTML = h;
     var preview = function(){
       var pv = $("acExtPreview"); if (!pv) return;
@@ -2504,6 +2506,10 @@
       var v = $("acExtDate").value; if (!v) { toast("Pick an end date first", true); return; }
       if (!confirm("Set the access end date for " + s.email + " to " + fmtDate(new Date(v).toISOString()) + "?")) return;
       acAct(s.email, "extend", { expiresAt: new Date(v).toISOString() }, "End date set ✓");
+    });
+    var dl = $("acDLangSave"); if (dl) dl.addEventListener("click", function(){
+      var v = ($("acDLang") || {}).value || "";
+      acAct(s.email, "language", { secondLang: v === "" ? null : v }, "Language saved ✓");
     });
     var dc = $("acDrawerClose"); if (dc) dc.addEventListener("click", function(){ dr.hidden = true; acDetail = null; });
     var db = $("acDBlock"); if (db) db.addEventListener("click", function(){
@@ -2559,6 +2565,7 @@
     else { if (!months || months < 1 || months > 60) { toast("Enter a whole number of months (1–60)", true); return; } body.accessMonths = months; }
     if (note) body.note = note;
     if (nm) body.name = nm;
+    var sl2 = ($("acSecondLang") || {}).value || ""; if (sl2) body.secondLang = sl2; // Pack AcadSeqLang: the admin-selected second video language
     api(ACADEMY_API_URL, "/api/admin/academy/students", { method: "POST", body: JSON.stringify(body) }).then(function(d){
       if (d && d.student) { toast("Profile activated ✓"); acForm.reset(); $("acMonths").value = "6"; $("acAddCard").hidden = true; loadAcademy(); return; }
       var msg = (d && d.error) || "";
@@ -2566,6 +2573,7 @@
       else if (msg === "invalid_email") toast("That email doesn't look valid", true);
       else if (msg === "invalid_window") toast("Check the months / end date", true);
       else if (msg === "invalid_product") toast("Unknown product", true);
+      else if (msg === "invalid_second_lang") toast("Pick a valid second language", true);
       else toast("Could not activate" + (msg ? " — " + msg : ""), true);
     }).catch(function(){ toast("Could not activate — network error", true); });
   });
