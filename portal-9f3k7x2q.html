@@ -879,6 +879,7 @@
           <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px"><span class="mut">Name (optional)</span><input type="text" id="acName" placeholder="e.g. Ali Moghadam" maxlength="120" autocomplete="off"></label>
           <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Product</span><select id="acProduct"><option value="exam_pass">Exam Pass</option><option value="exam_pass_shield">Exam Pass + Rewrite Shield</option><option value="math_track">Math Track</option></select></label>
           <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Second language (videos)</span><select id="acSecondLang"><option value="">English only</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="zh">中文 (Chinese)</option><option value="es">Español (Spanish)</option></select></label>
+          <div id="acLangWarn" class="mut" hidden style="flex-basis:100%;color:#c0392b">No videos have been produced in this language yet — the student will see English videos until they exist.</div>
           <label style="display:flex;flex-direction:column;gap:4px;width:110px"><span class="mut">Months</span><input type="number" id="acMonths" value="6" min="1" max="60" step="1"></label>
           <label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Custom end date (optional)</span><input type="datetime-local" id="acExpires"></label>
           <label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px"><span class="mut">Note (optional)</span><input type="text" id="acNote" placeholder="e.g. e-transfer received" maxlength="500"></label>
@@ -2483,7 +2484,7 @@
     if (mk.length) h += '<h3 style="margin:14px 0 4px">Mock exams</h3>' + mk.map(function(a){ return '<div class="pu-mini">' + esc(a.mockId) + " · " + esc(fmtDate(a.at)) + " · " + a.scorePct + "%</div>"; }).join("");
     if (acDetail.mistakes) h += '<h3 style="margin:14px 0 4px">Mistake bank</h3><div class="pu-mini">' + acDetail.mistakes.count + " open mistakes" + (acDetail.mistakes.topConcepts && acDetail.mistakes.topConcepts.length ? " · top: " + acDetail.mistakes.topConcepts.map(function(c){ return esc(c.concept) + " (" + c.count + ")"; }).join(", ") : "") + "</div>";
     var at = acDetail.auditTrail || [];
-    if (at.length) h += '<h3 style="margin:14px 0 4px">Audit trail</h3>' + at.map(function(a){ return '<div class="pu-mini">' + esc(fmtDate(a.at || "")) + " · " + esc(a.action || "") + (a.detail && a.detail.months ? " · +" + a.detail.months + " months" : "") + (a.detail && a.detail.secondLang ? " · second language " + esc(a.detail.secondLang) : "") + (a.detail && a.detail.reason ? " · " + esc(a.detail.reason) : "") + "</div>"; }).join("");
+    if (at.length) h += '<h3 style="margin:14px 0 4px">Audit trail</h3>' + at.map(function(a){ return '<div class="pu-mini">' + esc(fmtDate(a.at || "")) + " · " + esc(a.action || "") + (a.detail && a.detail.months ? " · +" + a.detail.months + " months" : "") + (a.detail && a.detail.secondLang ? " · second language " + esc(a.detail.secondLang) : (a.detail && a.detail.previousSecondLang ? " · second language cleared (was " + esc(String(a.detail.previousSecondLang).toUpperCase()) + ")" : "")) + (a.detail && a.detail.reason ? " · " + esc(a.detail.reason) : "") + "</div>"; }).join("");
     dr.innerHTML = h;
     var preview = function(){
       var pv = $("acExtPreview"); if (!pv) return;
@@ -2567,7 +2568,7 @@
     if (nm) body.name = nm;
     var sl2 = ($("acSecondLang") || {}).value || ""; if (sl2) body.secondLang = sl2; // Pack AcadSeqLang: the admin-selected second video language
     api(ACADEMY_API_URL, "/api/admin/academy/students", { method: "POST", body: JSON.stringify(body) }).then(function(d){
-      if (d && d.student) { toast("Profile activated ✓"); acForm.reset(); $("acMonths").value = "6"; $("acAddCard").hidden = true; loadAcademy(); return; }
+      if (d && d.student) { toast("Profile activated ✓"); acForm.reset(); acSlSyncWarn(); $("acMonths").value = "6"; $("acAddCard").hidden = true; loadAcademy(); return; } // fold2 item 6 (O3): reset() restores the select without firing change — re-run the warning toggle against the reset value
       var msg = (d && d.error) || "";
       if (msg === "already_exists") toast("Profile exists — use Extend on the student's row instead", true);
       else if (msg === "invalid_email") toast("That email doesn't look valid", true);
@@ -2579,6 +2580,9 @@
   });
   var acProdSel = $("acProduct");
   if (acProdSel) acProdSel.addEventListener("change", function(){ $("acMonths").value = AC_DEFAULT_MONTHS[acProdSel.value] || 6; });
+  var acSlSel = $("acSecondLang"), acSlWarn = $("acLangWarn"); // ACADSEQLANG-2 verdict I3 (folded by Pack AcadContentGate): warn on hi/zh/es — no produced videos in those languages yet; FA carries no warning
+  function acSlSyncWarn(){ if (acSlSel && acSlWarn) acSlWarn.hidden = !(acSlSel.value === "hi" || acSlSel.value === "zh" || acSlSel.value === "es"); } // fold2 item 6 (O3): the toggle as a named function, so the submit success path (above) re-evaluates the SAME condition after its programmatic reset
+  if (acSlSel && acSlWarn) acSlSel.addEventListener("change", acSlSyncWarn);
   var acToggle = $("acAddToggle"); if (acToggle) acToggle.addEventListener("click", function(){ var c = $("acAddCard"); c.hidden = !c.hidden; if (!c.hidden) $("acEmail").focus(); });
   var acRefBtn = $("acRefresh"); if (acRefBtn) acRefBtn.addEventListener("click", function(){ cacheClearAcademy(); loadAcademy(); }); // GW-12 M2 + GW-12R2 L1: Refresh is the manual refresh — it forces fresh Academy data via the Academy-scoped clear; plain re-entry stays cached (R3-P-01), and non-Academy cache entries survive the click
   
