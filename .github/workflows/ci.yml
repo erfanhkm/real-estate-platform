@@ -1,0 +1,36 @@
+# CI — runs on every push. Tests only; this workflow NEVER deploys.
+# Live deploys live in deploy.yml (manual dispatch + double gate only).
+name: CI
+
+on:
+  push:
+    # Doc-only pushes do not burn minutes on page checks.
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+# Cancel superseded runs on the same ref — free-tier hygiene.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # No package.json / dependencies exist in this repo, so there is
+      # nothing to install and nothing to cache — the run is a single
+      # Node script against the shipped files.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Page structure + JS syntax (maintenance-suite checks)
+        run: node .github/scripts/check-site.mjs
