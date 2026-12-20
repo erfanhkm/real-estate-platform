@@ -1,0 +1,63 @@
+# DEPLOY — the single gated deploy path for the live site.
+#
+# DOUBLE GATE (owner law, restated 2026-12-17): nothing deploys without
+# BOTH Muse's independent QC pass AND a Claude Manager verdict. This
+# workflow therefore:
+#   * has NO push / pull_request trigger — an ordinary push can never
+#     fire it;
+#   * runs only on manual dispatch, and the dispatcher must record the
+#     QC reference and the Claude verdict reference as inputs;
+#   * stays LOCKED until the Claude Manager verdict approves ACTIVATION
+#     of this path (see CI-CD.md, "Activation"). While locked, the
+#     deploy step refuses and explains why — by design, not by bug.
+name: Deploy (gated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      qc_ref:
+        description: 'Muse QC pass reference (pack/cycle id, e.g. PACK-X QC 2026-12-20)'
+        required: true
+        type: string
+      verdict_ref:
+        description: 'Claude Manager verdict reference (verdict id + APPROVE)'
+        required: true
+        type: string
+      confirm:
+        description: 'Type DEPLOY to confirm this is the gated release'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate the double gate
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.confirm }}" != "DEPLOY" ]; then
+            echo "::error::confirm input must be exactly DEPLOY"; exit 1; fi
+          if ! echo "${{ inputs.qc_ref }}" | grep -Eq '.{4,}'; then
+            echo "::error::qc_ref missing — Muse QC pass is a precondition"; exit 1; fi
+          if ! echo "${{ inputs.verdict_ref }}" | grep -Eqi 'approve'; then
+            echo "::error::verdict_ref must record a Claude Manager APPROVE verdict"; exit 1; fi
+          echo "Gate inputs recorded: QC=${{ inputs.qc_ref }} | Verdict=${{ inputs.verdict_ref }}"
+  deploy:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: LOCKED — activation pending Claude verdict
+        run: |
+          echo "::error::Deploy path is LOCKED pending its activation verdict (CI-CD.md)."
+          echo "Live deploys still run through the existing Render connection;"
+          echo "this workflow replaces that path only after the Manager verdict"
+          echo "approves activation and the owner adds the RENDER_DEPLOY_HOOK_URL"
+          echo "Actions secret. No live behaviour was changed by this run."
+          exit 1
