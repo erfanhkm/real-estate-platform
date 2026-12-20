@@ -232,6 +232,7 @@
     <button class="navbtn" data-nav="traffic"><span class="ic">📈</span>Traffic</button>
     <button class="navbtn" data-nav="newsletter"><span class="ic">✉️</span>Newsletter</button>
     <button class="navbtn" data-nav="academy"><span class="ic">🎓</span>Academy</button>
+    <button class="navbtn" data-nav="funnel"><span class="ic">🧲</span>Academy Funnel</button>
     <button class="navbtn" id="navOthersBtn" aria-expanded="false" aria-controls="navOthers"><span class="ic">🧰</span>Others <span id="navOthersCaret" style="margin-left:auto">▸</span></button>
     <div id="navOthers" hidden>
       <button class="navbtn sub" data-nav="site"><span class="ic">🧩</span>Site content</button>
@@ -1419,6 +1420,19 @@
         </div>
         <div style="margin-top:10px"><button class="ghost" id="puShowBrief">🧠 Showing brief</button> <span class="pu-mini" id="puShowBriefMsg">One-screen AI brief for the selected listing + client (grounded in portal data only).</span></div>
         <div id="puHbMsg" class="hint">Cover with the brand header, all photos, full specs, neighbourhood, price + indicative mortgage, viewing time and contacts — in the client's language.</div>
+      </div>
+    </section>
+    <section id="page-funnel" hidden>
+      <div class="card">
+        <h2>🧲 Academy lead funnel</h2>
+        <p class="mut">Lead-magnet intake → double opt-in → study sequence + monthly market stats. Sends stay DARK until the mailing address is set (CASL) and the licence-day gates open.</p>
+        <div id="fnCounters" class="hint">Loading…</div>
+        <div id="fnConfig" style="margin-top:10px"></div>
+        <div id="fnTick" style="margin-top:10px"></div>
+        <div style="margin-top:14px">
+          <button class="ghost" id="fnBlast">📣 Licence-day blast (held mail)</button>
+          <span class="hint" id="fnBlastMsg">Queues the licence announcement to confirmed leads. Refuses while postLicense is off or the brokerage name is empty.</span>
+        </div>
       </div>
     </section>
   </main>
@@ -3048,7 +3062,7 @@
     if (page === "workspace") { wsOpen(); return; }
     if (page === "demand") page = "radar"; // phase 2: the demand map lives inside Market Radar now
     currentPage = page;
-    ["overview","leads","crm","search","tours","listings","site","radar","traffic","viewings","newsletter","maintenance","calls","deals","today","pipeline","rules","reports","brain","mailq","academy","pastclients","systems","protection","control","briefings","qa","intel","its"].forEach(function(p){
+    ["overview","leads","crm","search","tours","listings","site","radar","traffic","viewings","newsletter","maintenance","calls","deals","today","pipeline","rules","reports","brain","mailq","academy","funnel","pastclients","systems","protection","control","briefings","qa","intel","its"].forEach(function(p){
       $("page-" + p).hidden = p !== page;
     });
     if (["site", "pipeline", "maintenance", "rules", "mailq", "pastclients", "systems", "protection", "control", "briefings", "qa", "intel", "its"].indexOf(page) !== -1) navOthersOpen(true);
@@ -3075,6 +3089,7 @@
     if (page === "traffic") loadStats();
     if (page === "viewings") loadViewings();
     if (page === "newsletter") loadNewsletter();
+    if (page === "funnel") loadFunnel();
     if (page === "maintenance") loadMaint();
     if (page === "systems") loadSystems();
     if (page === "protection") loadProtection();
@@ -6722,6 +6737,26 @@
     if (_nlHasData) { var n = $("nlNote"); if (n) n.innerHTML = '<div class="empty" role="status">⚠️ Newsletter subscribers could not load — the numbers shown are from an earlier load and may be stale. Try Refresh.</div>'; }
     else if (g) g.innerHTML = '<div class="empty">Could not load subscribers.</div>';
   }
+  function loadFunnel(){
+    api(API_URL, "/api/admin/funnel").then(function(d){
+      var box = $("fnCounters"); if (!box) return;
+      if (!d || !d.ok) { box.textContent = "Funnel data unavailable."; return; }
+      var c = d.counters || {};
+      function stat(label, v){ return '<span style="display:inline-block;margin:0 14px 6px 0"><b style="font-size:20px">' + (v == null ? 0 : v) + '</b><br><span class="mut">' + label + '</span></span>'; }
+      box.innerHTML = stat("Leads", c.leads) + stat("Confirmed", c.confirmed) + stat("Unconfirmed", c.unconfirmed) + stat("Unsubscribed", c.unsubscribed) + stat("Suppressed (bounce/complaint)", c.suppressed) + stat("Intake cap refusals", c.capRefusals) + stat("Mails sent", c.sent);
+      var cfg = $("fnConfig");
+      if (cfg) cfg.innerHTML = '<span class="mut">postLicense:</span> <b>' + (d.postLicense ? "ON" : "off") + '</b> · <span class="mut">Brokerage:</span> <b>' + esc(d.brokerageName || "(empty)") + '</b> · <span class="mut">Mailing address (CASL):</span> <b>' + (d.mailingAddressSet ? "set" : "EMPTY — sends dark") + '</b> · <span class="mut">Webhook:</span> <b>' + (d.webhookConfigured ? "configured" : "closed (no secret)") + '</b>';
+      var tk = $("fnTick");
+      if (tk) { var t = d.lastTick || {}; tk.innerHTML = t.at ? ('<span class="mut">Last hourly tick:</span> ' + esc(String(t.at)) + ' — sent ' + (t.sent || 0) + ', skipped ' + (t.skipped || 0)) : '<span class="mut">No tick recorded yet.</span>'; }
+    }).catch(function(){ var box = $("fnCounters"); if (box) box.textContent = "Funnel data unavailable."; });
+  }
+  document.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("#fnBlast") : null; if (!b) return;
+    var msg = $("fnBlastMsg"); if (msg) msg.textContent = "Working…";
+    api(API_URL, "/api/admin/funnel/licence-blast", { method: "POST", body: "{}" }).then(function(d){
+      if (msg) msg.textContent = d && d.ok ? ("Blast queued: " + (d.queued || 0) + " mail(s).") : ("Refused: " + ((d && d.error) || "unknown"));
+    }).catch(function(){ if (msg) msg.textContent = "Blast request failed."; });
+  });
   function loadNewsletter(){
     api(API_URL, "/api/admin/newsletter").then(function(d){
       if (!d || !d.ok) { nlFail(); return; } // R5-P1-P07
