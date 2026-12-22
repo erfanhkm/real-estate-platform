@@ -6,6 +6,18 @@
 // Consumed by the blog index renderer and the feed/sitemap generators.
 module.exports = [
   {
+    slug: "bc-speculation-and-vacancy-tax",
+    datePublished: "2026-12-22",
+    dateModified: "2026-12-22",
+    category: { en: "Market Analysis", fa: "تحلیل بازار", hi: "बाज़ार विश्लेषण", zh: "市场分析", es: "Análisis de mercado" },
+    image: "photos/hero.webp",
+    readingMinutes: 8,
+    title: { en: "BC Speculation and Vacancy Tax in 2027: The 4% Foreign-Owner Rate, the March 31 Declaration and Who Is Exempt", fa: "مالیات سفته‌بازی بریتیش کلمبیا در ۲۰۲۷: نرخ ۴٪ مالکان خارجی، اظهارنامه ۳۱ مارس و خانه خالی ونکوور", hi: "2027 में BC स्पेकुलेशन और वैकेंसी टैक्स: विदेशी मालिकों के लिए 4% दर, 31 मार्च की घोषणा और कौन छूट प्राप्त है", zh: "2027年BC省房屋投机与空置税：外国业主4%税率、3月31日申报与谁可豁免", es: "Impuesto de BC a la especulación y la vacancia en 2027: la tasa del 4% para propietarios extranjeros, la declaración del 31 de marzo y quién está exento" },
+    desc: { en: "BC speculation and vacancy tax: declare by March 31, 2027. See 2026 rates, the 4% foreign-owner rate from 2027, exemptions and the $4,000 credit.", fa: "مالیات سفته‌بازی بریتیش کلمبیا: تا ۳۱ مارس ۲۰۲۷ اظهار کنید. نرخ‌های ۲۰۲۶ و ۲۰۲۷، نرخ ۴٪ مالکان خارجی از ژانویه ۲۰۲۷، معافیت‌ها و اعتبار ۴٬۰۰۰ دلاری را ببینید.", hi: "BC स्पेकुलेशन और वैकेंसी टैक्स: 31 मार्च 2027 तक घोषणा करें। 2026 की दरें, विदेशी मालिकों की 4% दर (2027), छूटें और $4,000 क्रेडिट देखें। कौन छूट प्राप्त है?", zh: "BC省投机与空置税：2027年3月31日前申报。查看2026年税率、2027年外国业主4%税率、主要住所与租赁豁免，以及最高4,000加元BC居民抵免。", es: "Impuesto BC a la especulación y vacancia: declare a más tardar el 31 de marzo de 2027. Tasas 2026, 4% para extranjeros en 2027, exenciones y crédito de $4,000." },
+    keyword: { en: "BC speculation and vacancy tax", fa: "مالیات سفته‌بازی بریتیش کلمبیا", hi: "BC स्पेकुलेशन और वैकेंसी टैक्स", zh: "BC省房屋投机与空置税", es: "impuesto BC especulación y vacancia" },
+    sources: ["Province of British Columbia — Speculation and vacancy tax", "Province of British Columbia — Tax rates for the speculation and vacancy tax", "Province of British Columbia — Exemptions for individuals", "Province of British Columbia — Tax credits for the speculation and vacancy tax", "BC Gov News — Releasing 2025 speculation and vacancy tax data (December 2026)", "Province of British Columbia — Budget changes (speculation and vacancy tax late-declaration penalty)", "Canada Revenue Agency — Underused Housing Tax: determine your responsibilities", "Province of British Columbia — Tenancy requirements", "Province of British Columbia — Taxable areas", "Province of British Columbia — Updates to speculation and vacancy tax (Budget 2026 appeal change)", "Province of British Columbia — Terms and definitions for the speculation and vacancy tax"]
+  },
+  {
     slug: "bc-home-flipping-tax",
     datePublished: "2026-12-15",
     dateModified: "2026-12-15",
