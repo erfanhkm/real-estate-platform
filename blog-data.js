@@ -6,6 +6,18 @@
 // Consumed by the blog index renderer and the feed/sitemap generators.
 module.exports = [
   {
+    slug: "mortgage-stress-test-canada",
+    datePublished: "2026-12-30",
+    dateModified: "2026-12-30",
+    category: { en: "Buying Guides", fa: "راهنمای خرید", hi: "खरीद गाइड", zh: "购房指南", es: "Guías de compra" },
+    image: "photos/hero.webp",
+    readingMinutes: 7,
+    title: { en: "Mortgage Stress Test Canada/BC 2027: 5.25% or +2%", fa: "تست استرس وام مسکن کانادا/BC ۲۰۲۷: ۵٫۲۵٪ یا +۲٪", hi: "कनाडा/BC मॉर्गेज स्ट्रेस टेस्ट 2027: 5.25% या +2%", zh: "加拿大/BC房贷压力测试2027：5.25%或利率+2%", es: "Prueba de estrés hipotecario Canadá/BC 2027: 5.25% o +2%" },
+    desc: { en: "Canada/BC mortgage stress test 2027: qualify at 5.25% or your rate + 2%. See $500,000 payments, 39%/44% limits and the renewal-switch exception.", fa: "با چه نرخی سنجیده می‌شوید؟ پاسخ تست استرس وام مسکن کانادا/BC ۲۰۲۷: ۵٫۲۵٪ یا نرخ قرارداد + ۲٪. پرداخت ۵۰۰٬۰۰۰ دلاری، سقف‌های ۳۹٪/۴۴٪ و استثنای تعویض در تمدید.", hi: "कनाडा/BC मॉर्गेज स्ट्रेस टेस्ट 2027: 5.25% या अपनी दर + 2% पर परखे जाएँ। $500,000 भुगतान, 39%/44% सीमाएँ और नवीनीकरण स्विच अपवाद देखें।", zh: "加拿大/BC房贷压力测试2027：按5.25%或您的利率+2%进行资格审核。查看500,000加元付款、39%/44%上限和续约转换例外。", es: "Prueba de estrés hipotecario Canadá/BC 2027: califica al 5.25% o tu tasa + 2%. Pagos de $500,000, límites 39%/44% y la excepción de cambio en renovación." },
+    keyword: { en: "mortgage stress test Canada", fa: "تست استرس وام مسکن کانادا", hi: "कनाडा मॉर्गेज स्ट्रेस टेस्ट", zh: "加拿大房贷压力测试", es: "prueba de estrés hipotecario Canadá" },
+    sources: ["OSFI — Minimum qualifying rate for uninsured mortgages", "Bank of Canada — Bank of Canada raises the policy rate by 25 basis points to 2.75% (December 9, 2026)", "CMHC — General requirements to qualify for homeowner mortgage loan insurance (GDS 39% / TDS 44%)", "CMHC — Debt Service Calculator (GDS must not exceed 39%, TDS 44%)", "Department of Finance Canada — \"Straight Switches\" and portfolio insurance (December 2024)", "Department of Finance Canada — Boldest mortgage reforms in decades come into force today (December 15, 2024) — the reforms release that also sets out the Canadian Mortgage Charter commitment that insured borrowers may switch lenders at renewal without another stress test", "OSFI — Tolga Yalkin, Assistant Superintendent, remarks at the OSFI second Quarterly Release Announcement Day (November 21, 2024) — renewing with no changes to the amortization period or loan amount does not require requalifying using the MQR", "OSFI — Letter: OSFI exempts uninsured mortgage straight switches from the prescribed MQR and implements portfolio LTI limits (November 21, 2024)"]
+  },
+  {
     slug: "bc-speculation-and-vacancy-tax",
     datePublished: "2026-12-22",
     dateModified: "2026-12-22",
