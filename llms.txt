@@ -1,12 +1,12 @@
 # EH Realty (ehrealtybc.com)
 
-> EH Realty is a real estate platform for British Columbia, Canada. It provides homes-for-sale search, housing market statistics and reports for Canada/BC communities, plain-language buying and selling guides, mortgage and affordability calculators, and an AI chat assistant. Content is published in five languages: English, Persian (Farsi), Hindi, Simplified Chinese, and Spanish. EH Realty is a platform that publishes listings information, market data, and educational guides; it is not a licensed brokerage.
+> EH Realty is a real estate platform for British Columbia, Canada. It provides housing market statistics and reports for Canada/BC communities, plain-language buying guides, mortgage and affordability calculators, and an AI chat assistant. Its listings pages show sample listings (demonstration data), not live MLS® listings, and EH Realty does not yet offer buying, selling, or advisory services. Content is published in five languages: English, Persian (Farsi), Hindi, Simplified Chinese, and Spanish. EH Realty is a pre-licence education platform that publishes market data and educational guides; it is not a licensed brokerage.
 
-## Listings and market data
+## Sample listings and market data
 
-- [Home](https://ehrealtybc.com/): Overview of the platform, featured listings, and links to tools and guides.
-- [Listings search](https://ehrealtybc.com/listings): Homes for sale in Metro Vancouver and the Fraser Valley, filterable by price, bedrooms, and property type.
-- [City market reports](https://ehrealtybc.com/markets): Monthly housing-market reports for 18 Canada/BC cities, with benchmark prices, sales, and active listings. One report per city, for example Vancouver: https://ehrealtybc.com/market-vancouver
+- [Home](https://ehrealtybc.com/): Overview of the platform, sample listings (demonstration data), and links to tools and guides.
+- [Sample listings](https://ehrealtybc.com/listings): Sample listings (demonstration data) for browsing practice, filterable by price, bedrooms, and property type. These are not live MLS® listings and are not homes offered for sale.
+- [City market reports](https://ehrealtybc.com/markets): Monthly housing-market reports for 17 Canada/BC cities, with benchmark prices, sales, and active listings. One report per city, for example Vancouver: https://ehrealtybc.com/market-vancouver
 - [Market Pulse](https://ehrealtybc.com/market-pulse): Published housing statistics for Metro Vancouver, the Fraser Valley, BC, and Canada, including benchmark prices by home type.
 - [Neighbourhood guides](https://ehrealtybc.com/knowledge-centre): Guides to 18 neighbourhoods, for example Downtown Vancouver: https://ehrealtybc.com/area-vancouver-downtown
 
@@ -28,8 +28,8 @@
 - [Affordability estimator](https://ehrealtybc.com/affordability): Estimates the home price a buyer can afford.
 - [Buy vs rent](https://ehrealtybc.com/buy-vs-rent): Compares the cost of buying with renting.
 - [Investor analysis](https://ehrealtybc.com/investor-analysis): Rental and investment return analysis for BC properties.
-- [Seller tools](https://ehrealtybc.com/seller-tools): Home valuation estimate and selling tools.
-- [AI assistant](https://ehrealtybc.com/ai-assistant): AI chat that answers questions about listings, costs, taxes, and the buying process in the site's five languages.
+- [Seller tools](https://ehrealtybc.com/seller-tools): A home valuation estimator and educational guides about the selling process. EH Realty does not yet offer selling services.
+- [AI assistant](https://ehrealtybc.com/ai-assistant): AI chat that answers questions about sample listings, costs, taxes, and the buying process in the site's five languages.
 
 ## About and contact
 
