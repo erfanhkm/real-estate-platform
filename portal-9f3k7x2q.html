@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-flyj0e3yTWUXVxNjWU2p8UOjUbzcZomH0kIL07ExLqc=' 'sha256-Bljc67qBL+yBSOueokE+dJvznpFTIh0KurWimmrj2MA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-W0RANyyj2V1hLQrgsjnsneFaGv85AKOlxuSR5p8ifL8=' 'sha256-Bljc67qBL+yBSOueokE+dJvznpFTIh0KurWimmrj2MA=' 'sha256-fJX6/l5FTw+buLa7ATwU/5gkODtza0VqvvsAHDDTbN8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ehrealtybc.com https://advisor-academy.erfanbcrealestate.workers.dev https://seller-api.erfanbillion.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 <link rel="manifest" href="/portal-manifest.8cddc16b.webmanifest">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -199,7 +199,37 @@
   .pu-mini { font-size: 12px; color: #A79E8C; }
   .pu-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #2E2A23; }
   .pu-row:last-child { border-bottom: 0; }
+
+/* PORTAL-UX-1: grouping + Persian help lines (presentation only) */
+.uxgrp{margin:2px 0}
+.uxgrp>summary{cursor:pointer;list-style:none;padding:9px 10px;border-radius:10px;color:#E6CB7E;font-weight:700;font-size:13.5px;display:flex;flex-direction:column;gap:1px}
+.uxgrp>summary::-webkit-details-marker{display:none}
+.uxgrp>summary:hover{background:#201D18}
+.uxgrp .uxgfa{color:#A79E8C;font-weight:400;font-size:11.5px}
+.uxgrp .navbtn{width:100%}
+.navbtn .uxfa{display:block;color:#A79E8C;font-size:11px;font-weight:400;line-height:1.5;margin-top:1px}
+.uxadv>summary{cursor:pointer;color:#C9A24B;font-size:12.5px;font-weight:700;padding:6px 10px;list-style:none}
+.uxadv>summary::-webkit-details-marker{display:none}
+.uxpagehelp{color:#6E685B;font-size:13px;line-height:1.9;margin:2px 0 0}
+.uxhelp{display:block;color:#8a8378;font-size:11.5px;font-weight:400;line-height:1.8;margin-top:2px}
+.uxadvfold{margin-bottom:14px}
+.uxadvfold>summary{cursor:pointer;color:#C9A24B;font-weight:700;font-size:14px;padding:10px 4px;list-style:none}
+.uxadvfold>summary::-webkit-details-marker{display:none}
+/* PORTAL-UX-2 FOLD 2 — M6 sidebar help layout, L4 page line, H1 mobile nav */
+.navbtn{flex-wrap:wrap}
+.navbtn .uxfa{flex-basis:100%}
+.navbtn.on .uxfa{color:#3A332A}
+.pagehead{flex-wrap:wrap}
+.pagehead .uxpagehelp{flex-basis:100%;order:5}
+@media (max-width:760px){
+  #side .uxfa,#side .uxgfa{display:none!important}
+  #side .uxgrp{display:inline-flex;flex-direction:row;align-items:center;flex:none}
+  #side .uxgrp>summary{flex:none;white-space:nowrap}
+  #side .uxgrp .navbtn{width:auto}
+  #side .uxadv .navbtn{width:auto}
+}
 </style>
+
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
@@ -221,44 +251,41 @@
 <div id="appView" hidden>
   <aside id="side">
     <div class="brand2"><img src="logo-mark.5dfba378.png" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:contain;background:#0b0b0b;display:block;margin-bottom:6px" /><b>Site Admin</b><span class="mut">EH REALTY</span></div>
-    <button class="navbtn on" data-nav="today"><span class="ic">🌅</span>Today</button>
-    <button class="navbtn" data-nav="brain"><span class="ic">🧠</span>Assistant</button>
-    <button class="navbtn" data-nav="overview"><span class="ic">📊</span>Overview</button>
-    <button class="navbtn" data-nav="workspace"><span class="ic">🧭</span>Workspace</button>
-    <button class="navbtn" data-nav="tours"><span class="ic">🔄</span>Virtual Tours</button>
-    <button class="navbtn" data-nav="listings"><span class="ic">🏠</span>Listings</button>
-    <button class="navbtn" data-nav="reports"><span class="ic">📖</span>Reports &amp; handbook</button>
-    <button class="navbtn" data-nav="radar"><span class="ic">📡</span>Market Radar</button>
-    <button class="navbtn" data-nav="traffic"><span class="ic">📈</span>Traffic</button>
-    <button class="navbtn" data-nav="newsletter"><span class="ic">✉️</span>Newsletter</button>
-    <button class="navbtn" data-nav="academy"><span class="ic">🎓</span>Academy</button>
-    <button class="navbtn" data-nav="funnel"><span class="ic">🧲</span>Academy Funnel</button>
-    <button class="navbtn" id="navOthersBtn" aria-expanded="false" aria-controls="navOthers"><span class="ic">🧰</span>Others <span id="navOthersCaret" style="margin-left:auto">▸</span></button>
+    <button class="navbtn on" data-nav="today"><span class="ic">🌅</span>Today<small class="uxfa" dir="rtl" lang="fa">کارهای امروز: بازدیدهای امروز و فردا، سرنخ‌های داغ و پیگیری‌هایی که وقتشان رسیده است.</small></button>
+    <button class="navbtn" data-nav="overview"><span class="ic">📊</span>Overview<small class="uxfa" dir="rtl" lang="fa">نمای کلی کسب‌وکار در یک نگاه: تعداد سرنخ‌ها، معاملات، تورها و کارهای روی میزتان.</small></button>
+    <details class="uxgrp" open><summary><span>Leads & Clients</span><span class="uxgfa" dir="rtl" lang="fa">همه کار مشتری: از اولین سرنخ تا معامله و مشتری قدیمی، در یک مسیر.</span></summary><button class="navbtn" data-nav="workspace"><span class="ic">🧭</span>Workspace<small class="uxfa" dir="rtl" lang="fa">میز کار مشتریان: جدول سرنخ‌ها، مدیریت مشتریان، بازدیدها، تماس‌ها و معاملات، همه در یک جا.</small></button><details class="uxadv"><summary>Advanced · پیشرفته</summary><button class="navbtn sub" data-nav="pastclients"><span class="ic">💛</span>Past clients<small class="uxfa" dir="rtl" lang="fa">مشتریان قبلی و باشگاه مشتریان؛ برای در تماس ماندن با کسانی که قبلاً با شما کار کرده‌اند.</small></button>
+      <button class="navbtn sub" data-nav="mailq"><span class="ic">📥</span>Held mail<small class="uxfa" dir="rtl" lang="fa">ایمیل‌هایی که نگه داشته شده و هنوز فرستاده نشده‌اند؛ اینجا بررسی و آزادشان می‌کنید.</small></button></details></details>
+    <details class="uxgrp"><summary><span>Academy</span><span class="uxgfa" dir="rtl" lang="fa">کسب‌وکار آکادمی: دانشجوها، ثبت‌نام و قیف جذب دانشجو.</span></summary><button class="navbtn" data-nav="academy"><span class="ic">🎓</span>Academy<small class="uxfa" dir="rtl" lang="fa">مدیریت آکادمی: فعال‌کردن دانشجو، ثبت‌نام‌ها و فضای ذخیره ویدیوهای آموزشی.</small></button><details class="uxadv"><summary>Advanced · پیشرفته</summary><button class="navbtn" data-nav="funnel"><span class="ic">🧲</span>Academy Funnel<small class="uxfa" dir="rtl" lang="fa">قیف جذب دانشجو: از کجا می‌آیند و چند نفرشان به ثبت‌نام در آکادمی می‌رسند.</small></button></details></details>
+    <details class="uxgrp"><summary><span>Content & Site</span><span class="uxgfa" dir="rtl" lang="fa">هرچه مردم در سایت می‌بینند: خانه‌ها، تورها، متن‌های سایت و خبرنامه.</span></summary><button class="navbtn" data-nav="listings"><span class="ic">🏠</span>Listings<small class="uxfa" dir="rtl" lang="fa">فهرست خانه‌ها، ساعت‌های بازدید هر خانه و عملکرد هر آگهی در سایت.</small></button>
+      <button class="navbtn" data-nav="tours"><span class="ic">🔄</span>Virtual Tours<small class="uxfa" dir="rtl" lang="fa">ساخت و ویرایش تور مجازی خانه‌ها؛ عکس‌های ۳۶۰ درجه و اتصال اتاق‌ها به هم.</small></button>
+      <button class="navbtn" data-nav="newsletter"><span class="ic">✉️</span>Newsletter<small class="uxfa" dir="rtl" lang="fa">مشترکین خبرنامه ایمیلی سایت؛ چه کسانی عضو شده‌اند و به چه زبانی.</small></button>
+      <button class="navbtn" data-nav="traffic"><span class="ic">📈</span>Traffic<small class="uxfa" dir="rtl" lang="fa">آمار بازدید سایت: هر روز چند نفر آمدند، کدام صفحه و کدام خانه را بیشتر دیدند.</small></button><details class="uxadv"><summary>Advanced · پیشرفته</summary><button class="navbtn sub" data-nav="site"><span class="ic">🧩</span>Site content<small class="uxfa" dir="rtl" lang="fa">متن‌ها و تنظیمات خود سایت: نام و ایمیل کسب‌وکار، ساعت بازدید و عکس و تیتر صفحه اصلی.</small></button>
+      <button class="navbtn" data-nav="reports"><span class="ic">📖</span>Reports &amp; handbook<small class="uxfa" dir="rtl" lang="fa">گزارش‌ساز، پرونده هر خانه و دفترچه راهنمای بازدید؛ برای آماده‌کردن سند و گزارش.</small></button></details></details>
+    <details class="uxgrp"><summary><span>Market</span><span class="uxgfa" dir="rtl" lang="fa">چشم بازار: فرصت‌های خرید و فروش و تحلیل بازار.</span></summary><button class="navbtn" data-nav="radar"><span class="ic">📡</span>Market Radar<small class="uxfa" dir="rtl" lang="fa">رادار بازار: خریدار و فروشنده‌های بازار را پیدا می‌کند و آن‌ها را با هم جفت می‌کند.</small></button>
+      <details class="uxadv"><summary>Advanced · پیشرفته</summary><button class="navbtn sub" data-nav="intel"><span class="ic">🔮</span>Intelligence<small class="uxfa" dir="rtl" lang="fa">تحلیل هوشمند بازار و سیستم: تصویر کلی همه‌چیز و پرسیدن سؤال تحلیلی از مغز سیستم.</small></button></details></details>
+    <details class="uxgrp"><summary><span>System & Health</span><span class="uxgfa" dir="rtl" lang="fa">موتورخانه: دستیار هوشمند، خودکارسازی، سلامت و امنیت سیستم؛ جزئیات فنی اینجاست.</span></summary><button class="navbtn" data-nav="brain"><span class="ic">🧠</span>Assistant<small class="uxfa" dir="rtl" lang="fa">دستیار هوشمند سیستم؛ از او سؤال بپرسید و آخرین خلاصه بازار و حافظه‌اش را ببینید.</small></button>
+      <button class="navbtn sub" data-nav="maintenance"><span class="ic">🛠</span>Maintenance<small class="uxfa" dir="rtl" lang="fa">بررسی سلامت سایت: همه چک‌ها را اجرا می‌کند و خرابی‌های ساده را خودش تعمیر می‌کند.</small></button>
+      <button class="navbtn sub" data-nav="briefings"><span class="ic">🌅</span>Briefings<small class="uxfa" dir="rtl" lang="fa">گزارش‌های آماده سیستم: خلاصه‌های امروز، حالت‌های کاری و تقویم هفت روز آینده در یک جا.</small></button></details>
+    <button class="navbtn" id="navOthersBtn" aria-expanded="false" aria-controls="navOthers"><span class="ic">🧰</span>Advanced tools <span id="navOthersCaret" style="margin-left:auto">▸</span><small class="uxfa" dir="rtl" lang="fa">ابزارهای فنی و کم‌کاربرد سیستم؛ فقط وقتی لازم شد بازشان کنید.</small></button>
     <div id="navOthers" hidden>
-      <button class="navbtn sub" data-nav="site"><span class="ic">🧩</span>Site content</button>
-      <button class="navbtn sub" data-nav="pipeline"><span class="ic">🗂</span>Pipeline</button>
-      <button class="navbtn sub" data-nav="maintenance"><span class="ic">🛠</span>Maintenance</button>
-      <button class="navbtn sub" data-nav="rules"><span class="ic">⚙️</span>Automation rules</button>
-      <button class="navbtn sub" data-nav="mailq"><span class="ic">📥</span>Held mail</button>
-      <button class="navbtn sub" data-nav="pastclients"><span class="ic">💛</span>Past clients</button>
-      <button class="navbtn sub" data-nav="systems"><span class="ic">🧠</span>Systems</button>
-      <button class="navbtn sub" data-nav="protection"><span class="ic">⚖️</span>Protection</button>
-      <button class="navbtn sub" data-nav="control"><span class="ic">🎯</span>Control</button>
-      <button class="navbtn sub" data-nav="briefings"><span class="ic">🌅</span>Briefings</button>
-      <button class="navbtn sub" data-nav="qa"><span class="ic">🧪</span>QA</button>
-      <button class="navbtn sub" data-nav="intel"><span class="ic">🔮</span>Intelligence</button>
-      <button class="navbtn sub" data-nav="its"><span class="ic">🛠️</span>IT Support</button>
+      <button class="navbtn sub" data-nav="pipeline"><span class="ic">🗂</span>Pipeline<small class="uxfa" dir="rtl" lang="fa">خط لوله خودکار سرنخ‌ها: هر سرنخ در چه مرحله‌ای است و سیستم با آن چه کرده است.</small></button>
+      <button class="navbtn sub" data-nav="rules"><span class="ic">⚙️</span>Automation rules<small class="uxfa" dir="rtl" lang="fa">قانون‌های خودکار: مثلاً وقتی سرنخ تازه آمد، سیستم خودش چه کاری انجام دهد.</small></button>
+      <button class="navbtn sub" data-nav="systems"><span class="ic">🧠</span>Systems<small class="uxfa" dir="rtl" lang="fa">وضعیت سیستم‌های پشت صحنه و فهرست خطاها و اتفاق‌های اخیر، از جمله منشی تلفنی.</small></button>
+      <button class="navbtn sub" data-nav="protection"><span class="ic">⚖️</span>Protection<small class="uxfa" dir="rtl" lang="fa">محافظت از سهمیه و سرویس‌ها: چقدر از سهمیه هر سرویس مانده و هر مسیر پشتیبان سالم است یا نه.</small></button>
+      <button class="navbtn sub" data-nav="control"><span class="ic">🎯</span>Control<small class="uxfa" dir="rtl" lang="fa">صندوق تأییدها و کنترل‌ها: کارهایی که منتظر تأیید شما هستند و مهلت پاسخ به سرنخ‌ها.</small></button>
+      <button class="navbtn sub" data-nav="qa"><span class="ic">🧪</span>QA<small class="uxfa" dir="rtl" lang="fa">نتایج تست‌های شبانه کیفیت؛ آیا سایت و چت هوشمند درست و دقیق جواب داده‌اند.</small></button>
+      <button class="navbtn sub" data-nav="its"><span class="ic">🛠️</span>IT Support<small class="uxfa" dir="rtl" lang="fa">پشتیبانی فنی: وضعیت سرویس‌ها، گفت‌وگو با پشتیبانی و کارت‌های هشدار و خطا.</small></button>
     </div>
     <div class="sp"></div>
     <a class="navbtn" href="https://ehrealtybc.com/" target="_blank" rel="noopener" style="text-decoration:none"><span class="ic">🌐</span>View website</a>
-    <button class="navbtn" data-nav="search"><span class="ic">🔍</span>Search</button>
+    <button class="navbtn" data-nav="search"><span class="ic">🔍</span>Search<small class="uxfa" dir="rtl" lang="fa">جست‌وجو در همه‌جای پنل؛ هر سرنخ، مشتری یا صفحه‌ای را با اسم پیدا کنید.</small></button>
     <button class="navbtn" id="logoutBtn"><span class="ic">🚪</span>Sign out</button>
   </aside>
 
   <main id="main">
     
     <section id="page-overview" hidden>
-      <div class="pagehead"><h1>Overview</h1><button class="ghost small" id="ovRefresh">Refresh</button></div>
+      <div class="pagehead"><h1>Overview</h1><p class="uxpagehelp" dir="rtl" lang="fa">داشبورد کلی: آمار سرنخ‌ها و معاملات، میز کار امروز، آخرین سرنخ‌ها و میانبرهای سریع.</p><button class="ghost small" id="ovRefresh">Refresh</button></div>
       <div class="stats">
         <div class="stat"><div class="n" id="stTotal">–</div><div class="l">Total leads</div></div>
         <div class="stat"><div class="n" id="stNew">–</div><div class="l">New leads</div></div>
@@ -293,7 +320,44 @@
         </div>
         <div class="hint">Everything on the website that changes — leads from the contact form and virtual tours — is managed right here. Page content and listings are updated by your developer (Muse) for now; full listing management arrives with the live MLS feed.</div>
       </div>
-      <div class="card" id="puPwaCard">
+<div class="card" id="ux2Panel">
+        <h2>⚡ Smart combined actions · کارهای ترکیبی هوشمند</h2>
+        <p class="uxfa" dir="rtl" lang="fa">کارهای چندمرحله‌ای را با یک دکمه انجام دهید؛ هر مرحله جداگانه نشان داده می‌شود و اگر مرحله‌ای خطا بدهد، زنجیره همان‌جا می‌ایستد و مسیر دستی قبلی همچنان باز است. انتشار و ارسال نهایی هیچ‌وقت خودکار نیست و فقط با ضربهٔ شما انجام می‌شود.</p>
+        <div class="ux2chain"><h3>C1 · Lead advance + follow-up</h3>
+          <label>Lead id <input id="ux2C1Lead" type="text"></label>
+          <label>Stage <select id="ux2C1Stage"><option value="">choose stage…</option><option value="new">new</option><option value="contacted">contacted</option><option value="viewing">viewing</option><option value="offer">offer</option><option value="closed">closed</option><option value="dropped">dropped</option></select></label>
+          <label>Contact email <input id="ux2C1Email" type="email"></label>
+          <label>Follow-up task <input id="ux2C1Task" type="text"></label>
+          <label>Due <input id="ux2C1Due" type="date"></label>
+          <button id="ux2C1Run" type="button">Run C1</button>
+          <ol id="ux2C1List"></ol><div id="ux2C1Note" role="status"></div>
+        </div>
+        <div class="ux2chain"><h3>C2 · Tour go-live (publish only on your tap)</h3>
+          <label>Listing id <input id="ux2C2Listing" type="text"></label>
+          <button id="ux2C2Run" type="button">Prepare C2</button>
+          <button id="ux2C2Tap" type="button" hidden>Publish tour live</button>
+          <ol id="ux2C2List"></ol><div id="ux2C2Note" role="status"></div>
+        </div>
+        <div class="ux2chain"><h3>C3 · Site check and safe repairs</h3>
+          <button id="ux2C3Run" type="button">Run C3 — check and safe repairs</button>
+          <ol id="ux2C3List"></ol><div id="ux2C3Note" role="status"></div><div id="ux2C3Out" class="mut"></div>
+        </div>
+        <div class="ux2chain"><h3>C4 · Market refresh + pulse</h3>
+          <button id="ux2C4Run" type="button">Run C4</button>
+          <ol id="ux2C4List"></ol><div id="ux2C4Note" role="status"></div><div id="ux2C4Out" class="mut"></div>
+        </div>
+        <div class="ux2chain"><h3>C5 · Newsletter draft (queues held mail only — never sends)</h3>
+          <p class="mut">This chain only queues a held mail item. Releasing / sending stays the existing manual Held-mail path — this chain never releases or sends.</p>
+          <label>To <input id="ux2C5To" type="email"></label>
+          <label>Name <input id="ux2C5Name" type="text"></label>
+          <label>Lang <input id="ux2C5Lang" type="text" value="en"></label>
+          <label>Subject <input id="ux2C5Subject" type="text"></label>
+          <label>Body <textarea id="ux2C5Body"></textarea></label>
+          <button id="ux2C5Run" type="button">Run C5 — queue held draft</button>
+          <ol id="ux2C5List"></ol><div id="ux2C5Note" role="status"></div><div id="ux2C5Out" class="mut"></div>
+        </div>
+      </div>
+            <div class="card" id="puPwaCard">
         <h2>📲 Portal app &amp; alerts</h2>
         <div id="puPushBody"><div class="empty">Loading…</div></div>
       </div>
@@ -318,7 +382,7 @@
         <button type="button" data-wslens="deals">🤝 Deals</button>
       </div>
       <div class="pagehead">
-        <div><h1>Leads</h1><div class="mut" id="leadCount"></div></div>
+        <div><h1>Leads</h1><p class="uxpagehelp" dir="rtl" lang="fa">جدول همه سرنخ‌هایی که از سایت آمده‌اند؛ با امکان افزودن دستی سرنخ و دیدن منبع هر کدام.</p><div class="mut" id="leadCount"></div></div>
         <div style="display:flex;gap:8px">
           <button class="small" id="addLeadToggle" type="button">＋ Add lead</button>
           <button class="ghost small" id="refreshBtn">Refresh</button>
@@ -387,7 +451,7 @@
     
     <section id="page-search" hidden>
       <div class="pagehead">
-        <div><h1>Search</h1><div class="mut">Everything in the portal — leads, people, listings and viewings, in one place.</div></div>
+        <div><h1>Search</h1><p class="uxpagehelp" dir="rtl" lang="fa">جست‌وجوی یکپارچه در کل پنل برای پیدا کردن سریع هر چیز، بدون گشتن در تب‌ها.</p><div class="mut">Everything in the portal — leads, people, listings and viewings, in one place.</div></div>
         <button class="ghost small" id="gsQuickBtn">Quick search (Ctrl+K)</button>
       </div>
       <div class="card">
@@ -432,7 +496,7 @@
         .seg button.on{background:#C9A24B;color:#0B0B0B;font-weight:700}
       </style>
       <div class="pagehead">
-        <div><h1>🧑‍💼 CRM</h1><div class="mut" id="crmCount">Every person in one place — accounts, leads, viewings, saved homes and searches merged by email</div></div>
+        <div><h1>🧑‍💼 CRM</h1><p class="uxpagehelp" dir="rtl" lang="fa">مدیریت رابطه با مشتری: فهرست افراد، تابلوی مراحل، جفت‌کردن‌ها و پیگیری‌های امروز.</p><div class="mut" id="crmCount">Every person in one place — accounts, leads, viewings, saved homes and searches merged by email</div></div>
         <button class="ghost small" id="crmRefresh">Refresh</button>
       </div>
       <div class="card" style="margin-bottom:14px">
@@ -507,7 +571,7 @@
     
     <section id="page-radar" hidden>
       <div class="pagehead">
-        <div><h1>Market Radar</h1><div class="mut" id="radarCount"></div></div>
+        <div><h1>Market Radar</h1><p class="uxpagehelp" dir="rtl" lang="fa">اسکن بازار: جفت‌های خریدار و فروشنده، نقشه تقاضا و تعادل تقاضا و عرضه در هر شهر و محله.</p><div class="mut" id="radarCount"></div></div>
         <button class="ghost small" id="radarRefresh">Refresh</button>
       </div>
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
@@ -583,7 +647,7 @@
     
     <section id="page-traffic" hidden>
       <div class="pagehead">
-        <div><h1>Site Traffic</h1><div class="mut">Last 14 days · counts only, no personal data stored</div></div>
+        <div><h1>Site Traffic</h1><p class="uxpagehelp" dir="rtl" lang="fa">ترافیک سایت: بازدید روزانه، محبوب‌ترین صفحه‌ها و پربازدیدترین خانه‌ها.</p><div class="mut">Last 14 days · counts only, no personal data stored</div></div>
         <button class="ghost small" id="statsRefresh">Refresh</button>
       </div>
       <div id="statsNote"></div>
@@ -625,7 +689,7 @@
         <button type="button" data-wslens="deals">🤝 Deals</button>
       </div>
       <div class="pagehead">
-        <div><h1>Viewing bookings</h1><div class="mut">Requested from listing pages — confirming queues the visitor a confirmation email; cancelling also removes the calendar event</div></div>
+        <div><h1>Viewing bookings</h1><p class="uxpagehelp" dir="rtl" lang="fa">رزروهای بازدید خانه: چه کسی، چه خانه‌ای و چه ساعتی؛ همان تقویم بازدیدها.</p><div class="mut">Requested from listing pages — confirming queues the visitor a confirmation email; cancelling also removes the calendar event</div></div>
         <button class="ghost small" id="vwRefresh">Refresh</button>
       </div>
       <div id="vwNote"></div>
@@ -644,7 +708,7 @@
         <button type="button" data-wslens="deals">🤝 Deals</button>
       </div>
       <div class="pagehead">
-        <div><h1>Calls</h1><div class="mut" id="callCount"></div></div>
+        <div><h1>Calls</h1><p class="uxpagehelp" dir="rtl" lang="fa">تماس‌ها و پیام‌ها: سابقه تماس، تنظیمات تلفن، پیامک و واتس‌اپ با مشتریان.</p><div class="mut" id="callCount"></div></div>
         <button class="ghost small" id="callRefresh">Refresh</button>
       </div>
       <div id="callBanner"></div>
@@ -678,7 +742,7 @@
         <button type="button" data-wslens="deals">🤝 Deals</button>
       </div>
       <div class="pagehead">
-        <div><h1>Deals</h1><div class="mut" id="dealCount"></div></div>
+        <div><h1>Deals</h1><p class="uxpagehelp" dir="rtl" lang="fa">معاملات در جریان و گزارش‌های قیمت‌گذاری مقایسه‌ای (CMA) برای هر معامله.</p><div class="mut" id="dealCount"></div></div>
         <div style="display:flex;gap:8px">
           <button class="ghost small" id="dealNewBtn">+ New deal</button>
           <button class="ghost small" id="dealRefresh">Refresh</button>
@@ -697,7 +761,7 @@
     
     <section id="page-listings" hidden>
       <div class="pagehead">
-        <div><h1>Listings</h1><div class="mut">Add, edit, hide or remove the homes shown on your website — changes go live immediately, no deploy needed. Built-in samples can be edited (your version replaces the sample), hidden, or restored.</div></div>
+        <div><h1>Listings</h1><p class="uxpagehelp" dir="rtl" lang="fa">خانه‌های روی سایت: ویرایش، ساعت‌های بازدید هر خانه و آمار عملکرد هر آگهی.</p><div class="mut">Add, edit, hide or remove the homes shown on your website — changes go live immediately, no deploy needed. Built-in samples can be edited (your version replaces the sample), hidden, or restored.</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-spruce" id="lstAdd">＋ Add listing</button><button class="ghost small" id="lstRefresh">Refresh</button></div>
       </div>
       <div id="lstEditor"></div>
@@ -717,7 +781,7 @@
     
     <section id="page-site" hidden>
       <div class="pagehead">
-        <div><h1>Site content &amp; settings</h1><div class="mut">Everything here appears on the live website within a minute of saving. Leave a field empty to keep the built-in default.</div></div>
+        <div><h1>Site content &amp; settings</h1><p class="uxpagehelp" dir="rtl" lang="fa">محتوا و تنظیمات سایت: برند و تماس، ساعت‌های بازدید، عکس و تیترهای صفحه اصلی؛ با ذخیره، روی سایت زنده می‌نشیند.</p><div class="mut">Everything here appears on the live website within a minute of saving. Leave a field empty to keep the built-in default.</div></div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Brand &amp; contact</h2>
@@ -725,16 +789,16 @@
           <label class="lf" for="st_brand"><span>Business name shown on the site</span><input id="st_brand" placeholder="EH REALTY" maxlength="60"></label>
           <label class="lf" for="st_email"><span>Public contact email</span><input id="st_email" placeholder="erfanbcrealestate@gmail.com" maxlength="80"></label>
           <label class="lf" for="st_phone"><span>Public phone (optional)</span><input id="st_phone" placeholder="604-…" maxlength="30"></label>
-          <label class="lf" for="st_rate"><span>Default mortgage rate (%) for calculators</span><input id="st_rate" type="number" min="0.5" max="15" step="0.01" placeholder="4.79"></label>
+          <label class="lf" for="st_rate"><span>Default mortgage rate (%) for calculators</span><small class="uxhelp" dir="rtl" lang="fa">یک عدد وارد کنید؛ فقط در همین بخش استفاده می‌شود.</small><input id="st_rate" type="number" min="0.5" max="15" step="0.01" placeholder="4.79"></label>
         </div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Viewing hours</h2>
         <div class="mut" style="margin-bottom:10px">The standard slots visitors can book on any listing (the availability editor above uses the same hours).</div>
         <div class="lfgrid">
-          <label class="lf" for="st_slotStart"><span>First slot</span><input id="st_slotStart" type="time"></label>
-          <label class="lf" for="st_slotEnd"><span>Last slot</span><input id="st_slotEnd" type="time"></label>
-          <label class="lf" for="st_slotStep"><span>Every (minutes, 5–120)</span><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
+          <label class="lf" for="st_slotStart"><span>First slot</span><small class="uxhelp" dir="rtl" lang="fa">یک ساعت انتخاب کنید؛ برنامهٔ زمانی همین بخش را تعیین می‌کند.</small><input id="st_slotStart" type="time"></label>
+          <label class="lf" for="st_slotEnd"><span>Last slot</span><small class="uxhelp" dir="rtl" lang="fa">یک ساعت انتخاب کنید؛ برنامهٔ زمانی همین بخش را تعیین می‌کند.</small><input id="st_slotEnd" type="time"></label>
+          <label class="lf" for="st_slotStep"><span>Every (minutes, 5–120)</span><small class="uxhelp" dir="rtl" lang="fa">یک عدد وارد کنید؛ فقط در همین بخش استفاده می‌شود.</small><input id="st_slotStep" type="number" min="5" max="120" step="5"></label>
         </div>
       </div>
       <div class="card">
@@ -742,7 +806,7 @@
         <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px">
           <div id="st_heroPreview" style="width:220px;height:110px;border-radius:8px;background:#e8e4da"></div>
           <div style="flex:1 1 260px">
-            <label class="lf"><span>Hero photo — upload a file</span><input type="file" id="st_heroFile" accept="image/*"></label>
+            <label class="lf"><span>Hero photo — upload a file</span><small class="uxhelp" dir="rtl" lang="fa">یک فایل از دستگاهتان انتخاب کنید؛ فقط برای همین بخش استفاده می‌شود.</small><input type="file" id="st_heroFile" accept="image/*"></label>
             <label class="lf" for="st_heroPhotoUrl" style="margin-top:8px"><span>…or a photo URL (https://)</span><input id="st_heroPhotoUrl" placeholder="https://…"></label>
             <label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="st_heroRemove" style="width:auto"> Use the built-in hero photo</label>
           </div>
@@ -784,7 +848,7 @@
     
     <section id="page-newsletter" hidden>
       <div class="pagehead">
-        <div><h1>Newsletter subscribers</h1><div class="mut">Everyone who signed up on the site, grouped by language — the monthly newsletter audience is taken from this list</div></div>
+        <div><h1>Newsletter subscribers</h1><p class="uxpagehelp" dir="rtl" lang="fa">فهرست مشترکین خبرنامه سایت، گروه‌بندی‌شده بر اساس زبان انتخابی هر مشترک.</p><div class="mut">Everyone who signed up on the site, grouped by language — the monthly newsletter audience is taken from this list</div></div>
         <button class="ghost small" id="nlRefresh">Refresh</button>
       </div>
       <div class="stats">
@@ -802,7 +866,7 @@
     
     <section id="page-pastclients" hidden>
       <div class="pagehead">
-        <div><h1>Past clients</h1><div class="mut">The Past-Client Club. The system PREPARES purchase-anniversary messages and yearly equity updates and lands them in Held mail for your review — nothing is ever sent from here, and no client gets more than one prepared touch per 60 days. Equity figures come from the same valuation engine as the public tool; when it cannot produce an honest estimate, the client is flagged “needs data” instead of being sent an invented number.</div></div>
+        <div><h1>Past clients</h1><p class="uxpagehelp" dir="rtl" lang="fa">فهرست مشتریان قبلی و باشگاه مشتریان قدیمی؛ افزودن مشتری قبلی هم از همین‌جاست.</p><div class="mut">The Past-Client Club. The system PREPARES purchase-anniversary messages and yearly equity updates and lands them in Held mail for your review — nothing is ever sent from here, and no client gets more than one prepared touch per 60 days. Equity figures come from the same valuation engine as the public tool; when it cannot produce an honest estimate, the client is flagged “needs data” instead of being sent an invented number.</div></div>
         <button class="ghost small" id="pcRefresh">Refresh</button>
       </div>
       <div class="card">
@@ -849,7 +913,7 @@
     
     <section id="page-mailq" hidden>
       <div class="pagehead">
-        <div><h1>Held mail</h1><div class="mut">Every email the system has queued but NOT sent — agent drafts, follow-ups, reminders. Nothing here leaves until you release it — Release sends via EH Realty mail (news@ehrealtybc.com; Academy invites send from academy@ehrealtybc.com) after a fresh do-not-contact / ban / gate re-check at send time; a record that fails re-validation stays held with the reason shown. “Mark sent” only records mail you already sent outside the platform. Review the full text, edit a draft (your save re-runs the compliance check), discard what should never go out.</div></div>
+        <div><h1>Held mail</h1><p class="uxpagehelp" dir="rtl" lang="fa">صف ایمیل‌های نگه‌داشته‌شده که هنوز ارسال نشده‌اند و منتظر بررسی شما هستند.</p><div class="mut">Every email the system has queued but NOT sent — agent drafts, follow-ups, reminders. Nothing here leaves until you release it — Release sends via EH Realty mail (news@ehrealtybc.com; Academy invites send from academy@ehrealtybc.com) after a fresh do-not-contact / ban / gate re-check at send time; a record that fails re-validation stays held with the reason shown. “Mark sent” only records mail you already sent outside the platform. Review the full text, edit a draft (your save re-runs the compliance check), discard what should never go out.</div></div>
         <button class="ghost small" id="mqRefresh">Refresh</button>
       </div>
       <div class="card"><div id="mqBody"><div class="empty">Loading…</div></div></div>
@@ -858,7 +922,7 @@
     
     <section id="page-academy" hidden>
       <div class="pagehead">
-        <div><h1>Academy</h1><div class="mut">EH REALTY ACADEMY enrolments — activate student profiles, set access windows (standard default 6 months), extend, block, reset progress. Access closes automatically at the end of the window; status is computed live from the stored end date.</div></div>
+        <div><h1>Academy</h1><p class="uxpagehelp" dir="rtl" lang="fa">مدیریت آکادمی آموزشی: فعال‌سازی دانشجو و وضعیت فضای ذخیره ویدیوها در هر دو مخزن.</p><div class="mut">EH REALTY ACADEMY enrolments — activate student profiles, set access windows (standard default 6 months), extend, block, reset progress. Access closes automatically at the end of the window; status is computed live from the stored end date.</div></div>
         <button class="ghost small" id="acRefresh">Refresh</button>
       </div>
       <div class="ac-stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
@@ -890,16 +954,16 @@
       </div>
       <div class="card"><div id="acBody"><div class="empty">Loading…</div></div><div id="acMore" style="margin-top:10px"></div></div>
       <div class="card" id="acDrawer" hidden></div>
-      <div class="card" id="acB2Card">
+      <details class="uxadvfold"><summary>Advanced · ذخیره‌سازی ویدیو (B2) · پیشرفته</summary><div class="card" id="acB2Card">
         <h2>Video storage (B2)</h2>
         <div class="mut">Lesson videos are stored in the private Backblaze B2 bucket <b>eh-realty-academy-videos</b>. Both credential parts must be stored on the worker before uploads and playback can run. Each part can be stored only once and is never displayed again.</div>
         <div id="acB2Body" style="margin-top:10px"><div class="empty">Loading…</div></div>
-      </div>
-      <div class="card" id="acR2Card">
+      </div></details>
+      <details class="uxadvfold"><summary>Advanced · ذخیره‌سازی ویدیو (R2) · پیشرفته</summary><div class="card" id="acR2Card">
         <h2>Video storage (R2 — personal)</h2>
         <div class="mut">The newest lesson videos are stored in the private Cloudflare R2 bucket <b>eh-realty-academy-videos</b> in the personal account and read back over the S3 API. Store a READ-ONLY R2 token pair here (Access Key ID + Secret Access Key, scoped to that one bucket). Each part can be stored only once and is never displayed again.</div>
         <div id="acR2Body" style="margin-top:10px"><div class="empty">Loading…</div></div>
-      </div>
+      </div></details>
       <div class="card" id="acVideoCard">
         <h2>Video playback</h2>
         <div class="mut">Lesson videos play through signed, short-lived playback tokens. Playback stays off until the token-signing secret is stored on the worker — enabling it here generates that secret on the worker itself; nothing is typed, pasted or displayed, and it can be enabled only once.</div>
@@ -925,7 +989,7 @@
     
     <section id="page-maintenance" hidden>
       <div class="pagehead">
-        <div><h1>Site maintenance</h1><div class="mut">Health, SEO and weight checks for every page, service status, and safe data repairs — runs automatically every night at midnight, or on demand here. Each run also measures site speed and clears + rebuilds the worker caches.</div></div>
+        <div><h1>Site maintenance</h1><p class="uxpagehelp" dir="rtl" lang="fa">نگهداری سایت: اجرای همه بررسی‌ها، تعمیرهای انجام‌شده و سابقه اجراهای قبلی.</p><div class="mut">Health, SEO and weight checks for every page, service status, and safe data repairs — runs automatically every night at midnight, or on demand here. Each run also measures site speed and clears + rebuilds the worker caches.</div></div>
         <button class="btn-spruce small" id="mtRun">Run maintenance now</button>
       </div>
       <div id="mtSpeed"></div>
@@ -948,7 +1012,7 @@
     
     <section id="page-systems" hidden>
       <div class="pagehead">
-        <div><h1>🧠 Systems</h1><div class="mut">Executive Brain board — every system this platform runs, its live status, and the latest incidents. Read-only; refreshes when opened.</div></div>
+        <div><h1>🧠 Systems</h1><p class="uxpagehelp" dir="rtl" lang="fa">سیستم‌های پشت صحنه: وضعیت کلی، بیست خطای اخیر و مشخصات منشی تلفنی هوشمند.</p><div class="mut">Executive Brain board — every system this platform runs, its live status, and the latest incidents. Read-only; refreshes when opened.</div></div>
         <button class="ghost small" id="sysRefresh">Refresh</button>
       </div>
       <div id="sysTick"></div>
@@ -961,7 +1025,7 @@
     
     <section id="page-protection" hidden>
       <div class="pagehead">
-        <div><h1>⚖️ Protection</h1><div class="mut">Executive Brain protection — quota weather, standing approvals and the consent ledger. Refreshes when opened.</div></div>
+        <div><h1>⚖️ Protection</h1><p class="uxpagehelp" dir="rtl" lang="fa">هواشناسی سهمیه‌ها، آزمودن مسیرهای پشتیبان مغز سیستم و آماده‌سازی درگاه‌های ارتباطی.</p><div class="mut">Executive Brain protection — quota weather, standing approvals and the consent ledger. Refreshes when opened.</div></div>
         <button class="ghost small" id="protRefresh">Refresh</button>
       </div>
       <div class="card"><h2>Quota Weather</h2><div id="protQuota"><div class="empty">Loading…</div></div></div>
@@ -994,7 +1058,7 @@
     
     <section id="page-control" hidden>
       <div class="pagehead">
-        <div><h1>🎯 Control</h1><div class="mut">Executive Brain control — one approval inbox over every held surface, no-cold-lead SLA clocks, and the promise ledger. Approving here runs the surface's own release path (EB-2 compliance gates and the WhatsApp 24h law included). Refreshes when opened.</div></div>
+        <div><h1>🎯 Control</h1><p class="uxpagehelp" dir="rtl" lang="fa">کنترل و تأیید: صندوق کارهای منتظر تأیید، مهلت نادیده‌نماندن هیچ سرنخی و پنجره‌های ۲۴ ساعته واتس‌اپ.</p><div class="mut">Executive Brain control — one approval inbox over every held surface, no-cold-lead SLA clocks, and the promise ledger. Approving here runs the surface's own release path (EB-2 compliance gates and the WhatsApp 24h law included). Refreshes when opened.</div></div>
         <button class="ghost small" id="ctlRefresh">Refresh</button>
       </div>
       <div class="card"><h2>Approval Inbox</h2>
@@ -1025,7 +1089,7 @@
     
     <section id="page-briefings" hidden>
       <div class="pagehead">
-        <div><h1>🌅 Briefings</h1><div class="mut">Executive Brain briefings &amp; memory — Persian morning/evening briefings (facts first, model prose only as a decorative intro), owner modes, the merged calendar, and the decision log (capture only). Refreshes when opened.</div></div>
+        <div><h1>🌅 Briefings</h1><p class="uxpagehelp" dir="rtl" lang="fa">بریفینگ‌های سیستم: گزارش‌های امروز، حالت‌های کاری مالک و تقویم ادغام‌شده هفت روز آینده.</p><div class="mut">Executive Brain briefings &amp; memory — Persian morning/evening briefings (facts first, model prose only as a decorative intro), owner modes, the merged calendar, and the decision log (capture only). Refreshes when opened.</div></div>
         <button class="ghost small" id="brfRefresh">Refresh</button>
       </div>
       <div class="card"><h2 dir="rtl" style="text-align:right">گزارش‌های امروز</h2>
@@ -1059,7 +1123,7 @@
     
     <section id="page-qa" hidden>
       <div class="pagehead">
-        <div><h1>🧪 QA</h1><div class="mut">Executive Brain quality assurance — the nightly golden set for the site chat, the planted-error Critic test, invariant &amp; provenance scans, the prompt-injection shield and the fairness guard. Detection and reporting only: EB-5 never auto-fixes, auto-sends or changes a score or draft. Refreshes when opened.</div></div>
+        <div><h1>🧪 QA</h1><p class="uxpagehelp" dir="rtl" lang="fa">تضمین کیفیت: آخرین اجرای شبانه، مجموعه طلایی تست چت سایت و تست خطای کاشته‌شده برای منتقد.</p><div class="mut">Executive Brain quality assurance — the nightly golden set for the site chat, the planted-error Critic test, invariant &amp; provenance scans, the prompt-injection shield and the fairness guard. Detection and reporting only: EB-5 never auto-fixes, auto-sends or changes a score or draft. Refreshes when opened.</div></div>
         <button class="ghost small" id="qaRefresh">Refresh</button>
       </div>
       <div class="card"><h2>Latest nightly run</h2>
@@ -1106,7 +1170,7 @@
     
     <section id="page-intel" hidden>
       <div class="pagehead">
-        <div><h1>🔮 Intelligence</h1><div class="mut">Executive Brain intelligence — identity resolution, dossiers, Ask the Brain, voice commands, the weekly market read, privacy &amp; retention, insights, the opportunity radar, Day-1 Launch Control and the flight simulator. Nothing here sends anything externally; model calls ride the shared EB-7 daily cap. Refreshes when opened.</div></div>
+        <div><h1>🔮 Intelligence</h1><p class="uxpagehelp" dir="rtl" lang="fa">لایه تحلیل: دوقلوی دیجیتال کل سیستم، پرسش از مغز سیستم و خوشه‌های هویتی مشتریان.</p><div class="mut">Executive Brain intelligence — identity resolution, dossiers, Ask the Brain, voice commands, the weekly market read, privacy &amp; retention, insights, the opportunity radar, Day-1 Launch Control and the flight simulator. Nothing here sends anything externally; model calls ride the shared EB-7 daily cap. Refreshes when opened.</div></div>
         <button class="ghost small" id="intelRefresh">Refresh</button>
       </div>
       <div class="card"><h2>🪞 Digital Twin — the whole system at a glance</h2>
@@ -1163,7 +1227,7 @@
     
     <section id="page-its" hidden>
       <div class="pagehead">
-        <div><h1>🛠️ IT Support</h1><div class="mut">Executive Brain IT support for the <b>site</b>, <b>Academy</b> and <b>receptionist</b> surfaces. Diagnosis is grounded in live probes and the runbook — never guesses. Fixes are allow-listed only: dry-run preview → Critic cross-check → Digital-Twin shadow test → your approval → execute → automatic re-probe verification, all ledger-logged. Level 3 infra hands stay OFF until cfg:itops is provisioned. The security module can only harden or observe — it can never loosen anything. Model calls run on the Brain pools only, under EB-8's own daily cap.</div></div>
+        <div><h1>🛠️ IT Support</h1><p class="uxpagehelp" dir="rtl" lang="fa">پشتیبانی فنی: وضعیت سرویس‌ها، گفت‌وگوی پشتیبانی و کارت‌های پیشگیرانه و خطاها.</p><div class="mut">Executive Brain IT support for the <b>site</b>, <b>Academy</b> and <b>receptionist</b> surfaces. Diagnosis is grounded in live probes and the runbook — never guesses. Fixes are allow-listed only: dry-run preview → Critic cross-check → Digital-Twin shadow test → your approval → execute → automatic re-probe verification, all ledger-logged. Level 3 infra hands stay OFF until cfg:itops is provisioned. The security module can only harden or observe — it can never loosen anything. Model calls run on the Brain pools only, under EB-8's own daily cap.</div></div>
         <button class="ghost small" id="itsRefresh">Refresh</button>
       </div>
       <div class="card"><h2>Status</h2>
@@ -1244,7 +1308,7 @@
 
     
     <section id="page-tours" hidden>
-      <div class="pagehead"><h1>Virtual Tours</h1><button class="ghost small" id="tourRefresh">Refresh</button></div>
+      <div class="pagehead"><h1>Virtual Tours</h1><p class="uxpagehelp" dir="rtl" lang="fa">ویرایشگر تور مجازی: بارگذاری عکس ۳۶۰، نام اتاق‌ها، اتصال اتاق‌ها و فعال‌کردن تور روی سایت.</p><button class="ghost small" id="tourRefresh">Refresh</button></div>
       <div class="steps"><span>1 · Pick a listing</span><span>2 · Upload 360° photos</span><span>3 · Name the rooms</span><span>4 · Link rooms with hotspots</span><span>5 · Turn it on &amp; save</span></div>
 
       <div class="card">
@@ -1310,7 +1374,7 @@
     </section>
 
     <section id="page-today">
-      <div class="pagehead"><h1>Today</h1><button class="ghost small" id="puTodayRefresh">Refresh</button></div>
+      <div class="pagehead"><h1>Today</h1><p class="uxpagehelp" dir="rtl" lang="fa">صفحه شروع روز: بازدیدهای امروز و فردا، سرنخ‌های داغ و پیگیری‌های سررسیدشده.</p><button class="ghost small" id="puTodayRefresh">Refresh</button></div>
       <div id="puAttention"></div>
       <div class="pu-grid">
         <div class="card"><h2>🗓 Viewings — today &amp; tomorrow</h2><div id="puTViewings"><div class="empty">Loading…</div></div></div>
@@ -1327,7 +1391,7 @@
     </section>
 
     <section id="page-brain" hidden>
-      <div class="pagehead"><h1>🧠 Assistant</h1><span class="pu-mini" id="pbStatus">…</span></div>
+      <div class="pagehead"><h1>🧠 Assistant</h1><p class="uxpagehelp" dir="rtl" lang="fa">دستیار و مغز سیستم: گفت‌وگو با دستیار، حافظه مغز و آخرین خلاصه بازار.</p><span class="pu-mini" id="pbStatus">…</span></div>
       <div id="pbPredAcc" class="pu-mini" style="margin:-8px 0 12px"></div>
       <div class="card">
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
@@ -1353,7 +1417,7 @@
     </section>
 
     <section id="page-pipeline" hidden>
-      <div class="pagehead"><h1>Lead pipeline</h1><button class="ghost small" id="puPipeRefresh">Refresh</button></div>
+      <div class="pagehead"><h1>Lead pipeline</h1><p class="uxpagehelp" dir="rtl" lang="fa">خط لوله خودکار پردازش سرنخ‌ها؛ با تابلوی دستی مشتریان در بخش سرنخ‌ها فرق دارد و فنی‌تر است.</p><button class="ghost small" id="puPipeRefresh">Refresh</button></div>
       <div class="card"><div class="pu-filters">
         <label>Temperature <select id="puFTemp"><option value="">All</option><option value="hot">🔥 Hot</option><option value="warm">🌤 Warm</option><option value="cold">❄️ Cold</option></select></label>
         <label>Source <select id="puFSource"><option value="">All sources</option></select></label>
@@ -1367,7 +1431,7 @@
     </section>
 
     <section id="page-rules" hidden>
-      <div class="pagehead"><h1>Automation rules</h1><button class="ghost small" id="puRulesRefresh">Refresh</button></div>
+      <div class="pagehead"><h1>Automation rules</h1><p class="uxpagehelp" dir="rtl" lang="fa">قانون‌های خودکار شما: تعریف قانون تازه و دیدن اینکه هر قانون اخیراً کی و چرا اجرا شده است.</p><button class="ghost small" id="puRulesRefresh">Refresh</button></div>
       <div class="card"><h2>Your rules</h2><div id="puRulesList"><div class="empty">Loading…</div></div>
       <div class="hint">Rules run inside the platform automation cycle, after the built-in alerts + reminders, and fire at most once per target. “Queue a draft” queues HELD mail. Enabling a rule does not replay the past: past events are baselined when it is switched on — a “Lead went cold” rule nudges only leads that cross the cold threshold within an hour before enabling or later, not the whole cold list. Agent-written emails (Assistant → prepare_email) are released ONLY when BOTH a business sender identity is configured AND the governing rule's 📤 Auto-send is ON — both default off, so everything stays held for your approval.</div></div>
       <div class="card"><h2 id="puRuleFormTitle">Add a rule</h2>
@@ -1386,7 +1450,7 @@
     </section>
 
     <section id="page-reports" hidden>
-      <div class="pagehead"><h1>Reports &amp; handbook</h1></div>
+      <div class="pagehead"><h1>Reports &amp; handbook</h1><p class="uxpagehelp" dir="rtl" lang="fa">پرونده خانه‌ها، گزارش‌ساز و دفترچه راهنمای بازدید برای کار روزمره معامله.</p></div>
       <div class="card"><h2>📁 Listing files</h2>
         <div class="pu-filters">
           <label>Listing <select id="puFileMls"></select></label>
@@ -1424,7 +1488,7 @@
     </section>
     <section id="page-funnel" hidden>
       <div class="card">
-        <h2>🧲 Academy lead funnel</h2>
+        <h2>🧲 Academy lead funnel</h2><p class="uxpagehelp" dir="rtl" lang="fa">قیف سرنخ آکادمی: مسیر آمدن علاقه‌مندان تا ثبت‌نام، مرحله به مرحله.</p>
         <p class="mut">Lead-magnet intake → double opt-in → study sequence + monthly market stats. Sends stay DARK until the mailing address is set (CASL) and the licence-day gates open.</p>
         <div id="fnCounters" class="hint">Loading…</div>
         <div id="fnConfig" style="margin-top:10px"></div>
@@ -1553,7 +1617,9 @@
     }
     signOut();
   }
-  window.__ehSessionExpired = sessionExpired; // R5-P1-P08: bridge so the boot script's api2 can delegate 401s to the one session-expired flow (sessionExpired itself is closure-private to this IIFE)
+  window.__ehSessionExpired = sessionExpired;
+  window.__ehCacheClear = cacheClear; // PORTAL-UX-2 FOLD 2 (M1): the ux2 chains clear the portal cache after every write through this bridge
+  window.__ehReload = { desk: loadDesk, leads: loadLeads, tours: loadTourList, maint: loadMaint, stats: loadStats, newsletter: loadNewsletter, radar: loadRadar, mailq: loadMailq, overview: loadOverview }; // PORTAL-UX-2 FOLD 2 (H2): the ux2 chains refresh the visible page through the portal's own loaders // R5-P1-P08: bridge so the boot script's api2 can delegate 401s to the one session-expired flow (sessionExpired itself is closure-private to this IIFE)
   function rawFetch(base, path, opts){
     opts = opts || {};
     opts.headers = Object.assign({}, opts.headers || {});
@@ -3065,13 +3131,14 @@
     ["overview","leads","crm","search","tours","listings","site","radar","traffic","viewings","newsletter","maintenance","calls","deals","today","pipeline","rules","reports","brain","mailq","academy","funnel","pastclients","systems","protection","control","briefings","qa","intel","its"].forEach(function(p){
       $("page-" + p).hidden = p !== page;
     });
-    if (["site", "pipeline", "maintenance", "rules", "mailq", "pastclients", "systems", "protection", "control", "briefings", "qa", "intel", "its"].indexOf(page) !== -1) navOthersOpen(true);
+    if (["pipeline", "rules", "systems", "protection", "control", "qa", "its"].indexOf(page) !== -1) navOthersOpen(true); // PORTAL-UX-2 FOLD 2 (M7): navOthers holds ONLY these pages — site/maintenance/mailq/pastclients/briefings/intel moved into the regrouped <details> groups and are removed from this list
     var navKey = (page === "leads" || page === "crm" || page === "viewings" || page === "calls" || page === "deals") ? "workspace" : page;
     Array.prototype.forEach.call(document.querySelectorAll(".navbtn[data-nav]"), function(b){
       var on = b.getAttribute("data-nav") === navKey;
       b.classList.toggle("on", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); 
     });
+    Array.prototype.forEach.call(document.querySelectorAll(".navbtn[data-nav].on"), function(b){ var d = b.closest ? b.closest("details") : null; if (d) d.open = true; }); // PORTAL-UX-2 FOLD 2 (M7): open the <details> group that actually holds the active button
     if (typeof pbStopSpeak === "function") pbStopSpeak(); 
     if (page === "overview") loadOverview();
     if (page === "today") { puLoadToday(); loadTodayDeals(); }
@@ -8790,6 +8857,279 @@
   var puRetryN = 0;
   setInterval(function () { if (puState) { puRetryN = 0; return; } if (puRetryN >= 5) return; if (document.getElementById("puPushBody") && tok()) { puRetryN++; puRenderPush(); } }, 4000);
 })();
+</script>
+<script>
+(function(){
+"use strict";
+var API="https://api.ehrealtybc.com";
+var TOUR="https://seller-api.erfanbillion.workers.dev";
+// PORTAL-UX-2 FIX FOLD 2. The portal's existing api() helper is
+// closure-private inside the main inline script, so this block keeps its
+// own fetch helper reading the same token (sessionStorage admin_token),
+// but it now mirrors the portal's own rawFetch contract:
+//  - M2: a 401 hands over to window.__ehSessionExpired (the portal's one
+//    session-expired flow, bridged by the main script), and every
+//    request carries a 30 s abort timeout so a hung request releases
+//    its button instead of wedging it forever.
+//  - L3: success requires a JSON body with ok:true; a server reason in
+//    d.error is surfaced, never discarded; a non-JSON 200 is a failure.
+//    Errors are classified by kind: "reject" (a definitive 4xx answer —
+//    the write did NOT land), "server" (5xx), "network", "timeout" and
+//    "badbody" (outcome unknown — the write may have landed).
+//  - M1: after EVERY write (non-GET) settles — success OR failure — the
+//    portal cache is cleared through window.__ehCacheClear, so a screen
+//    the owner returns to re-reads instead of showing stale data.
+//  - H2: refresh steps also call the portal's own page loaders through
+//    window.__ehReload, so the visible page actually updates.
+function ux2Tok(){try{return sessionStorage.getItem("admin_token")||"";}catch(e){return "";}}
+function ux2TimeoutMs(){try{var v=window.__ux2TimeoutMs;if(v)return v|0;}catch(e){}return 30000;}
+function ux2CacheClear(){try{if(window.__ehCacheClear)window.__ehCacheClear();}catch(e){}}
+function ux2Reload(name){try{var m=window.__ehReload;if(m&&typeof m[name]==="function")m[name]();}catch(e){}}
+function ux2Fetch(base,path,opts){
+  opts=opts||{};var method=opts.method||"GET";var isWrite=method!=="GET";
+  var h={};var t=ux2Tok();if(t)h["Authorization"]="Bearer "+t;
+  var ctl=null;try{if(typeof AbortController!=="undefined")ctl=new AbortController();}catch(e){}
+  var init={method:method,headers:h};if(ctl)init.signal=ctl.signal;
+  if(opts.body!==undefined){h["Content-Type"]="application/json";init.body=typeof opts.body==="string"?opts.body:JSON.stringify(opts.body);}
+  var fetchP=fetch(base+path,init).then(function(r){
+    if(r.status===401){
+      try{if(window.__ehSessionExpired)window.__ehSessionExpired();}catch(e){}
+      var ea=new Error("HTTP 401 "+path+" — session expired, sign in again");ea.status=401;ea.kind="auth";throw ea;
+    }
+    return r.text().then(function(txt){
+      var d=null,parsed=false;try{d=txt?JSON.parse(txt):null;parsed=true;}catch(e){}
+      if(!r.ok){
+        var em=(d&&typeof d.error==="string"&&d.error)?d.error:("HTTP "+r.status+" "+path);
+        var er=new Error(em);er.status=r.status;er.kind=r.status>=500?"server":"reject";throw er;
+      }
+      if(!parsed){var eb=new Error("Response was not JSON ("+path+") — outcome unknown");eb.status=r.status;eb.kind="badbody";throw eb;}
+      if(!d||d.ok!==true){
+        var e3=new Error((d&&typeof d.error==="string"&&d.error)?d.error:("API did not confirm success ("+path+")"));
+        e3.status=r.status;e3.kind="reject";throw e3;
+      }
+      return d;
+    });
+  },function(fe){
+    var en=new Error("Network error ("+path+") — outcome unknown");en.kind="network";throw en;
+  });
+  var raced=new Promise(function(res,rej){
+    var to=setTimeout(function(){
+      if(ctl){try{ctl.abort();}catch(e){}}
+      var et=new Error("Request timed out after 30s ("+path+") — outcome unknown");et.kind="timeout";rej(et);
+    },ux2TimeoutMs());
+    fetchP.then(function(d){clearTimeout(to);res(d);},function(e){clearTimeout(to);rej(e);});
+  });
+  if(isWrite){
+    raced=raced.then(function(d){ux2CacheClear();return d;},function(e){ux2CacheClear();throw e;});
+  }
+  return raced;
+}
+function ux2El(id){return document.getElementById(id);}
+// Generic sequential runner: no retries, stops on first failure, marks
+// every step done/failed/pending in the chain's <ol>, and reports exactly
+// which steps completed and which remain. L2 (fold 2): step numbering
+// counts from the list's EXISTING length (prepare steps included), so an
+// appended publish run numbers its steps 3,4,5,6 — never "step 3" for
+// the fifth item. The failing error is kept on listEl._ux2Err so chains
+// can word their notes by error kind (M3/M5).
+function ux2Run(listEl,noteEl,btn,steps,append){
+  if(btn&&btn.disabled)return Promise.resolve(false);
+  if(!append)listEl.innerHTML="";
+  listEl._ux2Err=null;listEl._ux2FailedAt=-1;
+  var start=listEl.children.length;
+  var priorLabels=[];
+  if(append){for(var pi=0;pi<listEl.children.length;pi++)priorLabels.push(listEl.children[pi].textContent.replace(/ — .*$/,""));}
+  var items=steps.map(function(s,i){var li=document.createElement("li");li.textContent=s.label+" — pending";li.setAttribute("data-ux2-state","pending");listEl.appendChild(li);return li;});
+  if(btn)btn.disabled=true;
+  var chain=Promise.resolve();var failedAt=-1;
+  steps.forEach(function(s,i){chain=chain.then(function(){
+    if(failedAt>=0)return;
+    items[i].textContent=s.label+" — running";items[i].setAttribute("data-ux2-state","running");
+    var p;try{p=s.run();}catch(e){p=Promise.reject(e);}
+    return Promise.resolve(p).then(function(){items[i].textContent=s.label+" — done";items[i].setAttribute("data-ux2-state","done");},
+      function(err){failedAt=i;listEl._ux2Err=err||null;listEl._ux2FailedAt=start+i;items[i].textContent=s.label+" — failed ("+(err&&err.message?err.message:"error")+")";items[i].setAttribute("data-ux2-state","failed");});
+  });});
+  return chain.then(function(){
+    if(btn)btn.disabled=false;
+    if(failedAt>=0){
+      var done=priorLabels.concat(steps.slice(0,failedAt).map(function(s){return s.label;}));
+      var rest=steps.slice(failedAt).map(function(s){return s.label;});
+      noteEl.textContent="Stopped at step "+(start+failedAt+1)+". Completed: "+(done.join("; ")||"none")+". Remaining: "+rest.join("; ")+". Completed steps stand (they are the same calls you would have made manually). No step was retried. The manual path is still available — every original control works as before.";
+      return false;
+    }
+    noteEl.textContent="All steps completed.";
+    return true;
+  });
+}
+function ux2Bind(){
+  // ---------------- C1 — Lead advance + follow-up ----------------
+  var b1=ux2El("ux2C1Run");if(b1)b1.addEventListener("click",function(){
+    var id=ux2El("ux2C1Lead").value.trim(),stage=ux2El("ux2C1Stage").value,email=ux2El("ux2C1Email").value.trim(),text=ux2El("ux2C1Task").value.trim(),due=ux2El("ux2C1Due").value;
+    // M3 + M4 (fold 2): validate EVERY field BEFORE the first write.
+    // The stage select defaults to an empty "choose stage" option, so a
+    // follow-up can never silently move a lead back to "new".
+    var missing=[];
+    if(!id)missing.push("lead id");
+    if(!stage)missing.push("stage (choose one)");
+    if(!email)missing.push("contact email");
+    if(!text)missing.push("follow-up task");
+    if(!due)missing.push("due date");
+    if(missing.length){
+      var l0=ux2El("ux2C1List");if(l0)l0.innerHTML="";
+      ux2El("ux2C1Note").textContent="Nothing was written — fill in first: "+missing.join(", ")+". C1 checks every field before its first write, so no stage was changed and no task was created.";
+      return;
+    }
+    var list1=ux2El("ux2C1List");
+    ux2Run(list1,ux2El("ux2C1Note"),b1,[
+      {label:"Update lead stage",run:function(){return ux2Fetch(API,"/api/leads/"+encodeURIComponent(id),{method:"PATCH",body:{stage:stage}});}},
+      {label:"Create follow-up task",run:function(){return ux2Fetch(API,"/api/admin/tasks",{method:"POST",body:{email:email,text:text,due:due}});}},
+      {label:"Refresh desk",run:function(){return ux2Fetch(API,"/api/admin/desk",{}).then(function(d){ux2Reload("desk");ux2Reload("leads");return d;});}}
+    ]).then(function(ok){
+      if(ok)return;
+      var lis=list1.children,fi=-1;
+      for(var i=0;i<lis.length;i++){if(lis[i].getAttribute("data-ux2-state")==="failed"){fi=i;break;}}
+      var err=list1._ux2Err;
+      if(fi===2){ux2El("ux2C1Note").textContent="saved, refresh failed: the lead stage and the follow-up task were saved, but the desk refresh (step 3) failed. Check the tasks list before running C1 again — running it again would create a duplicate follow-up task.";}
+      else if(fi===1){
+        // M3 (fold 2): the "may have landed" warning is kept ONLY for
+        // network errors, timeouts and 5xx — never for a 4xx rejection,
+        // where the server definitively refused the write.
+        if(err&&err.kind==="reject"){ux2El("ux2C1Note").textContent="The follow-up task was rejected by the server ("+err.message+") — it did NOT land, and no duplicate exists. Fix the problem and run C1 again. Completed: Update lead stage. Remaining: Create follow-up task; Refresh desk.";}
+        else{ux2El("ux2C1Note").textContent="The follow-up task request may have landed on the server even though its response failed. Check the tasks list before running C1 again — do not rerun blindly, or you may create a duplicate task. Completed: Update lead stage. Remaining: Create follow-up task (only if it is not already there); Refresh desk.";}
+      }
+    });
+  });
+  // ---------------- C2 — Tour go-live (tap-gated) ----------------
+  // C1 (fold 2, CRITICAL): listing ID and tour live in a PER-RUN local
+  // capture (prep / run), never in shared module state. While a publish
+  // is in flight, Prepare and the listing input are disabled; a second
+  // Prepare during the flight is refused outright. The PUT a run sends
+  // can only ever carry its own run's listing and rooms.
+  var ux2C2Prep=null,ux2C2Publishing=false;
+  var b2=ux2El("ux2C2Run"),tap2=ux2El("ux2C2Tap"),in2=ux2El("ux2C2Listing");
+  if(in2)in2.addEventListener("input",function(){
+    // L1 (fold 2): editing the listing ID after Prepare hides Publish.
+    ux2C2Prep=null;if(tap2)tap2.hidden=true;
+  });
+  if(b2)b2.addEventListener("click",function(){
+    if(ux2C2Publishing){ux2El("ux2C2Note").textContent="A publish is in flight — wait for it to finish before preparing another tour.";return;}
+    var lid=in2.value.trim();
+    if(!lid){ux2El("ux2C2Note").textContent="Nothing was fetched — enter a listing id first.";return;}
+    var prep={listing:lid,tour:null};
+    ux2C2Prep=prep;
+    if(tap2)tap2.hidden=true;
+    ux2Run(ux2El("ux2C2List"),ux2El("ux2C2Note"),b2,[
+      {label:"Fetch tour",run:function(){return ux2Fetch(TOUR,"/api/admin/tour?listingId="+encodeURIComponent(prep.listing),{}).then(function(d){prep.tour=(d&&d.tour)||null;});}},
+      {label:"Validate tour has rooms",run:function(){if(!prep.tour||!prep.tour.rooms||!prep.tour.rooms.length)throw new Error("tour missing or has no rooms");return Promise.resolve();}}
+    ]).then(function(ok){
+      if(ok&&ux2C2Prep===prep){
+        ux2El("ux2C2Note").textContent="Ready. Nothing is live yet — publishing happens only when you tap Publish tour live.";
+        if(tap2){tap2.textContent="Publish tour live — "+prep.listing;tap2.hidden=false;}
+      }
+    });
+  });
+  if(tap2)tap2.addEventListener("click",function(){
+    var run=ux2C2Prep;
+    if(!run||!run.tour||ux2C2Publishing)return;
+    var runListing=run.listing;
+    var freshTour=null,putUnknown=false,confirmState="";
+    ux2C2Publishing=true;
+    tap2.hidden=true;
+    if(b2)b2.disabled=true;
+    if(in2)in2.disabled=true;
+    ux2Run(ux2El("ux2C2List"),ux2El("ux2C2Note"),tap2,[
+      {label:"Re-fetch tour (fresh copy)",run:function(){return ux2Fetch(TOUR,"/api/admin/tour?listingId="+encodeURIComponent(runListing),{}).then(function(d){freshTour=(d&&d.tour)||null;});}},
+      {label:"Revalidate fresh tour has rooms",run:function(){if(!freshTour||!freshTour.rooms||!freshTour.rooms.length)throw new Error("fresh tour missing or has no rooms — nothing published");return Promise.resolve();}},
+      {label:"Publish tour live",run:function(){
+        var payload=Object.assign({},freshTour,{listingId:runListing,enabled:true});
+        return ux2Fetch(TOUR,"/api/admin/tour",{method:"PUT",body:payload}).then(function(d){return d;},function(err){
+          if(err&&err.kind==="reject")throw err;
+          // M5 (fold 2): the PUT may have landed while its response was
+          // lost. Re-read the tour and confirm before reporting either
+          // way. I3: a re-read can lag (KV staleness) — a disagreement
+          // is reported as "may be live", never as "not published".
+          putUnknown=true;
+          return ux2Fetch(TOUR,"/api/admin/tour?listingId="+encodeURIComponent(runListing),{}).then(function(d2){
+            var t2=d2&&d2.tour;
+            if(t2&&t2.enabled===true&&t2.rooms&&freshTour&&t2.rooms.length===freshTour.rooms.length){confirmState="live";return d2;}
+            confirmState="lag";throw err;
+          },function(){confirmState="lag";throw err;});
+        });
+      }},
+      {label:"Refresh tours list",run:function(){return ux2Fetch(TOUR,"/api/admin/tours",{}).then(function(d){ux2Reload("tours");return d;});}},
+      {label:"Confirm tour live (re-read)",run:function(){
+        return ux2Fetch(TOUR,"/api/admin/tour?listingId="+encodeURIComponent(runListing),{}).then(function(d){
+          var t=d&&d.tour;
+          confirmState=(t&&t.enabled===true)?"live":"lag";
+        },function(){if(!confirmState)confirmState="lag";});
+      }}
+    ],true).then(function(ok){
+      ux2C2Publishing=false;
+      if(b2)b2.disabled=false;
+      if(in2)in2.disabled=false;
+      if(ok){
+        if(confirmState==="live"){ux2El("ux2C2Note").textContent="Published and confirmed live for "+runListing+".";}
+        else{ux2El("ux2C2Note").textContent="Publish sent for "+runListing+" — the confirmation re-read does not show it yet; it may be live, re-check in a moment (tour reads can lag).";}
+      }else if(putUnknown){
+        ux2El("ux2C2Note").textContent="The publish response was lost — the tour for "+runListing+" MAY BE LIVE. Re-check the tour before trying again; do not assume it was not published.";
+      }
+    });
+  });
+  // ---------------- C3 — Site check and safe repairs ----------------
+  var b3=ux2El("ux2C3Run");if(b3)b3.addEventListener("click",function(){
+    var c3Rep=null;
+    ux2Run(ux2El("ux2C3List"),ux2El("ux2C3Note"),b3,[
+      {label:"Run maintenance",run:function(){return ux2Fetch(API,"/api/admin/maintenance",{method:"POST",body:{}}).then(function(d){if(d&&d.report)c3Rep=d.report;return d;});}},
+      {label:"Read maintenance report",run:function(){return ux2Fetch(API,"/api/admin/maintenance",{}).then(function(d){if(d&&d.report)c3Rep=d.report;ux2Reload("maint");return d;});}},
+      {label:"Read traffic stats (14 days)",run:function(){return ux2Fetch(API,"/api/admin/stats?days=14",{}).then(function(d){ux2Reload("stats");return d;});}}
+    ]).then(function(ok){
+      // H2 (fold 2): C3 displays what it read and NEVER says "All steps
+      // completed" over problems — it shows the maintenance issue count
+      // exactly like the portal's own maintenance button does.
+      if(c3Rep){
+        var iss=(c3Rep.issues||[]).length;
+        var out3=ux2El("ux2C3Out");
+        if(out3)out3.textContent="Maintenance report: "+iss+" issue(s) found · "+((c3Rep.repairs||[]).length)+" repair(s) applied · "+((c3Rep.checks||[]).length)+" checks run.";
+        if(iss>0){ux2El("ux2C3Note").textContent=iss+" issue(s) found — see the Maintenance page for detail."+(ok?" All chain steps ran.":" The chain stopped early — see the step list above.");}
+        else if(ok){ux2El("ux2C3Note").textContent="All steps completed — 0 issue(s) found, everything healthy.";}
+      }
+    });
+  });
+  // ---------------- C4 — Market refresh + pulse ----------------
+  var b4=ux2El("ux2C4Run");if(b4)b4.addEventListener("click",function(){
+    var c4Leads=null,c4Cells=null;
+    ux2Run(ux2El("ux2C4List"),ux2El("ux2C4Note"),b4,[
+      {label:"Refresh market brief",run:function(){return ux2Fetch(API,"/api/admin/brain/market-brief",{method:"POST",body:"{}"});}},
+      {label:"Read market leads",run:function(){return ux2Fetch(API,"/api/market-leads",{}).then(function(d){c4Leads=(d&&d.leads)?d.leads.length:0;return d;});}},
+      {label:"Read radar coverage",run:function(){return ux2Fetch(API,"/api/admin/radar-coverage",{}).then(function(d){c4Cells=(d&&d.cells)?d.cells.length:0;ux2Reload("radar");return d;});}}
+    ]).then(function(ok){
+      // H2 (fold 2): C4 displays the lead count and coverage it read.
+      if(c4Leads!==null||c4Cells!==null){
+        var out4=ux2El("ux2C4Out");
+        if(out4)out4.textContent="Market leads read: "+(c4Leads===null?"—":c4Leads)+" · radar coverage cells read: "+(c4Cells===null?"—":c4Cells)+".";
+      }
+    });
+  });
+  // ---------------- C5 — Newsletter draft (send-gated) ----------------
+  var b5=ux2El("ux2C5Run");if(b5)b5.addEventListener("click",function(){
+    var to=ux2El("ux2C5To").value.trim(),name=ux2El("ux2C5Name").value.trim(),lang=ux2El("ux2C5Lang").value.trim()||"en",subject=ux2El("ux2C5Subject").value.trim(),body=ux2El("ux2C5Body").value;
+    var c5Total=null,c5ByLang=null;
+    ux2Run(ux2El("ux2C5List"),ux2El("ux2C5Note"),b5,[
+      {label:"Check newsletter audience",run:function(){return ux2Fetch(API,"/api/admin/newsletter",{}).then(function(d){if(d){c5Total=(typeof d.total==="number")?d.total:(typeof d.count==="number"?d.count:null);c5ByLang=d.byLang||null;}return d;});}},
+      {label:"Queue held mail draft (does not send)",run:function(){return ux2Fetch(API,"/api/admin/mailq",{method:"POST",body:{to:to,name:name,lang:lang,subject:subject,body:body,aiOriginal:""}}).then(function(d){ux2Reload("mailq");return d;});}}
+    ]).then(function(ok){
+      // H2 (fold 2): C5 displays the audience it read.
+      if(c5Total!==null){
+        var out5=ux2El("ux2C5Out");
+        if(out5)out5.textContent="Newsletter audience: "+c5Total+" subscribers"+(c5ByLang?(" (en "+(c5ByLang.en||0)+" · fa "+(c5ByLang.fa||0)+" · hi "+(c5ByLang.hi||0)+" · zh "+(c5ByLang.zh||0)+")"):"")+".";
+      }
+      if(ok)ux2El("ux2C5Note").textContent="Draft queued as held mail only. It has NOT been sent. Releasing / sending stays the existing manual Held-mail path.";
+    });
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ux2Bind);else ux2Bind();
+})();
+
 </script>
 </body>
 </html>
